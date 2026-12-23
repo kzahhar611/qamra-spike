@@ -1659,10 +1659,10 @@ index 00000000..eb108ba4
 +}
 diff --git a/crates/qamra-apps/src/listing.rs b/crates/qamra-apps/src/listing.rs
 new file mode 100644
-index 00000000..27a6f0b4
+index 00000000..bd028209
 --- /dev/null
 +++ b/crates/qamra-apps/src/listing.rs
-@@ -0,0 +1,122 @@
+@@ -0,0 +1,87 @@
 +//! The app list as the page shows it: what is searched, what is filtered out, the order, the pages.
 +
 +use std::collections::HashMap;
@@ -1718,31 +1718,6 @@ index 00000000..27a6f0b4
 +    out
 +}
 +
-+pub const PER_PAGE: usize = 25;
-+
-+pub fn pages(total: usize) -> usize {
-+    total.div_ceil(PER_PAGE).max(1)
-+}
-+
-+/// The rows of a page (counted from 0), kept inside the list.
-+pub fn page_of(page: usize, total: usize) -> std::ops::Range<usize> {
-+    let p = page.min(pages(total) - 1);
-+    p * PER_PAGE..((p + 1) * PER_PAGE).min(total)
-+}
-+
-+/// The numbers under the list; `None` is a gap.
-+pub fn numbers(page: usize, all: usize) -> Vec<Option<usize>> {
-+    let mut out = Vec::new();
-+    for i in 0..all {
-+        if i == 0 || i + 1 == all || i.abs_diff(page) <= 1 || all <= 7 {
-+            out.push(Some(i));
-+        } else if out.last() != Some(&None) {
-+            out.push(None);
-+        }
-+    }
-+    out
-+}
-+
 +#[cfg(test)]
 +mod tests {
 +    use super::*;
@@ -1774,23 +1749,13 @@ index 00000000..27a6f0b4
 +        let signed = HashMap::from([(r[0].app.id.clone(), Some(Signed::No)), (r[1].app.id.clone(), Some(Signed::Valid)), (r[2].app.id.clone(), None)]);
 +        assert_eq!(arrange(&r, "", Filter { unsigned: true, ..f }, (Sort::Name, true), &signed), [0]);
 +    }
-+
-+    #[test]
-+    fn page_by_page() {
-+        assert_eq!((pages(0), pages(25), pages(26)), (1, 1, 2));
-+        assert_eq!(page_of(1, 86), 25..50);
-+        assert_eq!(page_of(9, 86), 75..86, "a page that is gone shows the last one");
-+        assert_eq!(page_of(0, 0), 0..0);
-+        assert_eq!(numbers(5, 10), [Some(0), None, Some(4), Some(5), Some(6), None, Some(9)]);
-+        assert_eq!(numbers(0, 3).len(), 3);
-+    }
 +}
 diff --git a/crates/qamra-apps/src/model.rs b/crates/qamra-apps/src/model.rs
 new file mode 100644
-index 00000000..9b19158d
+index 00000000..febd13a4
 --- /dev/null
 +++ b/crates/qamra-apps/src/model.rs
-@@ -0,0 +1,323 @@
+@@ -0,0 +1,330 @@
 +//! What is known about an installed app and about the things that may belong to it. Plain data: nothing here asks Windows.
 +
 +use serde::{Deserialize, Serialize};
@@ -1918,6 +1883,11 @@ index 00000000..9b19158d
 +            _ => i,
 +        };
 +        Some(cut.trim().trim_matches('"').to_string()).filter(|s| !s.is_empty())
++    }
++
++    /// Which icon in [`Self::icon_file`] the record means (`,3`, or `,-101` for one by its number).
++    pub fn icon_index(&self) -> i32 {
++        self.icon.as_deref().and_then(|i| i.trim().rsplit_once(',')).and_then(|(_, n)| n.trim().parse().ok()).unwrap_or(0)
 +    }
 +
 +    /// Whether the maker gave a way to remove it.
@@ -2093,7 +2063,9 @@ index 00000000..9b19158d
 +        let mut a = App::named("x", "");
 +        a.icon = Some(r#""C:\a, b\x.exe",-101"#.into());
 +        assert_eq!(a.icon_file().as_deref(), Some(r"C:\a, b\x.exe"));
++        assert_eq!(a.icon_index(), -101);
 +        a.icon = Some(r"C:\a, b\x.ico".into());
++        assert_eq!(a.icon_index(), 0);
 +        assert_eq!(a.icon_file().as_deref(), Some(r"C:\a, b\x.ico"));
 +    }
 +
@@ -100122,6 +100094,35 @@ index 0f14370e..5c9a8f42 100644
              }
              path_row = path_row.child(
                  div()
+diff --git a/crates/rf-app/src/dock/icons.rs b/crates/rf-app/src/dock/icons.rs
+index 61a5247f..b6fbaa51 100644
+--- a/crates/rf-app/src/dock/icons.rs
++++ b/crates/rf-app/src/dock/icons.rs
+@@ -224,6 +224,11 @@ pub fn to_levels(bgra: Vec<rf_win::thumbs::Bgra>) -> Option<super::icon_levels::
+     super::icon_levels::Levels::new(sizes, images)
+ }
+ 
++/// One icon at `px`, from the first source that has one. Not on the UI thread.
++pub fn one(srcs: &[IconSource], px: u32) -> Option<rf_win::thumbs::Bgra> {
++    load_levels(srcs, &[px])?.into_iter().next()
++}
++
+ /// The picture GPUI draws. GPUI's `RenderImage` holds BGRA bytes inside an image buffer (the `image` crate's type is only the
+ /// container, as in the earlier taskbar preview); the alpha is straight, as for any decoded picture. UI thread.
+ pub fn to_image(bgra: rf_win::thumbs::Bgra) -> Option<Arc<RenderImage>> {
+diff --git a/crates/rf-app/src/dock/mod.rs b/crates/rf-app/src/dock/mod.rs
+index 27ad5630..68e1bfbe 100644
+--- a/crates/rf-app/src/dock/mod.rs
++++ b/crates/rf-app/src/dock/mod.rs
+@@ -69,7 +69,7 @@ mod hover_preview;
+ mod island_menu;
+ mod icon_levels;
+ mod icon_shadow;
+-mod icons;
++pub(crate) mod icons;
+ mod jump_source;
+ // the input language shown at the caret when it was switched (a setting, off by default)
+ mod lang_hint;
 diff --git a/crates/rf-app/src/downloads_view.rs b/crates/rf-app/src/downloads_view.rs
 index 5b213df4..7579e857 100644
 --- a/crates/rf-app/src/downloads_view.rs
@@ -100524,10 +100525,10 @@ index 43d7daa2..323b3691 100644
      // Dock's islands, which keep theirs (`Window::keep_left_to_right`). The windows are drawn again by the settings change.
      gpui_kit::set_layout_rtl(lang.resolve().is_rtl());
 diff --git a/crates/rf-app/src/installer.rs b/crates/rf-app/src/installer.rs
-index 64921be6..562d296e 100644
+index 64921be6..47813131 100644
 --- a/crates/rf-app/src/installer.rs
 +++ b/crates/rf-app/src/installer.rs
-@@ -1,18 +1,33 @@
+@@ -1,67 +1,48 @@
 -//! Installing and updating through Velopack (see notes/design/2026-11-08-install-update-design.md):
 -//! the Setup.exe on GitHub Releases installs per user, updates come from the same Releases.
 -//! A copy that wasn't installed by Velopack (a dev build, scripts/install.ps1) runs without
@@ -100569,12 +100570,16 @@ index 64921be6..562d296e 100644
 +    None => "0.1.0",
 +};
  /// AppUserModelID of the installed app (Velopack names shortcuts "velopack.<pack id>").
- pub const APP_ID: &str = "velopack.rustyfiles";
+-pub const APP_ID: &str = "velopack.rustyfiles";
++pub const APP_ID: &str = "velopack.qamra";
  
-@@ -23,45 +38,11 @@ pub fn window_app_id() -> &'static str {
-     if rf_win::portable::data_dir().is_some() { "velopack.rustyfiles.portable" } else { APP_ID }
- }
- 
+ /// The id this copy's windows have on the taskbar: the portable copy's own, so that its windows neither group under the installed
+ /// copy's pinned button nor start the installed copy from it (discussion 1208). Notifications keep [`APP_ID`], which is the one
+ /// a shortcut is registered for.
+ pub fn window_app_id() -> &'static str {
+-    if rf_win::portable::data_dir().is_some() { "velopack.rustyfiles.portable" } else { APP_ID }
+-}
+-
 -/// Whether a process started with this first argument may apply a waiting update as it starts. Velopack does that before any code
 -/// of ours runs, and it ends every running rustyfiles process to do it.
 -///
@@ -100604,8 +100609,9 @@ index 64921be6..562d296e 100644
 -        Some(a) if a.starts_with("--settings=") => true,
 -        Some(a) => !a.starts_with("--"),
 -    }
--}
--
++    if rf_win::portable::data_dir().is_some() { "velopack.qamra.portable" } else { APP_ID }
+ }
+ 
  /// First thing in `main`: Velopack's install / update / uninstall hooks run here and exit.
  pub fn startup() {
 -    let first = std::env::args().nth(1);
@@ -102080,10 +102086,10 @@ index 00000000..31786a13
 +}
 diff --git a/crates/rf-app/src/qamra/apps.rs b/crates/rf-app/src/qamra/apps.rs
 new file mode 100644
-index 00000000..d512d5ad
+index 00000000..3fbdf024
 --- /dev/null
 +++ b/crates/rf-app/src/qamra/apps.rs
-@@ -0,0 +1,1261 @@
+@@ -0,0 +1,1294 @@
 +//! Installed apps (SC-75 to SC-79): the list, what belongs to an app, removing it with its leftovers, and limits on it. What may be
 +//! touched is decided in `qamra_apps`; this page only shows and asks.
 +
@@ -102107,6 +102113,7 @@ index 00000000..d512d5ad
 +use qamra_apps::store::{self, Limit, LimitKind, Now, Store};
 +use qamra_apps::trial::{Answer, Trial};
 +use rf_core::Location;
++use rf_win::dock::IconSource;
 +use rf_core::format::size;
 +use rf_core::qamra::tr;
 +
@@ -102138,6 +102145,31 @@ index 00000000..d512d5ad
 +
 +fn store() -> Store {
 +    Store::new(crate::settings::local_data_dir().unwrap_or_else(std::env::temp_dir).join("qamra").join("apps"))
++}
++
++/// Where an app's own icon may be, the surest first.
++fn icon_sources(app: &Program) -> Vec<IconSource> {
++    if let Some(family) = app.package.as_ref().map(|p| p.family.as_str()) {
++        // (a package's app is named by its manifest: the first one is the one people know)
++        let first = rf_win::dock::iconload::package_dir(family)
++            .and_then(|d| std::fs::read_to_string(d.join("AppxManifest.xml")).ok())
++            .and_then(|xml| first_application(&xml));
++        return first.map(|a| IconSource::Packaged(format!("{family}!{a}"))).into_iter().collect();
++    }
++    let mut out = Vec::new();
++    // (a network path is not asked: a server that is away would hold the others up)
++    if let Some(f) = app.icon_file().filter(|f| !f.starts_with(r"\\")).map(PathBuf::from).filter(|f| f.is_file()) {
++        out.push(IconSource::Resource { file: f.clone(), index: app.icon_index() });
++        out.push(IconSource::File(f));
++    }
++    out
++}
++
++/// The id of the first `<Application>` of a package's manifest.
++fn first_application(xml: &str) -> Option<String> {
++    let tag = xml.split("<Application ").nth(1)?.split('>').next()?;
++    let id = tag.split_once(" Id=\"").or_else(|| tag.strip_prefix("Id=\"").map(|r| ("", r)))?.1;
++    id.split('"').next().filter(|s| !s.is_empty()).map(str::to_string)
 +}
 +
 +fn fill(text: &str, parts: &[(&str, &str)]) -> String {
@@ -102197,7 +102229,10 @@ index 00000000..d512d5ad
 +    search: Entity<InputState>,
 +    filter: Filter,
 +    sort: (Sort, bool),
-+    page: usize,
++    /// The apps' own icons, as they come. `None`: it has none that can be read.
++    icons: HashMap<String, Option<Arc<RenderImage>>>,
++    drawing: Option<Task<()>>,
++    rows_at: UniformListScrollHandle,
 +    picked: HashSet<String>,
 +    app: Option<Row>,
 +    details: Option<Details>,
@@ -102241,7 +102276,7 @@ index 00000000..d512d5ad
 +        let port = cx.new(|cx| InputState::new(window, cx).placeholder("1080"));
 +        let mut subs = vec![cx.subscribe(&search, |v: &mut Self, _, e: &InputEvent, cx| {
 +            if matches!(e, InputEvent::Change) {
-+                v.page = 0;
++                v.to_top();
 +                cx.notify();
 +            }
 +        })];
@@ -102261,7 +102296,9 @@ index 00000000..d512d5ad
 +            search,
 +            filter: Filter::default(),
 +            sort: (Sort::Name, true),
-+            page: 0,
++            icons: HashMap::new(),
++            drawing: None,
++            rows_at: UniformListScrollHandle::new(),
 +            picked: HashSet::new(),
 +            app: None,
 +            details: None,
@@ -102317,6 +102354,7 @@ index 00000000..d512d5ad
 +            Ok(l) => {
 +                v.list = Some(Arc::new(l));
 +                v.read_signatures(cx);
++                v.read_icons(cx);
 +            }
 +            Err(e) => {
 +                v.list = Some(Arc::default());
@@ -102352,6 +102390,29 @@ index 00000000..d512d5ad
 +                let s = cx.background_executor().spawn(async move { pc::signed(&app) }).await;
 +                if this.update(cx, |v, cx| {
 +                    v.signed.insert(id, s);
++                    cx.notify();
++                }).is_err() {
++                    return;
++                }
++            }
++        }));
++    }
++
++    /// The list starts at its top again: another search, filter or order.
++    fn to_top(&self) {
++        self.rows_at.scroll_to_item(0, ScrollStrategy::Top);
++    }
++
++    fn read_icons(&mut self, cx: &mut Context<Self>) {
++        let Some(list) = self.list.clone() else { return };
++        self.drawing = Some(cx.spawn(async move |this, cx| {
++            for r in list.rows.iter().filter(|r| !r.app.hidden) {
++                let app = r.app.clone();
++                let id = app.id.clone();
++                // (64 px: sharp up to a display at 300%)
++                let icon = cx.background_executor().spawn(async move { crate::dock::icons::one(&icon_sources(&app), 64) }).await;
++                if this.update(cx, |v, cx| {
++                    v.icons.insert(id, icon.and_then(crate::dock::icons::to_image));
 +                    cx.notify();
 +                }).is_err() {
 +                    return;
@@ -102838,7 +102899,7 @@ index 00000000..d512d5ad
 +        let active = self.limits.iter().filter(|(_, n)| *n != Now::Ended).count();
 +        let kinds = |v: &Self, id, label: &str, kind| v.chip(id, label.into(), v.filter.kind == Some(kind), p).on_click(cx.listener(move |v, _, _, cx| {
 +            v.filter.kind = if v.filter.kind == Some(kind) { None } else { Some(kind) };
-+            v.page = 0;
++            v.to_top();
 +            cx.notify();
 +        }));
 +        let top = h_flex().w_full().gap_3().items_center()
@@ -102850,7 +102911,7 @@ index 00000000..d512d5ad
 +            .child(kinds(self, "apps-store", tr("من Store", "From Store"), AppKind::Store))
 +            .child(self.chip("apps-unsigned", tr("من غير توقيع", "Not signed").into(), self.filter.unsigned, p).on_click(cx.listener(|v, _, _, cx| {
 +                v.filter.unsigned = !v.filter.unsigned;
-+                v.page = 0;
++                v.to_top();
 +                cx.notify();
 +            })))
 +            .child(button("apps-limits", if active > 0 { fill(tr("البرامج اللي عليها قيود ({n})", "Apps with limits ({n})"), &[("{n}", &active.to_string())]) } else { tr("البرامج اللي عليها قيود", "Apps with limits").into() }, Look::Link, true, p).on_click(cx.listener(|v, _, _, cx| {
@@ -102892,15 +102953,14 @@ index 00000000..d512d5ad
 +                }))).child(button("apps-add", tr("ضيف فولدر", "Add a folder"), Look::Plain, true, p).on_click(cx.listener(|v, _, _, cx| v.add_folder(cx)))),
 +            );
 +        }
-+        let pages = listing::pages(shown.len());
-+        self.page = self.page.min(pages - 1);
-+        let range = listing::page_of(self.page, shown.len());
++        let total = shown.len();
 +        let sortable = |v: &Self, id: &'static str, label: &'static str, by: Sort| {
 +            let (now, up) = v.sort;
 +            h_flex().id(id).gap_1().items_center().cursor_pointer().tab_index(0).child(para(label))
 +                .child(Icon::new(match (now == by, up) { (false, _) => L::ChevronsUpDown, (_, true) => L::ChevronUp, _ => L::ChevronDown }).size(px(12.)))
 +                .on_click(cx.listener(move |v, _, _, cx| {
 +                    v.sort = if v.sort.0 == by { (by, !v.sort.1) } else { (by, by == Sort::Name) };
++                    v.to_top();
 +                    cx.notify();
 +                }))
 +        };
@@ -102911,11 +102971,18 @@ index 00000000..d512d5ad
 +            .child(div().w(px(100.)).child(sortable(self, "apps-by-size", tr("الحجم", "Size"), Sort::Size)))
 +            .child(div().w(px(110.)).child(sortable(self, "apps-by-date", tr("اتثبت", "Installed"), Sort::Installed)))
 +            .child(div().w(px(28.)).flex_shrink_0());
-+        let mut body = v_flex().id("apps-rows").w_full().flex_1().min_h_0().overflow_y_scroll();
-+        for &i in &shown[range.clone()] {
-+            body = body.child(self.app_row(i, &rows[i], p, cx));
-+        }
-+        out.child(v_flex().w_full().flex_1().min_h_0().child(header).child(body)).child(self.pager(range, shown.len(), pages, p, cx))
++        // every app in one list: only the rows in sight are drawn
++        let body = uniform_list("apps-rows", total, cx.processor(move |v, range: std::ops::Range<usize>, window, cx| {
++            let p = Palette::for_window(window);
++            let Some(list) = v.list.clone() else { return Vec::new() };
++            range.filter_map(|n| shown.get(n)).filter_map(|&i| Some(v.app_row(i, list.rows.get(i)?, &p, cx))).collect::<Vec<_>>()
++        }))
++        .track_scroll(&self.rows_at)
++        .w_full()
++        .flex_1()
++        .min_h_0();
++        out.child(v_flex().w_full().flex_1().min_h_0().child(header).child(body))
++            .child(div().w_full().text_xs().text_color(p.text_secondary).child(para(apps_count(total))))
 +    }
 +
 +    fn app_row(&self, i: usize, r: &Row, p: &Palette, cx: &mut Context<Self>) -> AnyElement {
@@ -102949,7 +103016,10 @@ index 00000000..d512d5ad
 +            .when(on, |d| d.bg(p.selection))
 +            .child(first)
 +            .child(h_flex().flex_1().min_w_0().gap_2().items_center()
-+                .child(Icon::new(match r.app.kind { AppKind::Desktop => L::AppWindow, AppKind::Store => L::Package, AppKind::Portable => L::Folder }).size(px(18.)).text_color(p.accent))
++                .child(match self.icons.get(&r.app.id).cloned().flatten() {
++                    Some(picture) => img(picture).size(px(24.)).flex_shrink_0().into_any_element(),
++                    None => h_flex().size(px(24.)).flex_shrink_0().items_center().justify_center().child(Icon::new(match r.app.kind { AppKind::Desktop => L::AppWindow, AppKind::Store => L::Package, AppKind::Portable => L::Folder }).size(px(18.)).text_color(p.accent)).into_any_element(),
++                })
 +                .child(cell(own(r.app.name.clone())).flex_1())
 +                .when(limited, |d| d.child(super::cleaning::parts::badge(tr("عليه قيد", "Limited"), false, p))))
 +            .child(cell(publisher).w(px(240.)).text_color(p.text_secondary))
@@ -102966,37 +103036,6 @@ index 00000000..d512d5ad
 +    fn icon_button(&self, id: impl Into<ElementId>, icon: L, label: &'static str, p: &Palette) -> Stateful<Div> {
 +        let d = div().id(id).size(px(28.)).flex().flex_shrink_0().items_center().justify_center().rounded(theme::RADIUS_SM).cursor_pointer().tab_index(0).hover(|s| s.bg(p.hover)).child(Icon::new(icon).size(px(16.)).text_color(p.text_secondary));
 +        tip(d, label)
-+    }
-+
-+    fn pager(&self, range: std::ops::Range<usize>, total: usize, pages: usize, p: &Palette, cx: &mut Context<Self>) -> Div {
-+        let count = fill(tr("{a} لـ {b} من {t}", "{a} to {b} of {t}"), &[("{a}", &(range.start + 1).to_string()), ("{b}", &range.end.to_string()), ("{t}", &total.to_string())]);
-+        let step = |id: &'static str, icon: L, to: Option<usize>| {
-+            div().id(id).size(px(28.)).flex().items_center().justify_center().rounded(theme::RADIUS_SM)
-+                .child(Icon::new(icon).size(px(14.)))
-+                .when_none(&to, |d| d.opacity(0.4))
-+                .when_some(to, |d, n| d.cursor_pointer().tab_index(0).hover(|s| s.bg(p.hover)).on_click(cx.listener(move |v, _, _, cx| {
-+                    v.page = n;
-+                    cx.notify();
-+                })))
-+        };
-+        let (prev, next) = if layout_rtl() { (L::ChevronRight, L::ChevronLeft) } else { (L::ChevronLeft, L::ChevronRight) };
-+        let mut nums = h_flex().gap_1().child(step("apps-prev", prev, self.page.checked_sub(1)));
-+        for (k, n) in listing::numbers(self.page, pages).into_iter().enumerate() {
-+            nums = nums.child(match n {
-+                None => div().px_1().child("…").into_any_element(),
-+                Some(n) => div().id(("apps-page", k)).min_w(px(28.)).h(px(28.)).px_1().flex().items_center().justify_center().rounded(theme::RADIUS_SM).cursor_pointer().tab_index(0)
-+                    .when(n == self.page, |d| d.bg(p.accent).text_color(p.accent_text))
-+                    .when(n != self.page, |d| d.hover(|s| s.bg(p.hover)))
-+                    .child((n + 1).to_string())
-+                    .on_click(cx.listener(move |v, _, _, cx| {
-+                        v.page = n;
-+                        cx.notify();
-+                    }))
-+                    .into_any_element(),
-+            });
-+        }
-+        nums = nums.child(step("apps-next", next, Some(self.page + 1).filter(|n| *n < pages)));
-+        h_flex().w_full().items_center().justify_between().text_xs().text_color(p.text_secondary).child(para(count)).child(nums).child(para(tr("25 في الصفحة", "25 per page")))
 +    }
 +
 +    fn details_page(&self, r: &Row, p: &Palette, cx: &mut Context<Self>) -> Div {
