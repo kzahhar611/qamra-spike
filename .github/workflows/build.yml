@@ -3,6 +3,7 @@ name: Build spike
 on:
   push:
     branches: [main]
+    paths-ignore: ['README.md']
   workflow_dispatch:
 permissions:
   contents: read
@@ -40,6 +41,12 @@ jobs:
       - name: Apply the patch
         working-directory: src
         run: git apply --ignore-whitespace ../spike/patches/${{ matrix.name }}.patch
+      - name: Add the theme fonts
+        if: matrix.name == 'argus'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force src/resources/fonts | Out-Null
+          Copy-Item spike/theme/fonts/*.ttf src/resources/fonts
       - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca
         with:
           toolchain: stable
@@ -76,6 +83,9 @@ jobs:
           Copy-Item bin/*.exe out
           Copy-Item package/* out
           Copy-Item theme/settings.toml out/data/rusty/settings.toml
+          $argus = 'out/data/argus/APPDATA/dev.argus.taskmanager.test.qamra'
+          New-Item -ItemType Directory -Force $argus | Out-Null
+          Copy-Item theme/argus-settings.json $argus/settings.json
           Copy-Item theme/theme.toml out/data/rusty/themes/qamra
           Copy-Item theme/fonts/* out/data/rusty/themes/qamra/fonts
           Copy-Item licenses/* out/licenses

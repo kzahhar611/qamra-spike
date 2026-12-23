@@ -249,7 +249,7 @@ index 3e6284ec..95340056 100644
      "spin-arrow": "#9f9f9f",
      "spin-arrow-hover": "#d1d1d1"
 diff --git a/src-gpui/src/frontend/theme.rs b/src-gpui/src/frontend/theme.rs
-index d37bacf0..1145c957 100644
+index d37bacf0..13f4bb67 100644
 --- a/src-gpui/src/frontend/theme.rs
 +++ b/src-gpui/src/frontend/theme.rs
 @@ -236,13 +236,7 @@ pub fn apply(mode: ThemeMode, window: &mut Window, cx: &mut App) {
@@ -267,3 +267,39 @@ index d37bacf0..1145c957 100644
      tokens.colors.primary_foreground = color("on-accent");
      tokens.colors.secondary = color("control");
      tokens.colors.secondary_foreground = color("ink");
+@@ -545,6 +539,20 @@ fn resolve_families(cx: &App) {
+         return;
+     }
+     let system = cx.text_system();
++    // Qamra: the theme's fonts travel in the program, nothing is installed in Windows.
++    static QAMRA_FONTS: std::sync::Once = std::sync::Once::new();
++    QAMRA_FONTS.call_once(|| {
++        if let Err(error) = system.add_fonts(vec![
++            std::borrow::Cow::Borrowed(
++                include_bytes!("../../../resources/fonts/ReadexPro.ttf").as_slice(),
++            ),
++            std::borrow::Cow::Borrowed(
++                include_bytes!("../../../resources/fonts/Alexandria.ttf").as_slice(),
++            ),
++        ]) {
++            log::warn!("qamra: theme fonts not loaded: {error}");
++        }
++    });
+     // Resolved to itself and not to a fallback: the family is installed.
+     let installed = |name: &str| {
+         let id = system.resolve_font(&gpui_kit::font(name.to_string()));
+diff --git a/src-gpui/src/shell.rs b/src-gpui/src/shell.rs
+index 30a12429..84a82f9d 100644
+--- a/src-gpui/src/shell.rs
++++ b/src-gpui/src/shell.rs
+@@ -281,7 +281,9 @@ pub fn supports_mica() -> bool {
+ fn detect_mica() -> bool {
+     // An HWND swap chain ignores alpha. Paint the theme background in that
+     // mode so translucent controls and charts have the intended backdrop.
+-    if gpui_kit::gpui::windows_opaque_window_requested() {
++    // Qamra: the theme's own window colour, never the desktop showing through.
++    const SOLID_WINDOW: bool = true;
++    if SOLID_WINDOW || gpui_kit::gpui::windows_opaque_window_requested() {
+         return false;
+     }
+     let build = os_build();
