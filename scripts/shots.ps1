@@ -70,6 +70,7 @@ foreach ($mode in 'light', 'dark') {
   "rustyfiles $mode running: $(-not $p.HasExited)"
   Click-Named $p $tools; Start-Sleep 2; Shot "tools-$mode"; [System.Windows.Forms.SendKeys]::SendWait('{ESC}'); Start-Sleep 1
   Click-Named $p $tasks; Start-Sleep 10; Shot "tasks-$mode"
+  [U]::Click(644, 80); Start-Sleep 4; Shot "tasks-about-$mode"
   $a = @(Get-Process argus -ErrorAction SilentlyContinue)
   "first click ${mode}: argus processes $($a.Count), in front: $($a.Id -contains [U]::Front())"
   # a second click with the window minimized: the same window comes back, no second one
@@ -119,11 +120,11 @@ $env:QAMRA_SETUP = '0'
 $p = Start-Process "$here\rustyfiles.exe" -ArgumentList "`"$files`"" -PassThru -RedirectStandardError "$Shots\search.log"
 Start-Sleep 9; [System.Windows.Forms.SendKeys]::SendWait('^f'); Start-Sleep 1
 [System.Windows.Forms.SendKeys]::SendWait('budget{ENTER}'); Start-Sleep 5; Shot 'search-name'
-Click-Named $p 'جوه الملفات'; Start-Sleep 6; Shot 'search-inside'
+[U]::Click(656, 157); Start-Sleep 6; Shot 'search-inside'
 if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
 $env:RUSTYFILES_FAKE_UPDATE = '1'
 $p = Start-Process "$here\rustyfiles.exe" -ArgumentList 'rustyfiles:settings' -PassThru -RedirectStandardError "$Shots\about.log"
 Start-Sleep 12; Shot 'update-notice'
-Click-Named $p 'حول'; Start-Sleep 3; Shot 'about'
+[U]::Click(720, 636); Start-Sleep 3; Shot 'about'
 if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
 $env:RUSTYFILES_FAKE_UPDATE = $null

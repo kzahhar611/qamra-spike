@@ -99926,7 +99926,7 @@ index ef3880e3..f14cb8a7 100644
  }
  
 diff --git a/crates/rf-app/src/folder_view.rs b/crates/rf-app/src/folder_view.rs
-index 21d08b8e..bffc0f62 100644
+index 21d08b8e..8866f038 100644
 --- a/crates/rf-app/src/folder_view.rs
 +++ b/crates/rf-app/src/folder_view.rs
 @@ -1470,6 +1470,8 @@ enum Msg {
@@ -100231,6 +100231,17 @@ index 21d08b8e..bffc0f62 100644
                              // the press is the row's: the list's background under the columns took it as a click on nothing and
                              // cleared the selection, which took this column away before the button came up, and the click was lost
                              // (issue 57: "If I click on one of the folders in the second column, it disappears")
+@@ -13435,8 +13524,8 @@ fn empty_state(p: &Palette, icon: L, title: String, sub: &'static str) -> impl I
+         .justify_center()
+         .gap_2()
+         .child(Icon::new(icon).size(px(40.)).text_color(p.text_tertiary))
+-        .child(div().text_color(p.text_secondary).child(title))
+-        .when(!sub.is_empty(), |d| d.child(div().text_xs().text_color(p.text_tertiary).child(sub)))
++        .child(div().text_color(p.text_secondary).child(crate::qamra::text::para(title)))
++        .when(!sub.is_empty(), |d| d.child(div().text_xs().text_color(p.text_tertiary).child(crate::qamra::text::para(sub))))
+ }
+ 
+ /// Inline rename: how far the edit box reaches left and right of the name (its border plus
 @@ -13655,6 +13744,18 @@ impl Render for FolderView {
                  };
                  self.wrap_nav_anim(div().size_full().child(dv).into_any_element(), true)
@@ -110392,10 +110403,10 @@ index 00000000..299cb8a7
 +}
 diff --git a/crates/rf-app/src/qamra/search.rs b/crates/rf-app/src/qamra/search.rs
 new file mode 100644
-index 00000000..45cbe73d
+index 00000000..db300800
 --- /dev/null
 +++ b/crates/rf-app/src/qamra/search.rs
-@@ -0,0 +1,581 @@
+@@ -0,0 +1,582 @@
 +//! The bar of an open search (SC-20): by name or inside the files, exact letters, the filters, saved searches, and what could not be
 +//! read. The results below it stay the files window's own list (BRL-29).
 +
@@ -110415,6 +110426,7 @@ index 00000000..45cbe73d
 +
 +use super::cleaning::parts::{Look, button, check};
 +use super::cleaning::{fill, name_of, parent_of};
++use super::text::{own, para};
 +use crate::fluent_menu::{Item, Menu, MenuIcon};
 +use crate::theme::{self, Palette};
 +
@@ -110621,7 +110633,7 @@ index 00000000..45cbe73d
 +        .tab_index(0)
 +        .when(on, |d| d.bg(p.selection).font_weight(FontWeight::SEMIBOLD).text_color(p.text))
 +        .when(!on, |d| d.text_color(p.text_secondary).hover(|s| s.bg(p.hover)))
-+        .child(text)
++        .child(para(text))
 +        .on_click(move |_, window, cx| act(window, cx))
 +}
 +
@@ -110642,7 +110654,7 @@ index 00000000..45cbe73d
 +        .cursor_pointer()
 +        .tab_index(0)
 +        .hover(|s| s.bg(p.hover))
-+        .child(name)
++        .child(para(name))
 +        .child(Icon::new(L::ChevronDown).size(px(12.)))
 +        .on_click(move |_, window, cx| {
 +            let at = window.mouse_position();
@@ -110700,7 +110712,7 @@ index 00000000..45cbe73d
 +            .tab_index(0)
 +            .hover(|s| s.bg(p.hover))
 +            .child(check(q.exact, p))
-+            .child(tr("مطابقة حرفية", "Exact letters"))
++            .child(para(tr("مطابقة حرفية", "Exact letters")))
 +            .on_click(move |_, window, cx| on(Act::Ask(next.clone()), window, cx))
 +    };
 +    let tabs = h_flex()
@@ -110714,7 +110726,7 @@ index 00000000..45cbe73d
 +        .child(div().flex_1())
 +        .when(!showing, |d| {
 +            d.child(exact).child(if is_saved {
-+                h_flex().px_2().gap_1p5().items_center().text_sm().text_color(p.text_secondary).child(Icon::new(L::Check).size(px(14.))).child(tr("محفوظ", "Saved")).into_any_element()
++                h_flex().px_2().gap_1p5().items_center().text_sm().text_color(p.text_secondary).child(Icon::new(L::Check).size(px(14.))).child(para(tr("محفوظ", "Saved"))).into_any_element()
 +            } else {
 +                button("qs-save", tr("احفظ البحث", "Save search"), Look::Plain, true, p).min_h(px(30.)).on_click(act(|| Act::Save)).into_any_element()
 +            })
@@ -110788,8 +110800,8 @@ index 00000000..45cbe73d
 +            .items_center()
 +            .flex_wrap()
 +            .text_sm()
-+            .child(div().font_weight(FontWeight::MEDIUM).child(a))
-+            .when(!b.is_empty(), |d| d.child(div().text_color(p.text_secondary).child(b)))
++            .child(div().font_weight(FontWeight::MEDIUM).child(para(a)))
++            .when(!b.is_empty(), |d| d.child(div().text_color(p.text_secondary).child(para(b))))
 +    };
 +    if f.loading {
 +        if !q.inside {
@@ -110805,8 +110817,8 @@ index 00000000..45cbe73d
 +                        .gap_3()
 +                        .items_center()
 +                        .text_sm()
-+                        .child(div().font_weight(FontWeight::MEDIUM).child(tr("بنقرا جوه الملفات", "Reading inside files")))
-+                        .child(div().text_color(p.text_secondary).child(progress(f.inside)))
++                        .child(div().font_weight(FontWeight::MEDIUM).child(para(tr("بنقرا جوه الملفات", "Reading inside files"))))
++                        .child(div().text_color(p.text_secondary).child(para(progress(f.inside))))
 +                        .child(div().flex_1())
 +                        .child(button("qs-stop", tr("وقّف البحث", "Stop searching"), Look::Plain, true, p).min_h(px(28.)).on_click(move |_, window, cx| on(Act::Stop, window, cx))),
 +                )
@@ -110826,10 +110838,10 @@ index 00000000..45cbe73d
 +        line(results(f.count), "")
 +    };
 +    if is_arabic && !q.exact {
-+        out = out.child(div().text_xs().text_color(p.text_secondary).child(tr(
++        out = out.child(div().text_xs().text_color(p.text_secondary).child(para(tr(
 +            "الهمزات والتشكيل مش بيفرقوا. لو عايز نفس الحروف بالظبط، شغّل «مطابقة حرفية».",
 +            "In Arabic names, hamza and vowel marks don't matter. For exact letters, turn on \"Exact letters\".",
-+        )));
++        ))));
 +    }
 +    Some(out)
 +}
@@ -110857,8 +110869,8 @@ index 00000000..45cbe73d
 +        .items_center()
 +        .text_sm()
 +        .child(Icon::new(L::TriangleAlert).size(px(15.)).flex_shrink_0().text_color(p.text_secondary))
-+        .child(div().flex_shrink_0().font_weight(FontWeight::MEDIUM).child(title))
-+        .child(div().flex_1().min_w_0().overflow_hidden().whitespace_nowrap().text_ellipsis().text_color(p.text_secondary).child(reasons(s)))
++        .child(div().flex_shrink_0().font_weight(FontWeight::MEDIUM).child(para(title)))
++        .child(div().flex_1().min_w_0().overflow_hidden().whitespace_nowrap().text_ellipsis().text_color(p.text_secondary).child(para(reasons(s))))
 +        .child(toggle);
 +    let list = s.show_unread.then(|| {
 +        // (the rest is told by its count: a list of thousands helps nobody)
@@ -110881,10 +110893,10 @@ index 00000000..45cbe73d
 +                        v_flex()
 +                            .flex_1()
 +                            .min_w_0()
-+                            .child(div().overflow_hidden().whitespace_nowrap().text_ellipsis().child(name_of(path)))
-+                            .child(div().text_xs().text_color(p.text_secondary).overflow_hidden().whitespace_nowrap().text_ellipsis().child(parent_of(path))),
++                            .child(div().overflow_hidden().whitespace_nowrap().text_ellipsis().child(own(name_of(path))))
++                            .child(div().text_xs().text_color(p.text_secondary).overflow_hidden().whitespace_nowrap().text_ellipsis().child(own(parent_of(path)))),
 +                    )
-+                    .child(div().flex_shrink_0().text_xs().text_color(p.text_secondary).child(reason(*why)))
++                    .child(div().flex_shrink_0().text_xs().text_color(p.text_secondary).child(para(reason(*why))))
 +                    .child(
 +                        button(("qs-unread-open", i), tr("افتح مكانه", "Open its folder"), Look::Link, true, p)
 +                            .min_h(px(28.))
@@ -110892,7 +110904,7 @@ index 00000000..45cbe73d
 +                            .on_click(move |_, window, cx| on(Act::OpenFolder(dir.clone()), window, cx)),
 +                    )
 +            }))
-+            .when(more > 0, |d| d.child(div().px_2().text_xs().text_color(p.text_secondary).child(fill(tr("و{n} غيرهم", "and {n} more"), &[("{n}", &number(more))]))))
++            .when(more > 0, |d| d.child(div().px_2().text_xs().text_color(p.text_secondary).child(para(fill(tr("و{n} غيرهم", "and {n} more"), &[("{n}", &number(more))])))))
 +    });
 +    Some(v_flex().gap_1().child(head).children(list))
 +}
@@ -110940,8 +110952,8 @@ index 00000000..45cbe73d
 +                    v_flex()
 +                        .flex_1()
 +                        .min_w_0()
-+                        .child(div().text_sm().overflow_hidden().whitespace_nowrap().text_ellipsis().child(saved_name(&s)))
-+                        .child(div().text_xs().text_color(p.text_secondary).overflow_hidden().whitespace_nowrap().text_ellipsis().child(summary(&s))),
++                        .child(div().text_sm().overflow_hidden().whitespace_nowrap().text_ellipsis().child(para(saved_name(&s))))
++                        .child(div().text_xs().text_color(p.text_secondary).overflow_hidden().whitespace_nowrap().text_ellipsis().child(para(summary(&s)))),
 +                )
 +                .child(
 +                    button(("qs-saved-x", i), tr("امسحه", "Remove"), Look::Link, true, p).min_h(px(28.)).px_2().on_click(move |_, window, cx| {
@@ -110952,10 +110964,10 @@ index 00000000..45cbe73d
 +                .on_click(move |_, window, cx| run(Act::Run(s2.clone()), window, cx))
 +        }))
 +        .when(empty, |d| {
-+            d.child(div().px_2().py_3().text_sm().text_color(p.text_secondary).child(tr(
++            d.child(div().px_2().py_3().text_sm().text_color(p.text_secondary).child(para(tr(
 +                "مفيش بحث محفوظ. ابحث عن حاجة واضغط «احفظ البحث».",
 +                "No saved searches. Search for something and press \"Save search\".",
-+            )))
++            ))))
 +        })
 +}
 +
@@ -115490,10 +115502,10 @@ index 00000000..22899d59
 +}
 diff --git a/crates/rf-app/src/qamra/update.rs b/crates/rf-app/src/qamra/update.rs
 new file mode 100644
-index 00000000..db7a9832
+index 00000000..b4e8a4e4
 --- /dev/null
 +++ b/crates/rf-app/src/qamra/update.rs
-@@ -0,0 +1,255 @@
+@@ -0,0 +1,256 @@
 +//! The update notice (SC-93): what is new and how large it is, and what the user wants with it. Nothing is downloaded or installed
 +//! without a click (`installer`).
 +
@@ -115506,6 +115518,7 @@ index 00000000..db7a9832
 +
 +use super::cleaning::fill;
 +use super::cleaning::parts::{Look, button, sub, title};
++use super::text::para;
 +use crate::installer::{self, State};
 +use crate::settings::Settings;
 +use crate::theme::{self, Palette};
@@ -115547,9 +115560,9 @@ index 00000000..db7a9832
 +        v_flex()
 +            .gap_1()
 +            .pt_1()
-+            .child(div().text_sm().font_weight(FontWeight::MEDIUM).child(tr("الجديد", "What is new")))
++            .child(div().text_sm().font_weight(FontWeight::MEDIUM).child(para(tr("الجديد", "What is new"))))
 +            .children(lines.iter().take(max).map(|l| {
-+                h_flex().gap_2().items_start().text_sm().text_color(p.text_secondary).child(div().flex_shrink_0().child("•")).child(div().flex_1().min_w_0().child(l.clone()))
++                h_flex().gap_2().items_start().text_sm().text_color(p.text_secondary).child(div().flex_shrink_0().child("•")).child(div().flex_1().min_w_0().child(para(l.clone())))
 +            }))
 +            .when(lines.len() > max, |d| {
 +                d.child(button("upd-all-notes", tr("كل الجديد", "All that is new"), Look::Link, true, p).min_h(px(28.)).px_0().justify_start().on_click(|_, _, _| open_releases()))
@@ -115626,7 +115639,7 @@ index 00000000..db7a9832
 +                        .items_center()
 +                        .text_sm()
 +                        .child(Icon::new(L::ShieldCheck).size(px(16.)).flex_shrink_0().text_color(p.accent))
-+                        .child(div().flex_1().min_w_0().child(tr("بصمة الملف سليمة: هو نفس الملف اللي قمرة نشرته", "The file's fingerprint matches the one Qamra published")))
++                        .child(div().flex_1().min_w_0().child(para(tr("بصمة الملف سليمة: هو نفس الملف اللي قمرة نشرته", "The file's fingerprint matches the one Qamra published"))))
 +                        .child(super::cleaning::parts::badge(tr("اتفحص", "Verified"), false, p)),
 +                )
 +                .child(
@@ -115985,10 +115998,30 @@ index 444ed392..40a7bd00 100644
      } else {
          format!("{free} {free_word} / {total}")
 diff --git a/crates/rf-app/src/settings_view.rs b/crates/rf-app/src/settings_view.rs
-index 113fff81..28ef4378 100644
+index 113fff81..79fb6cea 100644
 --- a/crates/rf-app/src/settings_view.rs
 +++ b/crates/rf-app/src/settings_view.rs
-@@ -7097,165 +7097,10 @@ fn open_url(url: &'static str) {
+@@ -245,6 +245,10 @@ fn selectable(id: String, text: &str) -> AnyElement {
+ fn desc_view(p: &Palette, title: &str, desc: SharedString) -> AnyElement {
+     let text = div().text_xs().text_color(p.text_secondary);
+     let Some(at) = desc_cut(&desc).filter(|_| !never_cut(title)) else {
++        // Qamra: Arabic wraps in reading order (`qamra::text`); it cannot be selected with the mouse
++        if rf_core::qamra::text::has_rtl(&desc) {
++            return text.child(crate::qamra::text::para(desc)).into_any_element();
++        }
+         return text.child(selectable(format!("desc-text-{title}"), &desc)).into_any_element();
+     };
+     // Whether it fits is known only after layout: measured there, for the next frame.
+@@ -977,7 +981,7 @@ pub(crate) fn card_body_marked(p: &Palette, icon: L, title: SharedString, experi
+                                 .items_center()
+                                 // (the title wraps inside the words' room: a long one, as the dock's ignored-apps row has, otherwise
+                                 // stands on one line under the control and off the card, issue 3554)
+-                                .child(div().flex_1().min_w_0().whitespace_normal().text_sm().child(title.clone()))
++                                .child(div().flex_1().min_w_0().whitespace_normal().text_sm().child(crate::qamra::text::para(title.clone())))
+                                 .when(experimental, |r| r.child(experimental_pill(p))),
+                         )
+                         .children(desc.map(|d| desc_view(p, &title, d))),
+@@ -7097,165 +7101,10 @@ fn open_url(url: &'static str) {
      });
  }
  
@@ -116115,12 +116148,12 @@ index 113fff81..28ef4378 100644
 -    };
 -    div().absolute().top_0().bottom_0().flex().child(half(0., alpha)).child(half(alpha, 0.))
 -}
--
+ 
 -/// "Check for updates": runs off the UI thread and redraws while it checks, and downloads what it finds only while "Download
 -/// updates automatically" is on (off: the card offers a Download button, `installer::check`).
 -/// The Store edition's page in the Microsoft Store (Store ID from Partner Center): updates are installed there.
 -pub(crate) const STORE_PAGE: &str = "ms-windows-store://pdp/?ProductId=9N240DPGLG00";
- 
+-
 -pub(crate) fn check_updates_now(cx: &mut App) {
 -    // (the beta switch as it is now: the check itself runs off this thread)
 -    crate::installer::set_update_channel(cx.global::<Settings>().beta_updates);
@@ -116157,7 +116190,7 @@ index 113fff81..28ef4378 100644
  
  /// The bug form on GitHub with what a reporter rarely writes and we always ask for filled in: the version and build, and the
  /// setup around it (Windows build, architecture, scale, mode, material, language). Many reports waited for a "which version?"
-@@ -7303,164 +7148,51 @@ fn query_value(v: &str) -> String {
+@@ -7303,164 +7152,51 @@ fn query_value(v: &str) -> String {
      }
      out
  }
@@ -116351,7 +116384,7 @@ index 113fff81..28ef4378 100644
      v
  }
  
-@@ -8589,7 +8321,7 @@ mod bug_report_tests {
+@@ -8589,7 +8325,7 @@ mod bug_report_tests {
          let setup = super::setup_line(true, 26300, "x86_64", 150, "shell mode", "Glass", "tr");
          assert_eq!(setup, "Windows 11, build 26300, x86_64, 150 %, shell mode, Glass, tr");
          let url = super::bug_report_url_with("1.3.4-beta.1 · e19b908 · 2026.12.23 05:10", &setup);
@@ -116742,7 +116775,7 @@ index 137d99aa..6375ab05 100644
  
  /// Whether the running version has a page (the About page lists a row that opens it again).
 diff --git a/crates/rf-app/src/workspace.rs b/crates/rf-app/src/workspace.rs
-index 7d219384..9f7c4564 100644
+index 7d219384..c7d0b705 100644
 --- a/crates/rf-app/src/workspace.rs
 +++ b/crates/rf-app/src/workspace.rs
 @@ -870,6 +870,8 @@ pub struct Workspace {
@@ -116927,7 +116960,7 @@ index 7d219384..9f7c4564 100644
 +            list = list.child(
 +                row(("search-saved", i).into())
 +                    .child(Icon::new(L::Star).size(px(14.)).text_color(p.accent))
-+                    .child(div().overflow_hidden().text_ellipsis().whitespace_nowrap().child(crate::qamra::search::saved_name(&s)))
++                    .child(div().overflow_hidden().text_ellipsis().whitespace_nowrap().child(crate::qamra::text::para(crate::qamra::search::saved_name(&s))))
 +                    .on_mouse_down(
 +                        MouseButton::Left,
 +                        cx.listener(move |this, _, window, cx| {
