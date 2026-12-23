@@ -1,0 +1,63 @@
+# Type-checks and tests work in progress on Windows. Nothing is built for use.
+name: Check
+on:
+  push:
+    branches: ['check-*']
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.ref }}
+  cancel-in-progress: true
+env:
+  RUSTYFILES_REF: 9c607393640c4d2b1b9bb69d787d5ebfc01badec
+jobs:
+  check:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: spike
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: gelenmedya/rustyfiles
+          ref: ${{ env.RUSTYFILES_REF }}
+          path: src
+          persist-credentials: false
+      - name: Apply the patch
+        working-directory: src
+        run: git apply --ignore-whitespace ../spike/patches/rustyfiles.patch
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca
+        with:
+          toolchain: stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+        with:
+          workspaces: src
+          shared-key: check
+          save-if: ${{ github.ref == 'refs/heads/check-base' }}
+      - name: Check the app
+        id: app
+        continue-on-error: true
+        working-directory: src
+        run: cargo check --locked -p rf-app --message-format short
+      - name: Test the crates
+        id: crates
+        continue-on-error: true
+        working-directory: src
+        shell: bash
+        run: |
+          list=$(cat ../spike/crates.txt)
+          cargo test --locked --no-fail-fast $list
+      - name: Run the tests that need Windows
+        id: windows
+        continue-on-error: true
+        working-directory: src
+        shell: bash
+        run: cargo test --locked --no-fail-fast $(cat ../spike/crates.txt) -- --ignored --test-threads=1
+      - name: Result
+        shell: bash
+        run: |
+          echo "app: ${{ steps.app.outcome }}  tests: ${{ steps.crates.outcome }}  windows tests: ${{ steps.windows.outcome }}"
+          [ "${{ steps.app.outcome }}${{ steps.crates.outcome }}${{ steps.windows.outcome }}" = successsuccesssuccess ]
