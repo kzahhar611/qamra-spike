@@ -1,0 +1,99 @@
+# Builds the two upstream programs at pinned commits with this repository's patches. Test files only, nothing is released.
+name: Build spike
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: build
+  cancel-in-progress: true
+env:
+  RUSTYFILES_REF: 9c607393640c4d2b1b9bb69d787d5ebfc01badec
+  ARGUS_REF: ebb76e87b5a0a79843b57122c72b0cf393ef8f8b
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: rustyfiles
+            repository: gelenmedya/rustyfiles
+            command: cargo build --release --locked -p rf-app
+          - name: argus
+            repository: Ray-lea/Argus
+            command: node scripts/build.mjs
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: spike
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ matrix.repository }}
+          ref: ${{ matrix.name == 'argus' && env.ARGUS_REF || env.RUSTYFILES_REF }}
+          path: src
+          persist-credentials: false
+      - name: Apply the patch
+        working-directory: src
+        run: git apply --ignore-whitespace ../spike/patches/${{ matrix.name }}.patch
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca
+        with:
+          toolchain: stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+        with:
+          workspaces: src
+          key: ${{ matrix.name }}
+      - name: Build
+        working-directory: src
+        run: ${{ matrix.command }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: bin-${{ matrix.name }}
+          path: src/target/release/${{ matrix.name }}.exe
+          if-no-files-found: error
+          retention-days: 3
+  package:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: bin-*
+          path: bin
+          merge-multiple: true
+      - name: Put the test folder together
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force out/data/rusty/themes/qamra/fonts, out/licenses | Out-Null
+          Copy-Item bin/*.exe out
+          Copy-Item package/* out
+          Copy-Item theme/settings.toml out/data/rusty/settings.toml
+          Copy-Item theme/theme.toml out/data/rusty/themes/qamra
+          Copy-Item theme/fonts/* out/data/rusty/themes/qamra/fonts
+          Copy-Item licenses/* out/licenses
+          Copy-Item LICENSE out/licenses/AGPL-3.0.txt
+          Get-ChildItem out/*.exe | Get-FileHash -Algorithm SHA256 | ForEach-Object { "$($_.Hash.ToLower())  $(Split-Path $_.Path -Leaf)" } | Tee-Object out/SHA256SUMS.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: qamra-spike-test
+          path: out
+          retention-days: 14
+      - name: Start both programs and take pictures
+        continue-on-error: true
+        shell: pwsh
+        run: ./scripts/shots.ps1 -Folder out -Shots shots
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: shots
+          path: shots
+          if-no-files-found: warn
+          retention-days: 14

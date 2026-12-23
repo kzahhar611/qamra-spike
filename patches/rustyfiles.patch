@@ -1,0 +1,91 @@
+diff --git a/crates/rf-app/src/lib.rs b/crates/rf-app/src/lib.rs
+index 5ea7f3a2..56689313 100644
+--- a/crates/rf-app/src/lib.rs
++++ b/crates/rf-app/src/lib.rs
+@@ -69,6 +69,7 @@ mod disk_dupes;
+ mod disk_usage;
+ #[cfg(windows)]
+ pub mod dock;
++mod qamra_tasks;
+ #[cfg(windows)]
+ mod desktop_page;
+ #[cfg(windows)]
+diff --git a/crates/rf-app/src/qamra_tasks.rs b/crates/rf-app/src/qamra_tasks.rs
+new file mode 100644
+index 00000000..4b79b9ef
+--- /dev/null
++++ b/crates/rf-app/src/qamra_tasks.rs
+@@ -0,0 +1,29 @@
++//! Qamra spike: opens the task manager as a program of its own.
++//!
++//! `QAMRA_TASK_MANAGER` is its path and `QAMRA_TASK_MANAGER_ARGS` its arguments, separated by spaces. A second start brings the
++//! window that is already open to the front: the task manager keeps one instance itself.
++
++use std::path::PathBuf;
++
++/// The row's text in the interface's language.
++pub fn label() -> &'static str {
++    match crate::i18n::active().code() {
++        "ar" => "مدير المهام",
++        "tr" => "Görev Yöneticisi",
++        _ => "Task manager",
++    }
++}
++
++/// Starts the program named in the environment, or Windows' Task Manager when there is none or it does not start.
++pub fn open() {
++    let program = std::env::var_os("QAMRA_TASK_MANAGER").filter(|v| !v.is_empty()).map(PathBuf::from);
++    let Some(program) = program else {
++        log::warn!("qamra: QAMRA_TASK_MANAGER is not set, opening Windows' Task Manager");
++        return crate::dock::actions::open_task_manager_using(false);
++    };
++    let args = std::env::var("QAMRA_TASK_MANAGER_ARGS").unwrap_or_default();
++    if let Err(e) = std::process::Command::new(&program).args(args.split_whitespace()).spawn() {
++        log::warn!("qamra: cannot start {}: {e}", program.display());
++        crate::dock::actions::open_task_manager_using(false);
++    }
++}
+diff --git a/crates/rf-app/src/workspace.rs b/crates/rf-app/src/workspace.rs
+index 7d219384..fae2b57e 100644
+--- a/crates/rf-app/src/workspace.rs
++++ b/crates/rf-app/src/workspace.rs
+@@ -8450,6 +8450,30 @@ impl Workspace {
+         .detach();
+     }
+ 
++    /// Qamra spike: the sidebar's "Task manager" row, drawn like the places' rows. It opens no place: a click starts the program.
++    fn qamra_task_manager_row(&self, p: &Palette) -> AnyElement {
++        let rail = self.sidebar_rail;
++        let label = crate::qamra_tasks::label();
++        h_flex()
++            .id("sb-qamra-tasks")
++            .role(Role::Button)
++            .aria_label(label)
++            .flex_shrink_0()
++            .min_h(px(if rail { 36. } else { 32. }))
++            .px_2()
++            .py_1()
++            .gap(px(8.))
++            .items_center()
++            .when(rail, |d| d.justify_center())
++            .rounded(theme::RADIUS_SM)
++            .text_sm()
++            .hover(|s| s.bg(p.hover))
++            .child(Icon::new(L::Activity).size(px(if rail { 18. } else { 16. })).text_color(p.text_secondary))
++            .when(!rail, |d| d.child(div().flex_1().whitespace_nowrap().overflow_hidden().text_ellipsis().child(label)))
++            .on_click(|_, _, _| crate::qamra_tasks::open())
++            .into_any_element()
++    }
++
+     fn sidebar_item(
+         &self,
+         id: ElementId,
+@@ -9607,6 +9631,8 @@ impl Workspace {
+                 bottom.push(row.into_any_element());
+             }
+         }
++        // Qamra spike: the task manager, started as a program of its own, at the bottom above Settings
++        bottom.push(self.qamra_task_manager_row(p));
+         let settings = self.sidebar_item(
+             "sb-settings".into(),
+             L::Settings,

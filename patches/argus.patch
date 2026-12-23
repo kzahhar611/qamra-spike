@@ -1,0 +1,269 @@
+diff --git a/resources/theme.json b/resources/theme.json
+index 3e6284ec..95340056 100644
+--- a/resources/theme.json
++++ b/resources/theme.json
+@@ -3,9 +3,18 @@
+   "lineHeight": 1.4,
+   "heat": {
+     "opacity": 0.34,
+-    "percent": { "minimum": 1, "full": 40 },
+-    "memory": { "minimum": 209715200, "full": 2147483648 },
+-    "rate": { "minimum": 1048576, "logScale": 2 }
++    "percent": {
++      "minimum": 1,
++      "full": 40
++    },
++    "memory": {
++      "minimum": 209715200,
++      "full": 2147483648
++    },
++    "rate": {
++      "minimum": 1048576,
++      "logScale": 2
++    }
+   },
+   "layout": {
+     "unit": 16,
+@@ -35,13 +44,45 @@
+     "chartRasterScale": 2
+   },
+   "fonts": {
+-    "sans": ["Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI"],
+-    "display": ["Segoe UI Variable Display", "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI"],
+-    "mono": ["Cascadia Mono", "Cascadia Code", "Consolas"],
+-    "tooltip": ["Segoe UI", "Microsoft YaHei UI"],
+-    "fallback": ["Microsoft YaHei UI", "Yu Gothic UI", "Meiryo", "Segoe UI Symbol"],
+-    "japanese": ["Yu Gothic UI", "Meiryo UI", "Meiryo", "Microsoft YaHei UI", "Segoe UI Symbol"],
+-    "korean": ["Malgun Gothic", "Microsoft YaHei UI", "Yu Gothic UI", "Meiryo", "Segoe UI Symbol"],
++    "sans": [
++      "Readex Pro",
++      "Segoe UI Variable Text",
++      "Segoe UI"
++    ],
++    "display": [
++      "Alexandria",
++      "Segoe UI Variable Display",
++      "Segoe UI"
++    ],
++    "mono": [
++      "Cascadia Mono",
++      "Cascadia Code",
++      "Consolas"
++    ],
++    "tooltip": [
++      "Segoe UI",
++      "Microsoft YaHei UI"
++    ],
++    "fallback": [
++      "Microsoft YaHei UI",
++      "Yu Gothic UI",
++      "Meiryo",
++      "Segoe UI Symbol"
++    ],
++    "japanese": [
++      "Yu Gothic UI",
++      "Meiryo UI",
++      "Meiryo",
++      "Microsoft YaHei UI",
++      "Segoe UI Symbol"
++    ],
++    "korean": [
++      "Malgun Gothic",
++      "Microsoft YaHei UI",
++      "Yu Gothic UI",
++      "Meiryo",
++      "Segoe UI Symbol"
++    ],
+     "traditionalChinese": [
+       "Microsoft JhengHei UI",
+       "Microsoft JhengHei",
+@@ -49,52 +90,63 @@
+       "Yu Gothic UI",
+       "Segoe UI Symbol"
+     ],
+-    "hebrew": ["Segoe UI", "Arial", "Microsoft YaHei UI", "Yu Gothic UI", "Meiryo", "Segoe UI Symbol"],
+-    "arabic": ["Segoe UI", "Tahoma", "Microsoft YaHei UI", "Segoe UI Symbol"]
++    "hebrew": [
++      "Segoe UI",
++      "Arial",
++      "Microsoft YaHei UI",
++      "Yu Gothic UI",
++      "Meiryo",
++      "Segoe UI Symbol"
++    ],
++    "arabic": [
++      "Readex Pro",
++      "Segoe UI",
++      "Tahoma"
++    ]
+   },
+   "light": {
+-    "accent": "#0067c0",
+-    "on-accent": "#ffffff",
+-    "ink": "#1b1c22",
+-    "window-bg": "#f3f3f3",
+-    "ink-2": "#5b5f6d",
+-    "ink-3": "#8e92a0",
+-    "layer": "rgb(255 255 255 / 0.5)",
+-    "layer-strong": "rgb(255 255 255 / 0.78)",
+-    "hover": "rgb(0 0 0 / 0.04)",
+-    "hover-strong": "rgb(0 0 0 / 0.06)",
+-    "press": "rgb(0 0 0 / 0.07)",
+-    "stroke": "rgb(0 0 0 / 0.075)",
+-    "stroke-strong": "rgb(0 0 0 / 0.14)",
+-    "control": "rgb(255 255 255 / 0.72)",
+-    "control-hover": "rgb(250 250 250 / 0.55)",
+-    "control-checked": "#ffffff",
+-    "flyout": "rgb(250 250 252 / 0.9)",
+-    "monitor-floor": "#ececef",
++    "accent": "#8f4e06",
++    "on-accent": "#fffdf8",
++    "ink": "#13232c",
++    "window-bg": "#f6f3ec",
++    "ink-2": "#51616a",
++    "ink-3": "#6b7b82",
++    "layer": "#fffdf8",
++    "layer-strong": "#fffdf8",
++    "hover": "rgb(19 35 44 / 0.05)",
++    "hover-strong": "rgb(19 35 44 / 0.08)",
++    "press": "rgb(19 35 44 / 0.09)",
++    "stroke": "#e4dfd3",
++    "stroke-strong": "#d6d0c3",
++    "control": "#fffdf8",
++    "control-hover": "#eeeae0",
++    "control-checked": "#fdebd0",
++    "flyout": "#fffdf8",
++    "monitor-floor": "#f6f3ec",
+     "scrim": "rgb(0 0 0 / 0.28)",
+-    "cpu": "#0a8bbd",
++    "cpu": "#2b647a",
+     "cpu-e": "#3a6fd6",
+     "cpu-lp": "#3d9140",
+-    "mem": "#6a52ec",
+-    "io": "#c27a00",
+-    "net": "#1f9d55",
+-    "gpu": "#d6336c",
++    "mem": "#c96f0a",
++    "io": "#7a5a00",
++    "net": "#256b45",
++    "gpu": "#a93226",
+     "npu": "#3a6fd6",
+     "bat": "#6b8e00",
+     "temp": "#cf4f26",
+-    "group-apps": "#0067c0",
++    "group-apps": "#8f4e06",
+     "group-background": "#c2407a",
+     "group-windows": "#5c6e82",
+     "group-user-1": "#0b8273",
+     "group-user-2": "#5c8700",
+     "group-user-3": "#4361d8",
+-    "heat-rgb": "240 160 30",
+-    "danger": "#c42b1c",
+-    "on-danger": "#ffffff",
++    "heat-rgb": "242 163 58",
++    "danger": "#a93226",
++    "on-danger": "#fffdf8",
+     "glyph-stroke": "rgb(0 0 0 / 0.38)",
+     "scroll-thumb": "rgb(0 0 0 / 0.22)",
+     "scroll-thumb-hover": "rgb(0 0 0 / 0.38)",
+-    "tip": "rgb(252 252 253 / 0.96)",
++    "tip": "#fffdf8",
+     "spin-face": "#fcfcfc",
+     "spin-arrow": "#8b8b8b",
+     "spin-arrow-hover": "#636363",
+@@ -103,48 +155,48 @@
+     "t-slow": "250ms"
+   },
+   "dark": {
+-    "accent": "#4cc2ff",
+-    "on-accent": "#00213b",
+-    "ink": "#f1f2f6",
+-    "window-bg": "#202020",
+-    "ink-2": "#a9adbb",
+-    "ink-3": "#6f7384",
+-    "layer": "rgb(255 255 255 / 0.035)",
+-    "layer-strong": "rgb(255 255 255 / 0.06)",
+-    "hover": "rgb(255 255 255 / 0.045)",
+-    "hover-strong": "rgb(255 255 255 / 0.08)",
+-    "press": "rgb(255 255 255 / 0.03)",
+-    "stroke": "rgb(255 255 255 / 0.07)",
+-    "stroke-strong": "rgb(255 255 255 / 0.12)",
+-    "control": "rgb(255 255 255 / 0.06)",
+-    "control-hover": "rgb(255 255 255 / 0.085)",
+-    "control-checked": "rgb(255 255 255 / 0.12)",
+-    "flyout": "rgb(40 41 48 / 0.92)",
+-    "monitor-floor": "#1d1e21",
++    "accent": "#f2a33a",
++    "on-accent": "#0b151b",
++    "ink": "#f6f3ec",
++    "window-bg": "#0b151b",
++    "ink-2": "#afb0ab",
++    "ink-3": "#93a0a3",
++    "layer": "#13232c",
++    "layer-strong": "#13232c",
++    "hover": "rgb(246 243 236 / 0.05)",
++    "hover-strong": "rgb(246 243 236 / 0.08)",
++    "press": "rgb(246 243 236 / 0.09)",
++    "stroke": "#2c424d",
++    "stroke-strong": "#3b4e58",
++    "control": "#13232c",
++    "control-hover": "#223640",
++    "control-checked": "#2c424d",
++    "flyout": "#13232c",
++    "monitor-floor": "#0b151b",
+     "scrim": "rgb(0 0 0 / 0.45)",
+-    "cpu": "#46cff4",
++    "cpu": "#8dbdcf",
+     "cpu-e": "#8eb2ff",
+     "cpu-lp": "#93dd8f",
+-    "mem": "#9b8cff",
+-    "io": "#f4b446",
+-    "net": "#4fd18b",
+-    "gpu": "#ff7aa8",
++    "mem": "#f2a33a",
++    "io": "#e3b93f",
++    "net": "#86c4a1",
++    "gpu": "#ee9184",
+     "npu": "#8eb2ff",
+     "bat": "#b6dc4b",
+     "temp": "#ff8b66",
+-    "group-apps": "#4cc2ff",
++    "group-apps": "#f2a33a",
+     "group-background": "#f28cb8",
+     "group-windows": "#9aabbf",
+     "group-user-1": "#45c8b4",
+     "group-user-2": "#b5d64c",
+     "group-user-3": "#9fb4ff",
+-    "heat-rgb": "244 170 60",
+-    "danger": "#ff6a5c",
+-    "on-danger": "#2a0400",
++    "heat-rgb": "242 163 58",
++    "danger": "#ee9184",
++    "on-danger": "#0b151b",
+     "glyph-stroke": "rgb(255 255 255 / 0.42)",
+     "scroll-thumb": "rgb(255 255 255 / 0.2)",
+     "scroll-thumb-hover": "rgb(255 255 255 / 0.34)",
+-    "tip": "rgb(44 45 52 / 0.96)",
++    "tip": "#13232c",
+     "spin-face": "#2c2c2c",
+     "spin-arrow": "#9f9f9f",
+     "spin-arrow-hover": "#d1d1d1"
+diff --git a/src-gpui/src/frontend/theme.rs b/src-gpui/src/frontend/theme.rs
+index d37bacf0..1145c957 100644
+--- a/src-gpui/src/frontend/theme.rs
++++ b/src-gpui/src/frontend/theme.rs
+@@ -236,13 +236,7 @@ pub fn apply(mode: ThemeMode, window: &mut Window, cx: &mut App) {
+     };
+     tokens.colors.surface_foreground = color("ink");
+     tokens.colors.primary = color("accent");
+-    if let Some(accent) = argus_core::theme::accent_colors() {
+-        tokens.colors.primary = parse_color(if mode == ThemeMode::Dark {
+-            &accent.light2
+-        } else {
+-            &accent.dark1
+-        });
+-    }
++    // Qamra: the theme's own accent, never the Windows one.
+     tokens.colors.primary_foreground = color("on-accent");
+     tokens.colors.secondary = color("control");
+     tokens.colors.secondary_foreground = color("ink");
