@@ -36,7 +36,7 @@ jobs:
         with:
           workspaces: src
           shared-key: check
-          save-if: ${{ github.ref == 'refs/heads/check-base' }}
+          cache-on-failure: true
       - name: Check the app
         id: app
         continue-on-error: true
