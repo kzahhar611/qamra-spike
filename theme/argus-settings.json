@@ -1,5 +1,6 @@
 {
   "language": "ar-SA",
   "theme": "light",
-  "updateCheck": false
+  "updateCheck": false,
+  "onboarding": 1
 }

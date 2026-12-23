@@ -5,5 +5,5 @@ set "RUSTYFILES_CONFIG_DIR=%HERE%data\rusty"
 set "RUSTYFILES_MULTI_INSTANCE=1"
 set "ARGUS_TEST_DATA_ROOT=%HERE%data\argus"
 set "QAMRA_TASK_MANAGER=%HERE%argus.exe"
-set "QAMRA_TASK_MANAGER_ARGS=--test --identifier dev.argus.taskmanager.test.qamra"
+set "QAMRA_TASK_MANAGER_ARGS=--identifier dev.argus.taskmanager.test.qamra"
 start "" "%HERE%rustyfiles.exe" %*

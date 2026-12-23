@@ -16118,7 +16118,7 @@ index c6a94520..14fe740b 100644
    },
    "notification": {
 diff --git a/resources/app.json b/resources/app.json
-index 22bf9ed5..9fe3f480 100644
+index 22bf9ed5..5133dea2 100644
 --- a/resources/app.json
 +++ b/resources/app.json
 @@ -1,10 +1,10 @@
@@ -16134,6 +16134,17 @@ index 22bf9ed5..9fe3f480 100644
    "community": {
      "url": "https://qm.qq.com/q/97YqJAQRNK",
      "group": "453803497",
+@@ -12,8 +12,8 @@
+     "channel": "https://t.me/argustask"
+   },
+   "window": {
+-    "width": 1000,
+-    "height": 680,
++    "width": 1240,
++    "height": 800,
+     "minWidth": 640,
+     "minHeight": 480
+   },
 diff --git a/resources/icons/32x32.png b/resources/icons/32x32.png
 index a2468c3e8e01b5d921ef4e6f4dad124ed1dd758e..aaf0e009055996a0105f9c7b3c40c19fc13638fd 100644
 GIT binary patch
@@ -18356,7 +18367,7 @@ index 69180bc0..4137aa6e 100644
  
      /// The saved settings cannot be read at start: what they decide is held
 diff --git a/src-gpui/src/frontend.rs b/src-gpui/src/frontend.rs
-index d2ba5104..0cdd13b8 100644
+index d2ba5104..7efe6246 100644
 --- a/src-gpui/src/frontend.rs
 +++ b/src-gpui/src/frontend.rs
 @@ -45,8 +45,8 @@ mod row_click;
@@ -18405,6 +18416,24 @@ index d2ba5104..0cdd13b8 100644
              let manifest = argus_app::config::manifest();
              let minimum = size(
                  px(manifest["window"]["minWidth"]
+@@ -937,10 +959,16 @@ pub fn run(host: Host, options: Options) -> anyhow::Result<()> {
+             let minimum = cx.primary_display().map_or(minimum, |display| {
+                 minimum.min(&display.visible_bounds().size)
+             });
++            // Qamra opens larger than Argus: a small display keeps a margin around it.
++            let opening = size(px(options.width), px(options.height));
++            let opening = cx.primary_display().map_or(opening, |display| {
++                let room = display.visible_bounds().size;
++                opening.min(&size(room.width * 0.94, room.height * 0.94)).max(&minimum)
++            });
+             let opts = WindowOptions {
+                 window_bounds: Some(WindowBounds::centered(
+                     None,
+-                    size(px(options.width), px(options.height)),
++                    opening,
+                     cx,
+                 )),
+                 focus: !options.hidden && !options.test,
 diff --git a/src-gpui/src/frontend/dialogs/toasts.rs b/src-gpui/src/frontend/dialogs/toasts.rs
 index 1b1014dc..4c113b36 100644
 --- a/src-gpui/src/frontend/dialogs/toasts.rs

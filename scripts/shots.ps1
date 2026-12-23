@@ -10,7 +10,7 @@ $env:RUSTYFILES_MULTI_INSTANCE = '1'
 $env:ARGUS_TEST_DATA_ROOT = "$env:RUNNER_TEMP\argus"
 Copy-Item "$here\data\argus" $env:ARGUS_TEST_DATA_ROOT -Recurse
 $env:QAMRA_TASK_MANAGER = "$here\argus.exe"
-$env:QAMRA_TASK_MANAGER_ARGS = '--test --identifier dev.argus.taskmanager.test.qamra'
+$env:QAMRA_TASK_MANAGER_ARGS = '--identifier dev.argus.taskmanager.test.qamra'
 Add-Type @"
 using System; using System.Runtime.InteropServices;
 public static class U {
@@ -20,6 +20,13 @@ public static class U {
   [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
   [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint p);
   public static void Click(int x, int y) { SetCursorPos(x, y); System.Threading.Thread.Sleep(300); mouse_event(2,0,0,0,UIntPtr.Zero); System.Threading.Thread.Sleep(60); mouse_event(4,0,0,0,UIntPtr.Zero); }
+  [DllImport("user32.dll")] public static extern IntPtr SendMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
+  [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out R r);
+  public struct R { public int L, T, Ri, B; }
+  // what the window says is under the pointer: 0 everywhere means that it ignores the mouse
+  public static string Hits(IntPtr h) { R r; GetWindowRect(h, out r); int cx = (r.L + r.Ri) / 2, cy = (r.T + r.B) / 2;
+    Func<int, int, long> at = (x, y) => (long)SendMessage(h, 0x84, IntPtr.Zero, (IntPtr)((y << 16) | (x & 0xffff)));
+    return String.Format("{0}x{1}, title {2}, middle {3}, left edge {4}, bottom edge {5}", r.Ri - r.L, r.B - r.T, at(cx, r.T + 14), at(cx, cy), at(r.L + 3, cy), at(cx, r.B - 3)); }
   public static uint Front() { uint p; GetWindowThreadProcessId(GetForegroundWindow(), out p); return p; }
 }
 "@
@@ -70,8 +77,13 @@ foreach ($mode in 'light', 'dark') {
   "rustyfiles $mode running: $(-not $p.HasExited)"
   Click-Named $p $tools; Start-Sleep 2; Shot "tools-$mode"; [System.Windows.Forms.SendKeys]::SendWait('{ESC}'); Start-Sleep 1
   Click-Named $p $tasks; Start-Sleep 10; Shot "tasks-$mode"
-  [U]::Click(644, 80); Start-Sleep 4; Shot "tasks-about-$mode"
   $a = @(Get-Process argus -ErrorAction SilentlyContinue)
+  foreach ($w in $a) { if ($w.MainWindowHandle -ne 0) { "task manager ${mode} under the mouse: $([U]::Hits($w.MainWindowHandle))" } }
+  foreach ($tab in @{ n = 'الأداء'; f = 'performance' }, @{ n = 'حول'; f = 'about' }) {
+    $e = $null; foreach ($w in $a) { if (-not $e) { $e = Find-Now $w $tab.n } }
+    if ($e) { $r = $e.Current.BoundingRectangle; [U]::Click([int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2)) } elseif ($tab.f -eq 'about') { [U]::Click(644, 80) } else { "NOT FOUND: $($tab.n)" }
+    Start-Sleep 4; Shot "tasks-$($tab.f)-$mode"
+  }
   "first click ${mode}: argus processes $($a.Count), in front: $($a.Id -contains [U]::Front())"
   # a second click with the window minimized: the same window comes back, no second one
   foreach ($w in $a) { if ($w.MainWindowHandle -ne 0) { [void][U]::ShowWindow($w.MainWindowHandle, 6) } }
@@ -92,7 +104,11 @@ foreach ($mode in 'light', 'dark') {
   Set-Mode $mode
   $p = Start-Process "$here\rustyfiles.exe" -ArgumentList "`"$files`"" -PassThru -RedirectStandardError "$Shots\tools-$mode.log"
   Start-Sleep 9
+  $edge = Start-Process 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe' -ArgumentList '--headless=new', '--no-first-run', '--remote-debugging-port=0', "--user-data-dir=$env:RUNNER_TEMP\edge-$mode", 'about:blank' -PassThru
   Click-Named $p 'المساعد'; Start-Sleep 5; Shot "page-assistant-$mode"; "assistant ${mode}: $(Titles)"
+  [U]::Click(868, 70); Start-Sleep 7; Shot "page-check-$mode"
+  [U]::SetCursorPos(600, 500) | Out-Null; [U]::mouse_event(0x800, 0, 0, [uint32]4294966696, [UIntPtr]::Zero); Start-Sleep 2; Shot "page-check-down-$mode"
+  if (-not $edge.HasExited) { taskkill /PID $edge.Id /T /F | Out-Null }
   [System.Windows.Forms.SendKeys]::SendWait('%{F4}'); Start-Sleep 1
   foreach ($page in $pages.Keys) {
     Click-Named $p $tools; Start-Sleep 2

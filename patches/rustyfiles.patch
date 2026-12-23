@@ -6221,6 +6221,149 @@ index 00000000..10245f8b
 +        server.join().unwrap().unwrap();
 +    }
 +}
+diff --git a/crates/qamra-assistant/src/browsers.rs b/crates/qamra-assistant/src/browsers.rs
+new file mode 100644
+index 00000000..1572d54a
+--- /dev/null
++++ b/crates/qamra-assistant/src/browsers.rs
+@@ -0,0 +1,137 @@
++//! What each open browser takes of the memory, and where its own memory saver is.
++//!
++//! A browser is many processes with one name: one for itself, one or more for its pages, its add-ons and the graphics. They share
++//! memory, so adding their working sets counts the shared part again and again. What is added here is the private working set, the
++//! number Windows' own Task Manager shows. Nothing is read from inside a browser: no pages, no addresses, no settings.
++
++use crate::say;
++
++/// A process as Windows lists it.
++#[derive(Clone, Debug, PartialEq, Eq)]
++pub struct Proc {
++    pub name: String,
++    pub memory: u64,
++}
++
++struct Known {
++    exe: &'static str,
++    name: &'static str,
++    /// The page of its memory setting. Only the ones their makers document.
++    page: Option<&'static str>,
++    /// Its own task manager opens with Shift+Esc.
++    tasks: bool,
++}
++const fn chromium(exe: &'static str, name: &'static str, page: Option<&'static str>) -> Known {
++    Known { exe, name, page, tasks: true }
++}
++/// `msedgewebview2.exe` is not here: it belongs to the programs that show pages with it, not to Edge.
++const KNOWN: [Known; 6] = [
++    chromium("chrome.exe", "Google Chrome", Some("chrome://settings/performance")),
++    chromium("msedge.exe", "Microsoft Edge", Some("edge://settings/system")),
++    Known { exe: "firefox.exe", name: "Mozilla Firefox", page: Some("about:unloads"), tasks: false },
++    chromium("brave.exe", "Brave", None),
++    chromium("opera.exe", "Opera", None),
++    chromium("vivaldi.exe", "Vivaldi", None),
++];
++
++#[derive(Clone, Debug, PartialEq, Eq)]
++pub struct Browser {
++    pub name: &'static str,
++    pub memory: u64,
++    pub processes: usize,
++    /// To paste into its address bar: browsers do not let another program open their settings.
++    pub page: Option<&'static str>,
++    pub tasks: bool,
++    /// Of this PC's memory.
++    pub percent: u8,
++}
++
++/// The browsers that are open, the one that takes the most first.
++pub fn read(all: &[Proc], total: u64) -> Vec<Browser> {
++    let mut out: Vec<Browser> = KNOWN
++        .iter()
++        .filter_map(|k| {
++            let (n, memory) = all.iter().filter(|p| p.name.eq_ignore_ascii_case(k.exe)).fold((0, 0u64), |(n, m), p| (n + 1, m.saturating_add(p.memory)));
++            (n > 0).then(|| Browser { name: k.name, memory, processes: n, page: k.page, tasks: k.tasks, percent: (memory as f64 * 100. / total.max(1) as f64).round().min(100.) as u8 })
++        })
++        .collect();
++    out.sort_by_key(|b| std::cmp::Reverse(b.memory));
++    out
++}
++
++/// From this share of the memory on, the memory saver is worth a look. Below it a full browser is only a browser at work.
++const LARGE: u8 = 10;
++
++impl Browser {
++    pub fn large(&self) -> bool {
++        self.percent >= LARGE
++    }
++    pub fn title(&self) -> String {
++        let (n, size) = (self.name, rf_core::format::size(self.memory));
++        say(format!("{n} واخد {size}"), format!("{n} uses {size}"))
++    }
++    pub fn proof(&self) -> String {
++        let (n, p) = (self.processes, self.percent);
++        let ar = match n {
++            1 => "عملية واحدة".to_string(),
++            2 => "عمليتين".to_string(),
++            3..=10 => format!("{n} عمليات"),
++            _ => format!("{n} عملية"),
++        };
++        let share = if p == 0 { say("أقل من 1%", "less than 1%") } else { format!("{p}%") };
++        say(format!("{share} من ذاكرة الجهاز، في {ar}."), format!("{share} of this PC's memory, in {n} {}.", if n == 1 { "process" } else { "processes" }))
++    }
++    /// What to do about it. We do not know whether the saver is on already, and say so.
++    pub fn advice(&self) -> Option<String> {
++        if !self.large() {
++            return None;
++        }
++        let mut t = match self.page {
++            Some("about:unloads") => say("انسخ العنوان والصقه في Firefox: هيوريك التابات وتقدر تفضّي اللي مش بتستخدمه.", "Copy the address and paste it into Firefox: it lists the tabs, and you can unload the ones you do not use."),
++            Some(_) => say("لو موفّر الذاكرة أو تنويم التابات مقفول، شغّله: انسخ العنوان والصقه في شريط عنوان المتصفح.", "If its memory saver or sleeping tabs is off, turn it on: copy the address and paste it into the browser's address bar."),
++            None => say("دوّر في إعداداته على موفّر الذاكرة أو تنويم التابات.", "Look in its settings for a memory saver or sleeping tabs."),
++        };
++        if self.tasks {
++            t += &say(" ولو عايز تعرف أنهي تاب السبب، دوس Shift+Esc جوه المتصفح.", " To see which tab is the cause, press Shift+Esc inside the browser.");
++        }
++        Some(t)
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    const GB: u64 = 1 << 30;
++    fn p(name: &str, memory: u64) -> Proc {
++        Proc { name: name.into(), memory }
++    }
++
++    #[test]
++    fn the_processes_of_a_browser_are_one_line_and_the_biggest_is_first() {
++        let b = read(&[p("firefox.exe", GB), p("chrome.exe", GB), p("CHROME.EXE", GB), p("notepad.exe", 9 * GB), p("chrome.exe", GB / 2)], 16 * GB);
++        assert_eq!(b.iter().map(|b| (b.name, b.processes, b.memory, b.percent)).collect::<Vec<_>>(), [("Google Chrome", 3, 5 * GB / 2, 16), ("Mozilla Firefox", 1, GB, 6)]);
++    }
++    #[test]
++    fn a_program_that_shows_pages_is_not_edge() {
++        assert_eq!(read(&[p("msedgewebview2.exe", 4 * GB)], 16 * GB), []);
++    }
++    #[test]
++    fn advice_only_for_a_large_share() {
++        let b = read(&[p("chrome.exe", 4 * GB), p("msedge.exe", GB)], 16 * GB);
++        assert!(b[0].advice().unwrap().contains("Shift+Esc"));
++        assert_eq!(b[1].advice(), None);
++        let f = read(&[p("firefox.exe", 4 * GB)], 16 * GB);
++        assert!(!f[0].advice().unwrap().contains("Shift+Esc"), "Firefox has no such key");
++    }
++    #[test]
++    fn a_page_is_named_only_where_the_maker_documents_it() {
++        let b = read(&[p("brave.exe", 4 * GB)], 16 * GB);
++        assert_eq!(b[0].page, None);
++        assert!(b[0].advice().is_some());
++    }
++    #[test]
++    fn a_total_that_was_not_read_does_not_break_it() {
++        assert_eq!(read(&[p("chrome.exe", GB)], 0)[0].percent, 100);
++        assert_eq!(read(&[], 0), []);
++    }
++}
 diff --git a/crates/qamra-assistant/src/driver.rs b/crates/qamra-assistant/src/driver.rs
 new file mode 100644
 index 00000000..f58d20fb
@@ -7691,10 +7834,10 @@ index 00000000..6f4061fc
 +pub use sys::{forget, load, save};
 diff --git a/crates/qamra-assistant/src/lib.rs b/crates/qamra-assistant/src/lib.rs
 new file mode 100644
-index 00000000..dc8a250c
+index 00000000..0c3346dc
 --- /dev/null
 +++ b/crates/qamra-assistant/src/lib.rs
-@@ -0,0 +1,87 @@
+@@ -0,0 +1,88 @@
 +//! The assistant: official AI clients, tools, plans, approval and undo.
 +//!
 +//! How a request travels, and where each safety rule lives:
@@ -7715,6 +7858,7 @@ index 00000000..dc8a250c
 +//! [`health`] checks the PC from local rules and needs none of the above; [`upgrade`] says which part would help it most, from the
 +//! readings that `watch` takes.
 +
++pub mod browsers;
 +pub mod bridge;
 +pub mod driver;
 +pub mod exec;
@@ -13184,10 +13328,10 @@ index 00000000..ec104083
 +}
 diff --git a/crates/qamra-assistant/src/win.rs b/crates/qamra-assistant/src/win.rs
 new file mode 100644
-index 00000000..ae3ff39d
+index 00000000..726c4e97
 --- /dev/null
 +++ b/crates/qamra-assistant/src/win.rs
-@@ -0,0 +1,636 @@
+@@ -0,0 +1,661 @@
 +//! The real PC behind [`Ops`] and [`Reader`], the job a client lives in, and the checks of an installed client.
 +
 +use std::collections::HashMap;
@@ -13210,7 +13354,7 @@ index 00000000..ae3ff39d
 +use windows::Win32::System::JobObjects::{
 +    AssignProcessToJobObject, CreateJobObjectW, IsProcessInJob, JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE, JOBOBJECT_EXTENDED_LIMIT_INFORMATION, JobObjectExtendedLimitInformation, SetInformationJobObject, TerminateJobObject,
 +};
-+use windows::Win32::System::ProcessStatus::{K32GetProcessMemoryInfo, PROCESS_MEMORY_COUNTERS};
++use windows::Win32::System::ProcessStatus::{K32GetProcessMemoryInfo, PROCESS_MEMORY_COUNTERS, PROCESS_MEMORY_COUNTERS_EX, PROCESS_MEMORY_COUNTERS_EX2};
 +use windows::Win32::System::Registry::{
 +    HKEY, HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE, REG_BINARY, RRF_RT_REG_BINARY, RRF_RT_REG_EXPAND_SZ, RRF_RT_REG_SZ, RegDeleteKeyValueW, RegGetValueW, RegSetKeyValueW,
 +};
@@ -13615,6 +13759,31 @@ index 00000000..ae3ff39d
 +    }
 +}
 +
++/// The memory only this process uses. Windows before 11 (and 10 before 22H2) does not tell the part that is in RAM: there it is the
++/// private memory in all, which can be a little more.
++fn private_memory(h: &Handle) -> u64 {
++    let mut c = PROCESS_MEMORY_COUNTERS_EX2::default();
++    // SAFETY: the size given is the structure's; the structure begins with the counters, as documented.
++    if unsafe { K32GetProcessMemoryInfo(h.0, (&raw mut c).cast(), size_of::<PROCESS_MEMORY_COUNTERS_EX2>() as u32) }.as_bool() && c.PrivateWorkingSetSize > 0 {
++        return c.PrivateWorkingSetSize as u64;
++    }
++    let mut c = PROCESS_MEMORY_COUNTERS_EX::default();
++    // SAFETY: as above.
++    let _ = unsafe { K32GetProcessMemoryInfo(h.0, (&raw mut c).cast(), size_of::<PROCESS_MEMORY_COUNTERS_EX>() as u32) };
++    c.PrivateUsage as u64
++}
++
++/// The open browsers and what they take of the memory now.
++pub fn browsers() -> Vec<crate::browsers::Browser> {
++    let mut m = MEMORYSTATUSEX { dwLength: size_of::<MEMORYSTATUSEX>() as u32, ..Default::default() };
++    // SAFETY: the length is set, as documented.
++    if unsafe { GlobalMemoryStatusEx(&mut m) }.is_err() {
++        return Vec::new();
++    }
++    let all: Vec<_> = rows().into_iter().filter_map(|r| Some(crate::browsers::Proc { memory: private_memory(&open(r.pid)?), name: r.name })).collect();
++    crate::browsers::read(&all, m.ullTotalPhys)
++}
++
 +impl Reader for Pc {
 +    fn list(&self, dir: &WinPath, stop: &AtomicBool) -> Result<Vec<Item>, String> {
 +        let mut out = Vec::new();
@@ -13942,10 +14111,10 @@ index 00000000..346335bd
 +}
 diff --git a/crates/qamra-assistant/tests/windows.rs b/crates/qamra-assistant/tests/windows.rs
 new file mode 100644
-index 00000000..c5c300f6
+index 00000000..d2e07807
 --- /dev/null
 +++ b/crates/qamra-assistant/tests/windows.rs
-@@ -0,0 +1,384 @@
+@@ -0,0 +1,412 @@
 +//! Self-checks on a real Windows: `cargo test -p qamra-assistant -- --ignored`. They touch only a folder of their own in the temporary
 +//! folder, the programs they start themselves, and entries with names of their own. No AI client is looked for or started.
 +#![cfg(windows)]
@@ -14329,6 +14498,34 @@ index 00000000..c5c300f6
 +    let p = qamra_assistant::watch::parts(0);
 +    assert!(p.memory > 1 << 30 && p.drive_free.is_some(), "{p:?}");
 +    println!("{s:?} {p:?}");
++}
++
++/// A real Edge, with a profile of its own that is deleted after.
++#[test]
++#[ignore = "needs Windows"]
++fn an_open_browser_is_read_as_one_line() {
++    let exe = PathBuf::from(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe");
++    if !exe.is_file() {
++        eprintln!("Edge is not on this PC: nothing to read");
++        return;
++    }
++    let dir = std::env::temp_dir().join(format!("qamra-edge-{}", std::process::id()));
++    let mut edge = Command::new(&exe).args(["--headless=new", "--no-first-run", "--remote-debugging-port=0", "about:blank"]).arg(format!("--user-data-dir={}", dir.display())).spawn().unwrap();
++    let mut seen = None;
++    for _ in 0..40 {
++        std::thread::sleep(std::time::Duration::from_millis(250));
++        seen = win::browsers().into_iter().find(|b| b.name == "Microsoft Edge" && b.processes > 2);
++        if seen.is_some() {
++            break;
++        }
++    }
++    let _ = edge.kill();
++    let _ = edge.wait();
++    let b = seen.expect("Edge was open and was not found");
++    println!("{} | {}", b.title(), b.proof());
++    assert!(b.memory > 20 << 20 && b.memory < 4 << 30, "{} bytes", b.memory);
++    std::thread::sleep(std::time::Duration::from_secs(1));
++    let _ = std::fs::remove_dir_all(dir);
 +}
 diff --git a/crates/qamra-capture/Cargo.toml b/crates/qamra-capture/Cargo.toml
 new file mode 100644
@@ -99846,7 +100043,7 @@ index 53c1ada0..14770e1e 100644
  /// a global proxy on, the add-on list still ended in "timeout: connect", because that proxy lives in Windows' settings). The
  /// environment still comes first (ALL_PROXY, HTTPS_PROXY, HTTP_PROXY; a SOCKS5 URL passes as it is), as ureq would take it, so
 diff --git a/crates/rf-app/src/background.rs b/crates/rf-app/src/background.rs
-index cfd88037..81f1b259 100644
+index cfd88037..5ef4c035 100644
 --- a/crates/rf-app/src/background.rs
 +++ b/crates/rf-app/src/background.rs
 @@ -33,7 +33,7 @@ pub fn quitting() -> bool {
@@ -99858,6 +100055,41 @@ index cfd88037..81f1b259 100644
          open: t!("rustyfiles'ı aç").into(),
          new_window: t!("Yeni pencere").into(),
          settings: t!("Ayarlar").into(),
+@@ -246,6 +246,34 @@ pub fn op_finished(ops: &Entity<Ops>, id: u64, cx: &mut App) {
+     rf_win::tray::notify(head, &body);
+ }
+ 
++/// The first time the last window closes while the app stays: says so, and how to come back. Once per settings folder.
++pub(crate) fn tell_once_where_it_went(cx: &App) {
++    // (with the icon hidden there is nothing beside the clock to point at)
++    if !TRAY_ON.load(Ordering::Relaxed) {
++        return;
++    }
++    cx.background_executor()
++        .spawn(async {
++            let Some(told) = crate::settings::app_dir().map(|d| d.join("qamra-background-told")) else { return };
++            if told.exists() {
++                return;
++            }
++            // (not remembered: it would be told at every close)
++            if let Err(e) = std::fs::write(&told, "") {
++                log::warn!("background: could not remember the notice: {e}");
++                return;
++            }
++            rf_win::tray::notify(
++                rf_core::qamra::tr("قمرة لسه شغالة", "Qamra is still running"),
++                rf_core::qamra::tr(
++                    "هتلاقي أيقونتها جنب الساعة. دوس عليها تفتح تاني، أو كليك يمين واختار «خروج» لو عايز تقفلها خالص.",
++                    "Its icon is beside the clock. Click it to open Qamra again, or right-click it and choose Quit to close it completely.",
++                ),
++            );
++        })
++        .detach();
++}
++
+ #[cfg(test)]
+ mod tests {
+     use super::{explorer_catch_allowed, should_activate_main_services_at_start, tray_icon_visible};
 diff --git a/crates/rf-app/src/ctx_menu.rs b/crates/rf-app/src/ctx_menu.rs
 index 78f2a733..d96e6bb3 100644
 --- a/crates/rf-app/src/ctx_menu.rs
@@ -101508,7 +101740,7 @@ index 531bcebf..0d508518 100644
          return None;
      }
 diff --git a/crates/rf-app/src/last_window.rs b/crates/rf-app/src/last_window.rs
-index 41fc2591..17848e17 100644
+index 41fc2591..ec832c32 100644
 --- a/crates/rf-app/src/last_window.rs
 +++ b/crates/rf-app/src/last_window.rs
 @@ -59,7 +59,8 @@ pub(crate) fn next(main_window_open: bool, desktop_preview_open: bool, run_in_ba
@@ -101521,6 +101753,14 @@ index 41fc2591..17848e17 100644
      let desktop = crate::shell::desktop::window_open(cx);
      let background = cx.global::<crate::settings::Settings>().run_in_background;
      let what = next(main, desktop, background, crate::background::quitting(), switcher_preview || crate::background::one_shot());
+@@ -79,6 +80,7 @@ pub(crate) fn settle(cx: &mut App, switcher_preview: bool) {
+         Next::StayInBackground => {
+             log_gpu("gpu: last window closed, staying in the tray");
+             crate::activate_main_services(cx);
++            crate::background::tell_once_where_it_went(cx);
+             let s = cx.global::<crate::settings::Settings>().clone();
+             std::thread::spawn(move || s.save());
+             // The pages the last window's folder, pictures and image cache filled stay in the working set until Windows is short of
 diff --git a/crates/rf-app/src/lib.rs b/crates/rf-app/src/lib.rs
 index 5ea7f3a2..d79b5aea 100644
 --- a/crates/rf-app/src/lib.rs
@@ -101657,10 +101897,10 @@ index 3d58a7ee..d10af077 100644
      pub fn ask_first_start(_cx: &mut App) {}
 diff --git a/crates/rf-app/src/qamra/about.rs b/crates/rf-app/src/qamra/about.rs
 new file mode 100644
-index 00000000..bfa57859
+index 00000000..31786a13
 --- /dev/null
 +++ b/crates/rf-app/src/qamra/about.rs
-@@ -0,0 +1,171 @@
+@@ -0,0 +1,177 @@
 +//! About Qamra (SC-94): the version, the licence, the source of exactly this version, whom it is built on, and every licence.
 +
 +use gpui_kit::assets::IconName as L;
@@ -101737,6 +101977,12 @@ index 00000000..bfa57859
 +    h_flex().w_full().gap_3().px_4().py_3().items_center().rounded(theme::RADIUS).bg(p.hover).border_1().border_color(p.border)
 +}
 +
++/// Qamra's app mark, read once.
++pub(super) fn mark() -> std::sync::Arc<Image> {
++    static MARK: std::sync::OnceLock<std::sync::Arc<Image>> = std::sync::OnceLock::new();
++    MARK.get_or_init(|| std::sync::Arc::new(Image::from_bytes(ImageFormat::Svg, crate::brand::SMALL_LOGO.as_bytes().to_vec()))).clone()
++}
++
 +/// Its name, version and licence.
 +pub fn head(p: &Palette) -> AnyElement {
 +    h_flex()
@@ -101745,7 +101991,7 @@ index 00000000..bfa57859
 +        .pt_2()
 +        .pb_3()
 +        .items_center()
-+        .child(Icon::new(L::Moon).size(px(36.)).flex_shrink_0().text_color(p.accent))
++        .child(img(mark()).size(px(40.)).flex_shrink_0())
 +        .child(
 +            v_flex()
 +                .gap_1()
@@ -103217,10 +103463,10 @@ index 00000000..98d27a82
 +}
 diff --git a/crates/rf-app/src/qamra/assistant.rs b/crates/rf-app/src/qamra/assistant.rs
 new file mode 100644
-index 00000000..1ae77ecb
+index 00000000..1eba7845
 --- /dev/null
 +++ b/crates/rf-app/src/qamra/assistant.rs
-@@ -0,0 +1,459 @@
+@@ -0,0 +1,473 @@
 +//! The assistant: the chat (SC-80), the plan it proposes (SC-81), the PC check that needs no AI (SC-82), the log with undo (SC-83), and
 +//! choosing and linking a provider (SC-03, SC-04, SC-92). What may be done, and how, is decided in `qamra_assistant`; this page shows
 +//! it and carries the user's clicks.
@@ -103241,6 +103487,7 @@ index 00000000..1ae77ecb
 +use gpui_kit::component::{h_flex, v_flex};
 +use gpui_kit::prelude::FluentBuilder as _;
 +use gpui_kit::*;
++use qamra_assistant::browsers::Browser;
 +use qamra_assistant::health::{Finding, Part};
 +use qamra_assistant::journal::{Entry, Journal};
 +use qamra_assistant::link::Link;
@@ -103374,6 +103621,11 @@ index 00000000..1ae77ecb
 +    stop_check: Arc<AtomicBool>,
 +    /// Which part of the PC would help most.
 +    advice: Option<Advice>,
++    /// The open browsers and their memory, read again while the check is in front. `None` until the first reading.
++    browsers: Option<Vec<Browser>>,
++    _watch_browsers: Option<Task<()>>,
++    /// The address that was just copied.
++    copied: Option<&'static str>,
 +
 +    journal: Arc<Mutex<Journal>>,
 +    /// The log as last read, to draw while an undo holds it.
@@ -103456,6 +103708,9 @@ index 00000000..1ae77ecb
 +            found: None,
 +            stop_check: Arc::default(),
 +            advice: None,
++            browsers: None,
++            _watch_browsers: None,
++            copied: None,
 +            journal,
 +            log: Vec::new(),
 +            note: None,
@@ -103465,6 +103720,9 @@ index 00000000..1ae77ecb
 +        v.bottom.scroll_to_bottom();
 +        v.apply_rules(cx);
 +        v.read_advice(cx);
++        if v.tab == Tab::Check {
++            v.watch_browsers(cx);
++        }
 +        v
 +    }
 +
@@ -103602,8 +103860,10 @@ index 00000000..1ae77ecb
 +                .child(para(label))
 +                .on_click(cx.listener(move |v, _, _, cx| {
 +                    v.tab = tab;
++                    v._watch_browsers = None;
 +                    if tab == Tab::Check {
 +                        v.read_advice(cx);
++                        v.watch_browsers(cx);
 +                    }
 +                    v.go(Over::Nothing, cx);
 +                }))
@@ -104301,10 +104561,10 @@ index 00000000..d1a811a1
 +}
 diff --git a/crates/rf-app/src/qamra/assistant/check.rs b/crates/rf-app/src/qamra/assistant/check.rs
 new file mode 100644
-index 00000000..5992208b
+index 00000000..fc72f10c
 --- /dev/null
 +++ b/crates/rf-app/src/qamra/assistant/check.rs
-@@ -0,0 +1,237 @@
+@@ -0,0 +1,302 @@
 +//! The PC check (SC-82): five readings on this PC and what they mean. It needs no assistant and sends nothing.
 +
 +use gpui_kit::assets::IconName as L;
@@ -104370,6 +104630,70 @@ index 00000000..5992208b
 +            }
 +        });
 +        cx.notify();
++    }
++
++    /// Reads the browsers now and every few seconds, for as long as the check is in front.
++    pub(super) fn watch_browsers(&mut self, cx: &mut Context<Self>) {
++        self._watch_browsers = Some(cx.spawn(async move |this, cx| {
++            loop {
++                let now = cx.background_spawn(async { win::browsers() }).await;
++                let ok = this.update(cx, |v, cx| {
++                    if v.browsers.as_ref() != Some(&now) {
++                        v.browsers = Some(now);
++                        cx.notify();
++                    }
++                });
++                if ok.is_err() {
++                    return;
++                }
++                cx.background_executor().timer(std::time::Duration::from_secs(4)).await;
++            }
++        }));
++    }
++
++    fn browsers_card(&self, p: &Palette, cx: &mut Context<Self>) -> Div {
++        let mut col = v_flex().w_full().gap_3().child(head(
++            tr("المتصفح واخد قد إيه من الرام؟", "How much memory does your browser use?"),
++            tr("القراءة بتتجدد لوحدها. قمرة بتشوف الذاكرة بس، ومش بتشوف التابات ولا المواقع.", "It updates by itself. Qamra sees the memory only, not your tabs or sites."),
++            p,
++        ));
++        let Some(all) = &self.browsers else {
++            return col.child(card(p).child(div().text_sm().text_color(p.text_secondary).child(para(tr("بنقرا الذاكرة…", "Reading the memory…")))));
++        };
++        if all.is_empty() {
++            return col.child(card(p).child(Icon::new(L::Globe).size(px(20.)).text_color(p.text_secondary)).child(words(
++                tr("مفيش متصفح مفتوح", "No browser is open"),
++                tr("افتح المتصفح بتاعك وهيظهر هنا.", "Open your browser and it will show here."),
++                p,
++            )));
++        }
++        for b in all {
++            let mut text = v_flex()
++                .flex_1()
++                .min_w_0()
++                .gap_2()
++                .child(h_flex().w_full().gap_3().items_center().child(words(b.title(), b.proof(), p)).child(div().flex_shrink_0().child(badge(
++                    if b.large() { tr("استهلاك كبير", "High use") } else { tr("عادي", "Normal") },
++                    b.large(),
++                    p,
++                ))))
++                .child(div().w_full().h(px(6.)).rounded_full().bg(p.divider).child(div().h_full().rounded_full().bg(p.accent).w(relative(b.percent.max(1) as f32 / 100.))));
++            if let Some(a) = b.advice() {
++                text = text.child(div().w_full().text_sm().text_color(p.text_secondary).child(para(a)));
++                if let Some(page) = b.page {
++                    let done = self.copied == Some(page);
++                    text = text.child(row().child(button(page, if done { tr("اتنسخ", "Copied") } else { tr("انسخ عنوان الإعداد", "Copy the setting's address") }, Look::Plain, true, p).on_click(cx.listener(
++                        move |v, _, _, cx| {
++                            cx.write_to_clipboard(ClipboardItem::new_string(page.into()));
++                            v.copied = Some(page);
++                            cx.notify();
++                        },
++                    ))));
++                }
++            }
++            col = col.child(card(p).items_start().child(Icon::new(L::Globe).size(px(20.)).text_color(p.text_secondary)).child(text));
++        }
++        col
 +    }
 +
 +    /// The advice about the PC's parts, from what was measured so far.
@@ -104480,6 +104804,7 @@ index 00000000..5992208b
 +                    )
 +                    .child(button("as-cstart", tr("افحص الجهاز", "Check my PC"), Look::Primary, true, p).on_click(cx.listener(|v, _, _, cx| v.start_check(cx)))),
 +                )
++                .child(self.browsers_card(p, cx))
 +                .child(self.advice_card(p, cx)),
 +            )
 +            .into_any_element();
@@ -104539,7 +104864,7 @@ index 00000000..5992208b
 +                .child(button("as-cagain", tr("افحص تاني", "Check again"), Look::Primary, true, p).on_click(cx.listener(|v, _, _, cx| v.start_check(cx))))
 +                .when(bad == 0, |d| d.child(button("as-perf", tr("شوف الأداء", "See performance"), Look::Plain, true, p).on_click(|_, _, _| crate::qamra_tasks::open()))),
 +        );
-+        page("as-found", p, col.child(self.advice_card(p, cx))).into_any_element()
++        page("as-found", p, col.child(self.browsers_card(p, cx)).child(self.advice_card(p, cx))).into_any_element()
 +    }
 +}
 diff --git a/crates/rf-app/src/qamra/assistant/connect.rs b/crates/rf-app/src/qamra/assistant/connect.rs
@@ -115764,10 +116089,10 @@ index 00000000..b4e8a4e4
 +}
 diff --git a/crates/rf-app/src/qamra/window.rs b/crates/rf-app/src/qamra/window.rs
 new file mode 100644
-index 00000000..8518e86b
+index 00000000..c03138c7
 --- /dev/null
 +++ b/crates/rf-app/src/qamra/window.rs
-@@ -0,0 +1,160 @@
+@@ -0,0 +1,164 @@
 +//! Qamra's tools in windows of their own: one window per tool, titled "قمرة - <tool>" (owner, 2026-12-23). The window stays when the
 +//! files window closes. What a tool shows in a folder opens in the files window that is there, or in a new one.
 +
@@ -115802,10 +116127,11 @@ index 00000000..8518e86b
 +        }
 +    }
 +
-+    fn icon(self) -> gpui_kit::assets::IconName {
++    /// `None`: Qamra's own mark.
++    fn icon(self) -> Option<gpui_kit::assets::IconName> {
 +        match self {
-+            Kind::Tool(page) => super::icon(page),
-+            Kind::Setup => gpui_kit::assets::IconName::Moon,
++            Kind::Tool(page) => Some(super::icon(page)),
++            Kind::Setup => None,
 +        }
 +    }
 +}
@@ -115910,7 +116236,10 @@ index 00000000..8518e86b
 +                        .items_center()
 +                        .text_xs()
 +                        .text_color(p.text_secondary)
-+                        .child(Icon::new(self.kind.icon()).size(px(14.)).text_color(p.accent))
++                        .child(match self.kind.icon() {
++                            Some(i) => Icon::new(i).size(px(14.)).text_color(p.accent).into_any_element(),
++                            None => img(super::about::mark()).size(px(16.)).into_any_element(),
++                        })
 +                        .child(para(title)),
 +                ),
 +            )
