@@ -101657,10 +101657,10 @@ index 3d58a7ee..d10af077 100644
      pub fn ask_first_start(_cx: &mut App) {}
 diff --git a/crates/rf-app/src/qamra/about.rs b/crates/rf-app/src/qamra/about.rs
 new file mode 100644
-index 00000000..bfa57859
+index 00000000..fd97a2c5
 --- /dev/null
 +++ b/crates/rf-app/src/qamra/about.rs
-@@ -0,0 +1,171 @@
+@@ -0,0 +1,177 @@
 +//! About Qamra (SC-94): the version, the licence, the source of exactly this version, whom it is built on, and every licence.
 +
 +use gpui_kit::assets::IconName as L;
@@ -101737,6 +101737,12 @@ index 00000000..bfa57859
 +    h_flex().w_full().gap_3().px_4().py_3().items_center().rounded(theme::RADIUS).bg(p.hover).border_1().border_color(p.border)
 +}
 +
++/// Qamra's app mark, read once.
++fn mark() -> std::sync::Arc<Image> {
++    static MARK: std::sync::OnceLock<std::sync::Arc<Image>> = std::sync::OnceLock::new();
++    MARK.get_or_init(|| std::sync::Arc::new(Image::from_bytes(ImageFormat::Svg, crate::brand::SMALL_LOGO.as_bytes().to_vec()))).clone()
++}
++
 +/// Its name, version and licence.
 +pub fn head(p: &Palette) -> AnyElement {
 +    h_flex()
@@ -101745,7 +101751,7 @@ index 00000000..bfa57859
 +        .pt_2()
 +        .pb_3()
 +        .items_center()
-+        .child(Icon::new(L::Moon).size(px(36.)).flex_shrink_0().text_color(p.accent))
++        .child(img(mark()).size(px(40.)).flex_shrink_0())
 +        .child(
 +            v_flex()
 +                .gap_1()
