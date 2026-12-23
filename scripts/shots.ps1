@@ -74,10 +74,13 @@ foreach ($mode in 'light', 'dark') {
   if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
   Start-Sleep 1
 }
-# every page Qamra adds, opened by its saved name
-foreach ($page in 'assistant', 'apps', 'cleaning', 'unlock', 'editor', 'steps', 'typing', 'look') {
-  $p = Start-Process "$here\rustyfiles.exe" -ArgumentList "rustyfiles:qamra-$page" -PassThru -RedirectStandardError "$Shots\page-$page.log"
-  Start-Sleep 9; Shot "page-$page"
-  "page ${page}: running $(-not $p.HasExited)"
-  if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
+# every page Qamra adds, opened by its saved name, in light and dark
+foreach ($mode in 'light', 'dark') {
+  Set-Mode $mode
+  foreach ($page in 'assistant', 'apps', 'cleaning', 'unlock', 'editor', 'steps', 'typing', 'look') {
+    $p = Start-Process "$here\rustyfiles.exe" -ArgumentList "rustyfiles:qamra-$page" -PassThru -RedirectStandardError "$Shots\page-$page-$mode.log"
+    Start-Sleep 9; Shot "page-$page-$mode"
+    "page $page ${mode}: running $(-not $p.HasExited)"
+    if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
+  }
 }
