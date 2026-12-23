@@ -24,6 +24,7 @@ public static class U {
 }
 "@
 $env:RUST_LOG = 'warn'
+$env:QAMRA_SETUP = '0'
 $files = "$env:RUNNER_TEMP\files"
 New-Item -ItemType Directory -Force "$files\صور", "$files\Projects" | Out-Null
 'a' | Set-Content "$files\تقرير.txt"; 'b' | Set-Content "$files\report.docx"
@@ -48,6 +49,12 @@ function Find-Named($process, $name) {
     foreach ($w in $root.FindAll('Children', $mine)) { $e = $w.FindFirst('Descendants', $named); if ($e) { return $e } }
     Start-Sleep 1
   }
+}
+function Find-Now($process, $name) {
+  $root = [System.Windows.Automation.AutomationElement]::RootElement
+  $mine = New-Object System.Windows.Automation.PropertyCondition ([System.Windows.Automation.AutomationElement]::ProcessIdProperty), $process.Id
+  $named = New-Object System.Windows.Automation.PropertyCondition ([System.Windows.Automation.AutomationElement]::NameProperty), $name
+  foreach ($w in $root.FindAll('Children', $mine)) { $e = $w.FindFirst('Descendants', $named); if ($e) { return $e } }
 }
 function Click-Named($process, $name) {
   $e = Find-Named $process $name
@@ -74,13 +81,34 @@ foreach ($mode in 'light', 'dark') {
   if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
   Start-Sleep 1
 }
-# every page Qamra adds, opened by its saved name, in light and dark
+# every tool, opened from the files window the way a person does, in light and dark: a window of its own named after Qamra
+function Titles { Get-Process rustyfiles, argus -ErrorAction SilentlyContinue | Out-Null
+  $root = [System.Windows.Automation.AutomationElement]::RootElement
+  @($root.FindAll('Children', [System.Windows.Automation.Condition]::TrueCondition) | ForEach-Object { $_.Current.Name } | Where-Object { $_ -match 'قمرة|Qamra' }) -join ' | ' }
+$pages = [ordered]@{ apps = 'البرامج'; cleaning = 'تنظيف المساحة'; unlock = 'فك ملف مقفول'; editor = 'محرر اللقطات'; steps = 'تسجيل الخطوات'; typing = 'تصحيح لغة الكتابة'; look = 'الأيقونات والثيمات' }
 foreach ($mode in 'light', 'dark') {
   Set-Mode $mode
-  foreach ($page in 'assistant', 'apps', 'cleaning', 'unlock', 'editor', 'steps', 'typing', 'look') {
-    $p = Start-Process "$here\rustyfiles.exe" -ArgumentList "rustyfiles:qamra-$page" -PassThru -RedirectStandardError "$Shots\page-$page-$mode.log"
-    Start-Sleep 9; Shot "page-$page-$mode"
-    "page $page ${mode}: running $(-not $p.HasExited)"
-    if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
+  $p = Start-Process "$here\rustyfiles.exe" -ArgumentList "`"$files`"" -PassThru -RedirectStandardError "$Shots\tools-$mode.log"
+  Start-Sleep 9
+  Click-Named $p 'المساعد'; Start-Sleep 5; Shot "page-assistant-$mode"; "assistant ${mode}: $(Titles)"
+  [System.Windows.Forms.SendKeys]::SendWait('%{F4}'); Start-Sleep 1
+  foreach ($page in $pages.Keys) {
+    Click-Named $p $tools; Start-Sleep 2
+    Click-Named $p $pages[$page]; Start-Sleep 6; Shot "page-$page-$mode"
+    "$page ${mode}: running $(-not $p.HasExited), windows: $(Titles)"
+    [System.Windows.Forms.SendKeys]::SendWait('%{F4}'); Start-Sleep 1
   }
+  if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
 }
+# the setup window: its first step, then one step further each time
+$env:QAMRA_SETUP = '1'
+Set-Mode 'light'
+$p = Start-Process "$here\rustyfiles.exe" -ArgumentList "`"$files`"" -PassThru -RedirectStandardError "$Shots\setup.log"
+Start-Sleep 10; Shot 'setup-1'; "setup: $(Titles)"
+for ($i = 2; $i -le 6; $i++) {
+  foreach ($next in 'كمّل', 'كمّل من غير مساعد') { $e = Find-Now $p $next; if ($e) { break } }
+  if (-not $e) { "setup step ${i}: no button to go on"; break }
+  $r = $e.Current.BoundingRectangle; [U]::Click([int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2))
+  Start-Sleep 5; Shot "setup-$i"
+}
+if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }

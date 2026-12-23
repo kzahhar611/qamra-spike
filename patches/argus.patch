@@ -1,3 +1,21 @@
+diff --git a/crates/argus-app/src/config.rs b/crates/argus-app/src/config.rs
+index 071f9266..d6c569f4 100644
+--- a/crates/argus-app/src/config.rs
++++ b/crates/argus-app/src/config.rs
+@@ -78,10 +78,10 @@ pub fn manifest() -> &'static serde_json::Value {
+ }
+ pub fn app_title() -> String {
+     if cfg!(debug_assertions) {
+-        argus_core::tr!("app.devTitle")
+-    } else {
+-        product_name().into()
++        return argus_core::tr!("app.devTitle");
+     }
++    // "قمرة - <tool>", like the windows of Qamra's other tools
++    if argus_core::i18n::locale().tag() == "ar-SA" { "قمرة - مدير المهام".into() } else { format!("{} - Task Manager", product_name()) }
+ }
+ 
+ #[cfg(test)]
 diff --git a/locales/ar-SA/actions.json b/locales/ar-SA/actions.json
 index cb64c6ff..827913e0 100644
 --- a/locales/ar-SA/actions.json
@@ -267,7 +285,7 @@ index 16eedaf6..3636b352 100644
    "ArgusCopyFailed": "لم يكتمل تحديث ملف البرنامج. رمز الخطأ: {code}. أعد المحاولة أو اخرج من الإعداد.",
    "ArgusWrongArchArm64": "برنامج التثبيت هذا مخصص لنظام Windows ARM64 ولا يمكن تشغيله على هذا الكمبيوتر. نزّل برنامج تثبيت x64 بدلًا منه.",
 diff --git a/locales/ar-SA/native.json b/locales/ar-SA/native.json
-index 2213b104..417ff1cc 100644
+index 2213b104..08655f5a 100644
 --- a/locales/ar-SA/native.json
 +++ b/locales/ar-SA/native.json
 @@ -1,14 +1,14 @@
@@ -312,7 +330,7 @@ index 2213b104..417ff1cc 100644
      "quit": "خروج",
      "update": "التحديث إلى {version}…",
      "tooltip": "CPU {cpu}%  الذاكرة {memory}%"
-@@ -73,7 +73,7 @@
+@@ -73,9 +73,10 @@
      "pickTask": "اختر تطبيقًا أو ملفًا لتشغيله",
      "pickFailed": "تعذّر فتح مربع حوار اختيار ملف أو مجلد.",
      "invalidInterval": "فاصل التحديث هذا غير مدعوم",
@@ -320,8 +338,11 @@ index 2213b104..417ff1cc 100644
 +    "autostartNotInstalled": "فُتحت هذه النافذة بواسطة بديل مدير المهام ولم يُعثر على قمرة مثبّت، لذلك لا يمكن تشغيل البدء عند تسجيل الدخول هنا. أغلق قمرة وشغّله مباشرة ثم فعّل هذا الخيار."
    },
    "updater": {
++    "withQamra": "تحديثات مدير المهام بتيجي مع تحديثات قمرة.",
      "devBuild": "إصدارات التطوير لا تتحقق من التحديثات.",
-@@ -126,15 +126,15 @@
+     "noPublicKey": "لم يُضبط في هذا الإصدار مفتاح عام لتوقيع التحديثات، لذلك لا يمكن التحقق من التحديثات.",
+     "proxyInvalid": "عنوان الوكيل غير صالح",
+@@ -126,15 +127,15 @@
      }
    },
    "service": {
@@ -342,7 +363,7 @@ index 2213b104..417ff1cc 100644
      "taskManagerFollow": "تعذّر تحديث الملفات التي يستخدمها «استبدال مدير المهام»، لذلك لم تُحدَّث الخدمة؛ أعد المحاولة لاحقًا. وإذا استمر الفشل، فاستعد مدير مهام Windows أولًا ثم حدّث",
      "canceled": "تم إلغاء إذن المسؤول؛ لم تتغير الخدمة",
      "timeout": "لم تستجب الخدمة ذات الامتيازات في الوقت المناسب؛ حدّث الحالة لتأكيد النتيجة",
-@@ -146,7 +146,7 @@
+@@ -146,7 +147,7 @@
        "ownerAndImage": "ما زالت الخدمة ذات الامتيازات مسجَّلة في Windows لكن ملف برنامجها وسجل التخويل الخاص بها لم يعودا موجودين، لذلك لا يمكنها البدء"
      },
      "handles": {
@@ -351,7 +372,7 @@ index 2213b104..417ff1cc 100644
        "targetGone": "لم يعد الهدف موجودًا أو نُقل أثناء البحث",
        "failed": "تعذّر إكمال بحث المقابض",
        "busy": "بحث مقابض آخر ما زال قيد التشغيل؛ أعد الفحص لاحقًا",
-@@ -163,18 +163,18 @@
+@@ -163,18 +164,18 @@
      }
    },
    "taskManager": {
@@ -377,7 +398,7 @@ index 2213b104..417ff1cc 100644
        "unsafeRecovery": "أذونات المجلد أو سجل الاستعادة غير صالحة. يمكن استعادة مدير مهام Windows بموافقة المسؤول.",
        "serviceRemoved": "أُلغي تثبيت الخدمة ذات الامتيازات؛ ويُحتفظ ببرنامج الاستعادة والنسخة الاحتياطية.",
        "devBuild": "لا توفر إصدارات التطوير بديل مدير المهام. استخدم إصدارًا نهائيًا.",
-@@ -184,7 +184,7 @@
+@@ -184,7 +185,7 @@
      "found": {
        "detail": "{status} {found} تحقق من مصدر الإعداد، واستعده عبر البرنامج المعني، ثم حدّث الحالة.",
        "join": "{first} {second}",
@@ -386,7 +407,7 @@ index 2213b104..417ff1cc 100644
        "emptyDebugger": "يحتوي مفتاح IFEO الخاص بـ taskmgr.exe على قيمة Debugger فارغة.",
        "otherDebugger": "يحتوي مفتاح IFEO الخاص بـ taskmgr.exe على قيمة Debugger ليست نصًا.",
        "useFilter": "يحتوي مفتاح IFEO الخاص بـ taskmgr.exe على قيمة UseFilter (تصفية IFEO بحسب مسار البرنامج).",
-@@ -193,7 +193,7 @@
+@@ -193,7 +194,7 @@
        "separator": "، "
      },
      "invalidDirectory": "مجلد غير صالح",
@@ -395,7 +416,7 @@ index 2213b104..417ff1cc 100644
      "restoreNeedsAdmin": "تتطلب الاستعادة صلاحيات المسؤول",
      "devBuild": "لا يمكن لإصدارات التطوير تمكين البديل",
      "enableNeedsAdmin": "يتطلب التمكين صلاحيات المسؤول",
-@@ -203,7 +203,7 @@
+@@ -203,7 +204,7 @@
      "selfTestFailed": "فشل الاختبار الذاتي لبدء التشغيل: {error}",
      "uiStartFailed": "تعذّر بدء فحص النافذة بالحساب الذي طلبه: {error}",
      "programBusy": "{error}. ظل ملف البرنامج قيد الاستخدام، وربما لأن برنامج الأمان ما زال يفحص البرنامج المكتوب حديثًا. أعد المحاولة لاحقًا، أو تحقق من تقارير الحجب في برنامج الأمان",
@@ -404,7 +425,7 @@ index 2213b104..417ff1cc 100644
      "uiExited": "انتهت العملية الفرعية للواجهة قبل إكمال مصافحة الجاهزية، برمز الخروج {code}",
      "probeNameTaken": "اسم الاختبار الذاتي لبدء التشغيل قيد الاستخدام بالفعل",
      "probeUnexpectedExit": "لم ينتهِ الاختبار الذاتي للمشغِّل بنجاح",
-@@ -214,12 +214,12 @@
+@@ -214,12 +215,12 @@
      "probeFilesFailed": "تعذّر على الاختبار الذاتي لبدء التشغيل تجهيز ملفاته المؤقتة: {error}",
      "probeStartFailed": "تعذّر على الاختبار الذاتي لبدء التشغيل تشغيل برنامج الاختبار: {error}",
      "probeCleanupFailed": "تعذّرت إزالة الملفات المؤقتة أو إدخالات السجل الخاصة بالاختبار الذاتي لبدء التشغيل: {error}",
@@ -419,7 +440,7 @@ index 2213b104..417ff1cc 100644
        "permissions": "فشل فحص الوصول إلى السجل؛ لم يُمنح الرمز المميز الحالي الوصول المطلوب لهذا الاستدعاء"
      },
      "notAllowed": "هذه العملية غير مسموح بها في الحالة الحالية؛ حدّث وأعد المحاولة",
-@@ -236,28 +236,28 @@
+@@ -236,28 +237,28 @@
      "callerAccount": "الحساب الذي بدأ العملية غير مطابق",
      "callerSession": "الجلسة التي بدأت العملية غير مطابقة",
      "noStandardToken": "تعذّر الحصول على رمز مميز لمستخدم قياسي للحساب الحالي",
@@ -455,7 +476,7 @@ index 2213b104..417ff1cc 100644
      "download": "تعذّر تنزيل برنامج تثبيت PawnIO الرسمي. تحقق من اتصال الشبكة، أو ثبّته من موقع PawnIO وأعد المحاولة.",
      "packageInvalid": "لم يطابق حجم برنامج تثبيت PawnIO أو SHA-256 المتوقع. تم إيقاف التثبيت.",
      "signatureInvalid": "تعذّر على Windows التحقق من توقيع برنامج تثبيت PawnIO. تم إيقاف التثبيت.",
-@@ -287,12 +287,12 @@
+@@ -287,12 +288,12 @@
    },
    "admin": {
      "development": "التخويل الدائم بصلاحيات المسؤول غير متاح مع إعادة التحميل السريع للتطوير. استخدم إصدارًا نهائيًا.",
@@ -1422,7 +1443,7 @@ index aa4bf161..ac4dba9f 100644
    "ArgusRestoreTaskManager": "Vor der Deinstallation den Windows-Task-Manager in den Argus-Einstellungen wiederherstellen.",
    "ArgusPreparing": "Vorbereiten der Programmdatei…",
 diff --git a/locales/de-DE/native.json b/locales/de-DE/native.json
-index b7af4ccf..13517367 100644
+index b7af4ccf..7ab4220a 100644
 --- a/locales/de-DE/native.json
 +++ b/locales/de-DE/native.json
 @@ -1,14 +1,14 @@
@@ -1460,7 +1481,7 @@ index b7af4ccf..13517367 100644
      "quit": "Beenden",
      "update": "Update auf {version}…",
      "tooltip": "CPU {cpu} % Speicher {memory} %"
-@@ -69,7 +69,7 @@
+@@ -69,9 +69,10 @@
      "pickTask": "Wählen Sie eine App oder Datei zum Ausführen aus",
      "pickFailed": "Das Dialogfeld zum Auswählen einer Datei oder eines Ordners konnte nicht geöffnet werden.",
      "invalidInterval": "Dieses Aktualisierungsintervall wird nicht unterstützt",
@@ -1468,8 +1489,11 @@ index b7af4ccf..13517367 100644
 +    "autostartNotInstalled": "Dieses Fenster wurde durch den Task-Manager-Ersatz geöffnet und es wurde kein installiertes Qamra gefunden, daher kann „Starten bei der Anmeldung“ hier nicht aktiviert werden. Beenden Sie Qamra, führen Sie es direkt aus und schalten Sie es dann ein."
    },
    "updater": {
++    "withQamra": "The task manager is updated together with Qamra.",
      "devBuild": "Dev-Builds suchen nicht nach Updates.",
-@@ -124,13 +124,13 @@
+     "noPublicKey": "Für diese Version ist kein öffentlicher Schlüssel zur Prüfung der Updatesignatur konfiguriert. Updates können nicht überprüft werden.",
+     "proxyInvalid": "Ungültige Proxy-Adresse",
+@@ -124,13 +125,13 @@
    "service": {
      "displayName": "Privilegierter Argus-Dienst",
      "displayNameDev": "Privilegierter Argus-Dienst (Entwicklung)",
@@ -1486,7 +1510,7 @@ index b7af4ccf..13517367 100644
      "taskManagerFollow": "Die Dateien für „Task-Manager ersetzen“ konnten nicht aktualisiert werden; der Dienst wurde nicht aktualisiert. Versuchen Sie es später erneut. Falls der Fehler bestehen bleibt, stellen Sie zuerst den Windows-Task-Manager wieder her und aktualisieren Sie anschließend den Dienst",
      "canceled": "Die Administratorfreigabe wurde abgebrochen. Der Dienst wurde nicht geändert.",
      "timeout": "Der privilegierte Dienst hat nicht rechtzeitig geantwortet; aktualisieren Sie den Status, um das Ergebnis zu bestätigen",
-@@ -142,7 +142,7 @@
+@@ -142,7 +143,7 @@
        "ownerAndImage": "Der privilegierte Dienst ist noch in Windows registriert, seine Programmdatei und sein Autorisierungseintrag sind jedoch nicht mehr vorhanden; der Dienst kann nicht gestartet werden"
      },
      "handles": {
@@ -1495,7 +1519,7 @@ index b7af4ccf..13517367 100644
        "targetGone": "Das Ziel existiert nicht mehr oder wurde während der Suche verschoben",
        "failed": "Die Handle-Suche konnte nicht abgeschlossen werden",
        "busy": "Eine weitere Handlesuche läuft noch. Später erneut prüfen.",
-@@ -159,17 +159,17 @@
+@@ -159,17 +160,17 @@
      }
    },
    "taskManager": {
@@ -1519,7 +1543,7 @@ index b7af4ccf..13517367 100644
        "recordMissing": "Für den Argus-Ersatz fehlt der Wiederherstellungsdatensatz. Der Windows-Task-Manager kann mit Administratorfreigabe wiederhergestellt werden.",
        "unsafeRecovery": "Die Ordnerberechtigungen oder der Wiederherstellungsdatensatz sind ungültig. Der Windows-Task-Manager kann mit Administratorfreigabe wiederhergestellt werden.",
        "serviceRemoved": "Der privilegierte Dienst wurde deinstalliert; das Wiederherstellungsprogramm und die Sicherung bleiben erhalten.",
-@@ -199,7 +199,7 @@
+@@ -199,7 +200,7 @@
      "selfTestFailed": "Der Start-Selbsttest ist fehlgeschlagen: {error}",
      "uiStartFailed": "Der Selbsttest der Oberfläche konnte nicht unter dem Konto gestartet werden, das den Vorgang angefordert hat: {error}",
      "programBusy": "{error}. Die Programmdatei blieb in Verwendung; möglicherweise prüft Ihre Sicherheitssoftware das neu geschriebene Programm noch. Versuchen Sie es später erneut oder prüfen Sie die Blockierungsberichte Ihrer Sicherheitssoftware",
@@ -1528,7 +1552,7 @@ index b7af4ccf..13517367 100644
      "uiExited": "Der untergeordnete Prozess der Oberfläche wurde vor Abschluss der Bereitschaftsbestätigung mit dem Exit-Code {code} beendet",
      "probeNameTaken": "Der Name des Startselbsttests wird bereits verwendet",
      "probeUnexpectedExit": "Der Selbsttest des Launchers wurde nicht erfolgreich beendet",
-@@ -210,7 +210,7 @@
+@@ -210,7 +211,7 @@
      "probeFilesFailed": "Der Start-Selbsttest konnte seine temporären Dateien nicht vorbereiten: {error}",
      "probeStartFailed": "Der Start-Selbsttest konnte sein Testprogramm nicht ausführen: {error}",
      "probeCleanupFailed": "Die temporären Dateien oder Registrierungseinträge des Startselbsttests konnten nicht entfernt werden: {error}",
@@ -1537,7 +1561,7 @@ index b7af4ccf..13517367 100644
      "entryChangeFailed": "Die IFEO-Konfiguration von taskmgr.exe konnte nicht geändert werden: {error}",
      "registryCallFailed": "{api} fehlgeschlagen: {error}",
      "refused": {
-@@ -232,7 +232,7 @@
+@@ -232,7 +233,7 @@
      "callerAccount": "Das Konto, das den Vorgang gestartet hat, stimmt nicht überein",
      "callerSession": "Die Sitzung, die den Vorgang gestartet hat, stimmt nicht überein",
      "noStandardToken": "Für das aktuelle Konto konnte kein Standardbenutzertoken abgerufen werden",
@@ -1546,7 +1570,7 @@ index b7af4ccf..13517367 100644
      "detachFailed": "Der Debugger konnte nicht vom nativen Start getrennt werden: {error}",
      "wrongAccount": "Das aktuelle Konto oder seine Berechtigungen erlauben den Start der Argus-Oberfläche mit Standardrechten nicht",
      "uiTimeout": "Das Argus-Fenster war nicht innerhalb von 10 Sekunden bereit",
-@@ -241,19 +241,19 @@
+@@ -241,19 +242,19 @@
      "recordTooLong": "Der Wiederherstellungsdatensatz ist zu lang",
      "recordCorrupt": "Der Wiederherstellungsdatensatz ist beschädigt. Verwenden Sie die Anweisungen zur Notfallwiederherstellung",
      "recordMismatch": "Der Wiederherstellungsdatensatz stimmt nicht mit dieser Installation überein; der Vorgang wurde gestoppt",
@@ -1569,7 +1593,7 @@ index b7af4ccf..13517367 100644
      "download": "Das offizielle PawnIO-Installationsprogramm konnte nicht heruntergeladen werden. Überprüfen Sie die Netzwerkverbindung oder installieren Sie es von der PawnIO-Website und versuchen Sie es erneut.",
      "packageInvalid": "Die Größe oder SHA-256-Prüfsumme des PawnIO-Installationsprogramms stimmt nicht mit dem erwarteten Wert überein. Die Installation wurde gestoppt.",
      "signatureInvalid": "Windows konnte die Signatur des PawnIO-Installationsprogramms nicht überprüfen. Die Installation wurde gestoppt.",
-@@ -283,12 +283,12 @@
+@@ -283,12 +284,12 @@
    },
    "admin": {
      "development": "Die dauerhafte Administratorautorisierung ist beim Hot-Reload der Entwicklung nicht verfügbar. Verwenden Sie einen Release-Build.",
@@ -2494,7 +2518,7 @@ index 65a78c5e..f7b2d5cc 100644
    "ArgusCopyFailed": "The program file update did not complete. Error code: {code}. Retry or exit setup.",
    "ArgusWrongArchArm64": "This installer is for Windows ARM64 and cannot run on this PC. Download the x64 installer instead.",
 diff --git a/locales/en-US/native.json b/locales/en-US/native.json
-index c5581afd..e61c2ac6 100644
+index c5581afd..645248d0 100644
 --- a/locales/en-US/native.json
 +++ b/locales/en-US/native.json
 @@ -1,14 +1,14 @@
@@ -2539,7 +2563,7 @@ index c5581afd..e61c2ac6 100644
      "quit": "Exit",
      "update": "Update to {version}…",
      "tooltip": "CPU {cpu}%  Memory {memory}%"
-@@ -69,7 +69,7 @@
+@@ -69,9 +69,10 @@
      "pickTask": "Choose an app or file to run",
      "pickFailed": "Couldn't open the dialog for choosing a file or folder.",
      "invalidInterval": "This refresh interval isn't supported",
@@ -2547,8 +2571,11 @@ index c5581afd..e61c2ac6 100644
 +    "autostartNotInstalled": "This window was opened by the Task Manager replacement and no installed Qamra was found, so starting at sign-in can't be turned on here. Quit Qamra, run it directly, then turn this on."
    },
    "updater": {
++    "withQamra": "The task manager is updated together with Qamra.",
      "devBuild": "Dev builds don't check for updates.",
-@@ -122,15 +122,15 @@
+     "noPublicKey": "This build has no update signing public key configured, so updates can't be verified.",
+     "proxyInvalid": "Invalid proxy address",
+@@ -122,15 +123,15 @@
      }
    },
    "service": {
@@ -2569,7 +2596,7 @@ index c5581afd..e61c2ac6 100644
      "taskManagerFollow": "Couldn't update the files used by “Replace Task Manager”, so the service wasn't updated; try again later. If it keeps failing, restore Windows Task Manager first, then update",
      "canceled": "Administrator permission was canceled; the service wasn't changed",
      "timeout": "The privileged service didn't respond in time; refresh the status to confirm the result",
-@@ -159,18 +159,18 @@
+@@ -159,18 +160,18 @@
      }
    },
    "taskManager": {
@@ -2595,7 +2622,7 @@ index c5581afd..e61c2ac6 100644
        "unsafeRecovery": "The folder permissions or recovery record are invalid. Windows Task Manager can be restored with administrator approval.",
        "serviceRemoved": "The privileged service was uninstalled; the recovery program and backup are kept.",
        "devBuild": "Dev builds don't offer Task Manager replacement. Use a release build.",
-@@ -180,7 +180,7 @@
+@@ -180,7 +181,7 @@
      "found": {
        "detail": "{status} {found} Check where the configuration came from, restore it through the corresponding program, then refresh the status.",
        "join": "{first} {second}",
@@ -2604,7 +2631,7 @@ index c5581afd..e61c2ac6 100644
        "emptyDebugger": "The IFEO key of taskmgr.exe has an empty Debugger value.",
        "otherDebugger": "The IFEO key of taskmgr.exe has a Debugger value that isn't text.",
        "useFilter": "The IFEO key of taskmgr.exe has a UseFilter value (IFEO filtering by program path).",
-@@ -189,7 +189,7 @@
+@@ -189,7 +190,7 @@
        "separator": ", "
      },
      "invalidDirectory": "Invalid folder",
@@ -2613,7 +2640,7 @@ index c5581afd..e61c2ac6 100644
      "restoreNeedsAdmin": "Restoring requires administrator rights",
      "devBuild": "Dev builds can't enable the replacement",
      "enableNeedsAdmin": "Enabling requires administrator rights",
-@@ -199,7 +199,7 @@
+@@ -199,7 +200,7 @@
      "selfTestFailed": "The startup self-test failed: {error}",
      "uiStartFailed": "Couldn't start the window check as the account that asked for it: {error}",
      "programBusy": "{error}. The program file stayed in use, possibly because security software is still checking the newly written program. Try again later, or check the security software blocking reports",
@@ -2622,7 +2649,7 @@ index c5581afd..e61c2ac6 100644
      "uiExited": "The interface child process exited before completing the readiness handshake, with exit code {code}",
      "probeNameTaken": "The startup self-test name is already in use",
      "probeUnexpectedExit": "The launcher's self-test didn't exit successfully",
-@@ -210,12 +210,12 @@
+@@ -210,12 +211,12 @@
      "probeFilesFailed": "The startup self-test couldn't prepare its temporary files: {error}",
      "probeStartFailed": "The startup self-test couldn't run its test program: {error}",
      "probeCleanupFailed": "The startup self-test's temporary files or registry entries couldn't be removed: {error}",
@@ -2637,7 +2664,7 @@ index c5581afd..e61c2ac6 100644
        "permissions": "The registry access check failed; the current token wasn't granted the access required by this call"
      },
      "notAllowed": "This operation isn't allowed in the current state; refresh and try again",
-@@ -232,28 +232,28 @@
+@@ -232,28 +233,28 @@
      "callerAccount": "The account that started the operation doesn't match",
      "callerSession": "The session that started the operation doesn't match",
      "noStandardToken": "Couldn't get a standard user token for the current account",
@@ -2673,7 +2700,7 @@ index c5581afd..e61c2ac6 100644
      "download": "Could not download the official PawnIO installer. Check the network connection, or install it from the PawnIO website and try again.",
      "packageInvalid": "The PawnIO installer size or SHA-256 did not match. Installation was stopped.",
      "signatureInvalid": "Windows could not verify the PawnIO installer signature. Installation was stopped.",
-@@ -283,12 +283,12 @@
+@@ -283,12 +284,12 @@
    },
    "admin": {
      "development": "Persistent administrator authorization is unavailable with development hot reload. Use a release build.",
@@ -3641,7 +3668,7 @@ index 7f99d5a9..d936e0be 100644
    "ArgusCopyFailed": "No se completó la actualización del archivo del programa. Código de error: {code}. Vuelva a intentarlo o salga del instalador.",
    "ArgusWrongArchArm64": "Este instalador es para Windows ARM64 y no puede ejecutarse en este equipo. Descargue el instalador x64.",
 diff --git a/locales/es-ES/native.json b/locales/es-ES/native.json
-index 518ebc83..d5844af5 100644
+index 518ebc83..cef06a33 100644
 --- a/locales/es-ES/native.json
 +++ b/locales/es-ES/native.json
 @@ -1,14 +1,14 @@
@@ -3686,7 +3713,7 @@ index 518ebc83..d5844af5 100644
      "quit": "Salir",
      "update": "Actualizar a {version}…",
      "tooltip": "CPU {cpu} % Memoria {memory} %"
-@@ -70,7 +70,7 @@
+@@ -70,9 +70,10 @@
      "pickTask": "Elija una aplicación o archivo para ejecutar",
      "pickFailed": "No se pudo abrir el cuadro de diálogo para elegir un archivo o una carpeta.",
      "invalidInterval": "Este intervalo de actualización no es compatible",
@@ -3694,8 +3721,11 @@ index 518ebc83..d5844af5 100644
 +    "autostartNotInstalled": "Esta ventana se ha abierto mediante la sustitución del Administrador de tareas y no se ha encontrado una instalación de Qamra. No se puede activar aquí el inicio automático al iniciar sesión. Cierre Qamra, ejecútelo directamente y vuelva a activar esta opción."
    },
    "updater": {
++    "withQamra": "The task manager is updated together with Qamra.",
      "devBuild": "Las compilaciones de desarrollo no buscan actualizaciones.",
-@@ -123,15 +123,15 @@
+     "noPublicKey": "Esta versión no tiene configurada la clave pública de firma de actualizaciones, por lo que no se pueden verificar las actualizaciones.",
+     "proxyInvalid": "Dirección proxy no válida",
+@@ -123,15 +124,15 @@
      }
    },
    "service": {
@@ -3716,7 +3746,7 @@ index 518ebc83..d5844af5 100644
      "taskManagerFollow": "No se pudieron actualizar los archivos de «Sustituir el Administrador de tareas»; el servicio no se ha actualizado. Vuelva a intentarlo más tarde. Si el error persiste, restaure primero el Administrador de tareas de Windows y después actualice",
      "canceled": "Se ha cancelado la solicitud de autorización de administrador. El servicio no se ha modificado.",
      "timeout": "El servicio privilegiado no respondió a tiempo; actualice el estado para confirmar el resultado",
-@@ -160,18 +160,18 @@
+@@ -160,18 +161,18 @@
      }
    },
    "taskManager": {
@@ -3742,7 +3772,7 @@ index 518ebc83..d5844af5 100644
        "unsafeRecovery": "Los permisos de la carpeta o el registro de recuperación no son válidos. Se puede restaurar el Administrador de tareas de Windows con autorización de administrador.",
        "serviceRemoved": "Se desinstaló el servicio privilegiado; se conservan el programa de recuperación y la copia de seguridad.",
        "devBuild": "Las versiones de desarrollo no permiten sustituir el Administrador de tareas. Utilice una compilación de distribución.",
-@@ -181,7 +181,7 @@
+@@ -181,7 +182,7 @@
      "found": {
        "detail": "{status} {found} Verifique de dónde vino la configuración, restáurela a través del programa correspondiente y luego actualice el estado.",
        "join": "{first} {second}",
@@ -3751,7 +3781,7 @@ index 518ebc83..d5844af5 100644
        "emptyDebugger": "La clave IFEO de taskmgr.exe contiene un valor Debugger vacío.",
        "otherDebugger": "El valor Debugger de la clave IFEO de taskmgr.exe no es de tipo texto.",
        "useFilter": "La clave IFEO de taskmgr.exe contiene UseFilter, que activa el filtrado IFEO por ruta del programa.",
-@@ -190,7 +190,7 @@
+@@ -190,7 +191,7 @@
        "separator": ", "
      },
      "invalidDirectory": "Carpeta no válida",
@@ -3760,7 +3790,7 @@ index 518ebc83..d5844af5 100644
      "restoreNeedsAdmin": "La restauración requiere derechos de administrador",
      "devBuild": "Las compilaciones de desarrollo no pueden habilitar el reemplazo",
      "enableNeedsAdmin": "La habilitación requiere derechos de administrador",
-@@ -200,7 +200,7 @@
+@@ -200,7 +201,7 @@
      "selfTestFailed": "La autoprueba de inicio falló: {error}",
      "uiStartFailed": "No se pudo iniciar la autocomprobación de la interfaz con la cuenta que solicitó la operación: {error}",
      "programBusy": "{error}. El archivo del programa siguió en uso, posiblemente porque el software de seguridad aún está analizando el programa recién escrito. Vuelva a intentarlo más tarde o revise los informes de bloqueo del software de seguridad",
@@ -3769,7 +3799,7 @@ index 518ebc83..d5844af5 100644
      "uiExited": "El proceso secundario de la interfaz finalizó antes de completar la confirmación de disponibilidad, con el código de salida {code}",
      "probeNameTaken": "El nombre de la autoprueba de inicio ya está en uso",
      "probeUnexpectedExit": "La autocomprobación del iniciador no finalizó correctamente",
-@@ -211,12 +211,12 @@
+@@ -211,12 +212,12 @@
      "probeFilesFailed": "La autoprueba de inicio no pudo preparar sus archivos temporales: {error}",
      "probeStartFailed": "La autoprueba de inicio no pudo ejecutar su programa de prueba: {error}",
      "probeCleanupFailed": "No se pudieron eliminar los archivos temporales o las entradas de registro de la autoprueba de inicio: {error}",
@@ -3784,7 +3814,7 @@ index 518ebc83..d5844af5 100644
        "permissions": "Falló la verificación de acceso al registro; al token actual no se le otorgó el acceso requerido por esta llamada"
      },
      "notAllowed": "Esta operación no está permitida en el estado actual; actualice y vuelva a intentarlo",
-@@ -233,28 +233,28 @@
+@@ -233,28 +234,28 @@
      "callerAccount": "La cuenta que inició la operación no coincide",
      "callerSession": "La sesión que inició la operación no coincide",
      "noStandardToken": "No se pudo obtener un token de usuario estándar para la cuenta actual",
@@ -3820,7 +3850,7 @@ index 518ebc83..d5844af5 100644
      "download": "No se pudo descargar el instalador oficial de PawnIO. Compruebe la conexión de red o instale PawnIO desde su sitio oficial y vuelva a intentarlo.",
      "packageInvalid": "El tamaño o la suma SHA-256 del instalador de PawnIO no coincide con el valor esperado. Se ha detenido la instalación.",
      "signatureInvalid": "Windows no pudo verificar la firma del instalador de PawnIO. Se detuvo la instalación.",
-@@ -284,12 +284,12 @@
+@@ -284,12 +285,12 @@
    },
    "admin": {
      "development": "La autorización de administrador persistente no está disponible con la recarga en caliente de desarrollo. Utilice una versión de lanzamiento.",
@@ -4781,7 +4811,7 @@ index 73adedee..5417efc1 100644
    "ArgusCopyFailed": "La mise à jour du fichier programme n’est pas terminée. Code d’erreur : {code}. Réessayez ou quittez l’installateur.",
    "ArgusWrongArchArm64": "Cet installateur est destiné à Windows ARM64 et ne peut pas s’exécuter sur ce PC. Téléchargez l’installateur x64.",
 diff --git a/locales/fr-FR/native.json b/locales/fr-FR/native.json
-index 62842602..15481e98 100644
+index 62842602..ce49e2e9 100644
 --- a/locales/fr-FR/native.json
 +++ b/locales/fr-FR/native.json
 @@ -1,14 +1,14 @@
@@ -4831,7 +4861,7 @@ index 62842602..15481e98 100644
      "quit": "Quitter",
      "update": "Mise à jour vers {version}…",
      "tooltip": "CPU {cpu} % Mémoire {memory} %"
-@@ -70,7 +70,7 @@
+@@ -70,9 +70,10 @@
      "pickTask": "Choisissez une application ou un fichier à exécuter",
      "pickFailed": "Impossible d’ouvrir la boîte de dialogue de sélection d’un fichier ou d’un dossier.",
      "invalidInterval": "Cet intervalle d’actualisation n’est pas pris en charge",
@@ -4839,8 +4869,11 @@ index 62842602..15481e98 100644
 +    "autostartNotInstalled": "Cette fenêtre a été ouverte par le remplacement du Gestionnaire des tâches, mais aucune installation d’Qamra n’a été trouvée. Le lancement à l’ouverture de session ne peut pas être activé ici. Quittez Qamra, lancez-le directement, puis activez cette option."
    },
    "updater": {
++    "withQamra": "The task manager is updated together with Qamra.",
      "devBuild": "Les versions de développement ne vérifient pas les mises à jour.",
-@@ -123,15 +123,15 @@
+     "noPublicKey": "Cette version ne dispose pas de clé publique de signature des mises à jour. Les mises à jour ne peuvent pas être vérifiées.",
+     "proxyInvalid": "Adresse proxy invalide",
+@@ -123,15 +124,15 @@
      }
    },
    "service": {
@@ -4861,7 +4894,7 @@ index 62842602..15481e98 100644
      "taskManagerFollow": "Les fichiers de « Remplacer le Gestionnaire des tâches » n’ont pas pu être actualisés ; le service n’a pas été mis à jour. Réessayez plus tard. Si l’échec persiste, restaurez le Gestionnaire des tâches Windows avant de mettre le service à jour",
      "canceled": "La demande d’autorisation d’administrateur a été annulée. Le service n’a pas été modifié.",
      "timeout": "Le service privilégié n’a pas répondu à temps ; actualisez le statut pour confirmer le résultat",
-@@ -143,7 +143,7 @@
+@@ -143,7 +144,7 @@
        "ownerAndImage": "Le service privilégié est toujours inscrit dans Windows, mais son fichier programme et son enregistrement d’autorisation n’existent plus ; il ne peut pas démarrer"
      },
      "handles": {
@@ -4870,7 +4903,7 @@ index 62842602..15481e98 100644
        "targetGone": "La cible n’existe plus ou a été déplacée lors de la recherche",
        "failed": "Impossible de terminer la recherche de handles",
        "busy": "Une autre recherche de handles est en cours. Réessayez plus tard.",
-@@ -160,18 +160,18 @@
+@@ -160,18 +161,18 @@
      }
    },
    "taskManager": {
@@ -4896,7 +4929,7 @@ index 62842602..15481e98 100644
        "unsafeRecovery": "Les autorisations du dossier ou l’enregistrement de récupération sont invalides. Le Gestionnaire des tâches Windows peut être restauré avec une autorisation d’administrateur.",
        "serviceRemoved": "Le service privilégié a été désinstallé ; le programme de récupération et la sauvegarde sont conservés.",
        "devBuild": "Les versions de développement n’offrent pas de remplacement Gestionnaire des tâches. Utilisez une version release.",
-@@ -181,7 +181,7 @@
+@@ -181,7 +182,7 @@
      "found": {
        "detail": "{status} {found} Vérifiez d’où vient la configuration, restaurez-la via le programme correspondant, puis actualisez l’état.",
        "join": "{first} {second}",
@@ -4905,7 +4938,7 @@ index 62842602..15481e98 100644
        "emptyDebugger": "La clé IFEO de taskmgr.exe contient une valeur Debugger vide.",
        "otherDebugger": "La valeur Debugger de la clé IFEO de taskmgr.exe n’est pas de type texte.",
        "useFilter": "La clé IFEO de taskmgr.exe contient la valeur UseFilter, qui filtre IFEO selon le chemin du programme.",
-@@ -190,7 +190,7 @@
+@@ -190,7 +191,7 @@
        "separator": ", "
      },
      "invalidDirectory": "Dossier invalide",
@@ -4914,7 +4947,7 @@ index 62842602..15481e98 100644
      "restoreNeedsAdmin": "La restauration nécessite des droits d’administrateur",
      "devBuild": "Les versions de développement ne peuvent pas activer le remplacement",
      "enableNeedsAdmin": "L’activation nécessite des droits d’administrateur",
-@@ -200,7 +200,7 @@
+@@ -200,7 +201,7 @@
      "selfTestFailed": "L’autotest de démarrage a échoué : {error}",
      "uiStartFailed": "Impossible de lancer l’autotest de l’interface sous le compte ayant demandé l’opération : {error}",
      "programBusy": "{error}. Le fichier du programme est resté en cours d’utilisation, peut-être parce que le logiciel de sécurité analyse encore le programme qui vient d’être écrit. Réessayez plus tard ou consultez les rapports de blocage du logiciel de sécurité",
@@ -4923,7 +4956,7 @@ index 62842602..15481e98 100644
      "uiExited": "Le processus enfant de l’interface s’est terminé avant la confirmation de disponibilité, avec le code de sortie {code}",
      "probeNameTaken": "Le nom de l’autotest de démarrage est déjà utilisé",
      "probeUnexpectedExit": "L’autotest du lanceur ne s’est pas terminé avec succès",
-@@ -211,12 +211,12 @@
+@@ -211,12 +212,12 @@
      "probeFilesFailed": "L’autotest de démarrage n’a pas pu préparer ses fichiers temporaires : {error}",
      "probeStartFailed": "L’autotest de démarrage n’a pas pu exécuter son programme de test : {error}",
      "probeCleanupFailed": "Les fichiers temporaires ou les entrées de registre de l’autotest de démarrage n’ont pas pu être supprimés : {error}",
@@ -4938,7 +4971,7 @@ index 62842602..15481e98 100644
        "permissions": "La vérification de l’accès au registre a échoué ; le jeton actuel n’a pas obtenu l’accès requis par cet appel"
      },
      "notAllowed": "Cette opération n’est pas autorisée dans l’état actuel ; actualisez et réessayez",
-@@ -233,28 +233,28 @@
+@@ -233,28 +234,28 @@
      "callerAccount": "Le compte qui a démarré l’opération ne correspond pas",
      "callerSession": "La session qui a démarré l’opération ne correspond pas",
      "noStandardToken": "Impossible d’obtenir un jeton utilisateur standard pour le compte actuel",
@@ -4974,7 +5007,7 @@ index 62842602..15481e98 100644
      "download": "Impossible de télécharger le programme d’installation officiel de PawnIO. Vérifiez la connexion réseau ou installez PawnIO depuis son site officiel, puis réessayez.",
      "packageInvalid": "La taille ou la somme SHA-256 du programme d’installation de PawnIO ne correspond pas à la valeur attendue. L’installation a été arrêtée.",
      "signatureInvalid": "Windows n’a pas pu vérifier la signature du programme d’installation de PawnIO. L’installation a été arrêtée.",
-@@ -284,12 +284,12 @@
+@@ -284,12 +285,12 @@
    },
    "admin": {
      "development": "L’autorisation d’administrateur persistante n’est pas disponible avec le rechargement à chaud de développement. Utilisez une version release.",
@@ -5908,7 +5941,7 @@ index 44990e7d..8f6e5a9b 100644
    "ArgusCopyFailed": "עדכון קובץ התוכנית לא הושלם. קוד שגיאה: {code}. ניתן לנסות שוב או לצאת מההתקנה.",
    "ArgusWrongArchArm64": "תוכנית התקנה זו מיועדת ל-Windows ARM64 ואינה יכולה לפעול במחשב זה. יש להוריד את תוכנית ההתקנה עבור x64.",
 diff --git a/locales/he-IL/native.json b/locales/he-IL/native.json
-index 9e0cbd1f..98aedb02 100644
+index 9e0cbd1f..1e650c85 100644
 --- a/locales/he-IL/native.json
 +++ b/locales/he-IL/native.json
 @@ -1,14 +1,14 @@
@@ -5953,7 +5986,7 @@ index 9e0cbd1f..98aedb02 100644
      "quit": "יציאה",
      "update": "עדכן לגרסה {version}…",
      "tooltip": "CPU {cpu}%  זיכרון {memory}%"
-@@ -70,7 +70,7 @@
+@@ -70,9 +70,10 @@
      "pickTask": "בחר אפליקציה או קובץ להפעלה",
      "pickFailed": "לא ניתן היה לפתוח את תיבת הדו-שיח לבחירת קובץ או תיקייה.",
      "invalidInterval": "מרווח רענון זה אינו נתמך",
@@ -5961,8 +5994,11 @@ index 9e0cbd1f..98aedb02 100644
 +    "autostartNotInstalled": "חלון זה נפתח על ידי החלפת מנהל המשימות ולא נמצאה התקנה של Qamra, ולכן לא ניתן להפעיל כאן את ההפעלה בעת הכניסה. יש לצאת מ-Argus, להפעיל אותו ישירות ולאחר מכן להפעיל אפשרות זו."
    },
    "updater": {
++    "withQamra": "The task manager is updated together with Qamra.",
      "devBuild": "גרסאות פיתוח אינן בודקות אם קיימים עדכונים.",
-@@ -123,15 +123,15 @@
+     "noPublicKey": "בגרסה זו לא הוגדר מפתח ציבורי לחתימת עדכונים, ולכן לא ניתן לאמת עדכונים.",
+     "proxyInvalid": "כתובת Proxy לא חוקית",
+@@ -123,15 +124,15 @@
      }
    },
    "service": {
@@ -5983,7 +6019,7 @@ index 9e0cbd1f..98aedb02 100644
      "taskManagerFollow": "לא ניתן היה לעדכן את הקבצים שבהם משתמשת האפשרות \"החלף את מנהל המשימות\", ולכן השירות לא עודכן; יש לנסות שוב מאוחר יותר. אם הבעיה נמשכת, יש לשחזר תחילה את מנהל המשימות של Windows ולאחר מכן לעדכן",
      "canceled": "הרשאת מנהל המערכת בוטלה; השירות לא שונה",
      "timeout": "השירות בעל ההרשאות לא הגיב בזמן; יש לרענן את המצב כדי לאמת את התוצאה",
-@@ -160,18 +160,18 @@
+@@ -160,18 +161,18 @@
      }
    },
    "taskManager": {
@@ -6009,7 +6045,7 @@ index 9e0cbd1f..98aedb02 100644
        "unsafeRecovery": "הרשאות התיקייה או רשומת השחזור אינן חוקיות. ניתן לשחזר את מנהל המשימות של Windows באישור מנהל מערכת.",
        "serviceRemoved": "השירות בעל ההרשאות הוסר; תוכנית השחזור והגיבוי נשמרו.",
        "devBuild": "גרסאות פיתוח אינן מציעות החלפה של מנהל המשימות. יש להשתמש בגרסת הפצה.",
-@@ -181,7 +181,7 @@
+@@ -181,7 +182,7 @@
      "found": {
        "detail": "{status} {found} יש לבדוק מהיכן הגיעה התצורה, לשחזר אותה דרך התוכנית המתאימה ולאחר מכן לרענן את המצב.",
        "join": "{first} {second}",
@@ -6018,7 +6054,7 @@ index 9e0cbd1f..98aedb02 100644
        "emptyDebugger": "במפתח ה-IFEO של taskmgr.exe קיים ערך Debugger ריק.",
        "otherDebugger": "במפתח ה-IFEO של taskmgr.exe קיים ערך Debugger שאינו טקסט.",
        "useFilter": "במפתח ה-IFEO של taskmgr.exe קיים ערך UseFilter (סינון IFEO לפי נתיב התוכנית).",
-@@ -190,7 +190,7 @@
+@@ -190,7 +191,7 @@
        "separator": ", "
      },
      "invalidDirectory": "תיקייה לא חוקית",
@@ -6027,7 +6063,7 @@ index 9e0cbd1f..98aedb02 100644
      "restoreNeedsAdmin": "השחזור דורש הרשאות מנהל מערכת",
      "devBuild": "גרסאות פיתוח אינן יכולות להפעיל את ההחלפה",
      "enableNeedsAdmin": "ההפעלה דורשת הרשאות מנהל מערכת",
-@@ -200,7 +200,7 @@
+@@ -200,7 +201,7 @@
      "selfTestFailed": "הבדיקה העצמית של ההפעלה נכשלה: {error}",
      "uiStartFailed": "לא ניתן היה להפעיל את בדיקת החלון בחשבון שביקש אותה: {error}",
      "programBusy": "{error}. קובץ התוכנית נשאר בשימוש, ייתכן משום שתוכנת אבטחה עדיין בודקת את התוכנית שנכתבה זה עתה. יש לנסות שוב מאוחר יותר, או לבדוק את דוחות החסימה של תוכנת האבטחה",
@@ -6036,7 +6072,7 @@ index 9e0cbd1f..98aedb02 100644
      "uiExited": "תהליך הצאצא של הממשק יצא לפני השלמת לחיצת היד של המוכנות, עם קוד יציאה {code}",
      "probeNameTaken": "השם של הבדיקה העצמית של ההפעלה כבר בשימוש",
      "probeUnexpectedExit": "הבדיקה העצמית של רכיב ההפעלה לא הסתיימה בהצלחה",
-@@ -211,12 +211,12 @@
+@@ -211,12 +212,12 @@
      "probeFilesFailed": "הבדיקה העצמית של ההפעלה לא הצליחה להכין את הקבצים הזמניים שלה: {error}",
      "probeStartFailed": "הבדיקה העצמית של ההפעלה לא הצליחה להפעיל את תוכנית הבדיקה שלה: {error}",
      "probeCleanupFailed": "לא ניתן היה להסיר את הקבצים הזמניים או ערכי הרישום של הבדיקה העצמית של ההפעלה: {error}",
@@ -6051,7 +6087,7 @@ index 9e0cbd1f..98aedb02 100644
        "permissions": "בדיקת הגישה לרישום נכשלה; האסימון הנוכחי לא קיבל את הגישה הנדרשת לקריאה זו"
      },
      "notAllowed": "פעולה זו אינה מותרת במצב הנוכחי; יש לרענן ולנסות שוב",
-@@ -233,11 +233,11 @@
+@@ -233,11 +234,11 @@
      "callerAccount": "החשבון שהתחיל את הפעולה אינו תואם",
      "callerSession": "ההפעלה (Session) שהתחילה את הפעולה אינה תואמת",
      "noStandardToken": "לא ניתן היה לקבל אסימון משתמש רגיל עבור החשבון הנוכחי",
@@ -6067,7 +6103,7 @@ index 9e0cbd1f..98aedb02 100644
      "valueTooLong": "ערך הרישום ארוך מדי; הפעולה הופסקה",
      "recordTooLong": "רשומת השחזור ארוכה מדי",
      "recordCorrupt": "רשומת השחזור פגומה; יש להשתמש בהוראות שחזור החירום",
-@@ -248,13 +248,13 @@
+@@ -248,13 +249,13 @@
      "changedAfterWrite": "התצורה השתנתה לאחר הכתיבה ורשומת השחזור נשמרה; יש לבדוק את מצב ההחלפה",
      "commitFailed": "לא ניתן היה להשלים את רשומת ההפעלה: {error}; {recovery}",
      "restoredOriginal": "ההגדרות המקוריות שוחזרו",
@@ -6083,7 +6119,7 @@ index 9e0cbd1f..98aedb02 100644
      "download": "לא ניתן היה להוריד את תוכנית ההתקנה הרשמית של PawnIO. יש לבדוק את החיבור לרשת, או להתקין אותה מאתר PawnIO ולנסות שוב.",
      "packageInvalid": "הגודל או ה-SHA-256 של תוכנית ההתקנה של PawnIO אינם תואמים. ההתקנה הופסקה.",
      "signatureInvalid": "Windows לא הצליח לאמת את החתימה של תוכנית ההתקנה של PawnIO. ההתקנה הופסקה.",
-@@ -286,9 +286,9 @@
+@@ -286,9 +287,9 @@
      "development": "הרשאת מנהל מערכת קבועה אינה זמינה במצב פיתוח עם טעינה מחדש חמה. יש להשתמש בגרסת הפצה.",
      "outdated": "עותק ההפעלה כמנהל מערכת דורש עדכון. יש לצאת מ-Argus, לפתוח את קובץ ההפעלה החדש ולאחר מכן לבחור \"תקן הרשאה\".",
      "standardAccount": "לחשבון זה אין זהות של מנהל מערכת, ולכן הפעלה אוטומטית כמנהל מערכת אינה זמינה. השירות בעל ההרשאות יכול לבצע את פעולות הניהול הנתמכות.",
@@ -6920,7 +6956,7 @@ index 006d84d2..f122f3c9 100644
    "ArgusCopyFailed": "プログラム ファイルの更新が完了しませんでした。エラー コード：{code}。再試行するか、インストーラーを終了してください。",
    "ArgusWrongArchArm64": "このインストーラーは Windows ARM64 用であり、この PC では実行できません。x64 版のインストーラーを使用してください。",
 diff --git a/locales/ja-JP/native.json b/locales/ja-JP/native.json
-index b4fd445b..5b087c1c 100644
+index b4fd445b..2c6d6a70 100644
 --- a/locales/ja-JP/native.json
 +++ b/locales/ja-JP/native.json
 @@ -1,14 +1,14 @@
@@ -6954,7 +6990,7 @@ index b4fd445b..5b087c1c 100644
      "diskFull": "プログラムファイルを書き込むための十分な空きディスク容量がありません。スペースを解放して再試行してください。",
      "copyFailed": "プログラム ファイルを更新できませんでした。エラー コードと診断ログを参考に、ファイルとインストール先のフォルダーを確認してください。",
      "folderFailed": "インストール フォルダーを準備できませんでした。エラー コードと診断ログを参考に、インストール先を確認してください。",
-@@ -68,7 +68,7 @@
+@@ -68,9 +68,10 @@
      "pickTask": "実行するアプリまたはファイルを選択してください",
      "pickFailed": "ファイルまたはフォルダーを選択するダイアログを開けませんでした。",
      "invalidInterval": "この更新間隔はサポートされていません",
@@ -6962,8 +6998,11 @@ index b4fd445b..5b087c1c 100644
 +    "autostartNotInstalled": "このウィンドウは タスク マネージャーの置き換えによって開かれ、インストールされている Qamra が見つからないため、ここでサインイン時の起動をオンにすることはできません。Qamra を終了し、直接実行してから、これをオンにします。"
    },
    "updater": {
++    "withQamra": "The task manager is updated together with Qamra.",
      "devBuild": "開発ビルドはアップデートをチェックしません。",
-@@ -121,15 +121,15 @@
+     "noPublicKey": "このバージョンには更新署名の公開鍵が設定されていないため、更新を検証できません。",
+     "proxyInvalid": "プロキシアドレスが無効です",
+@@ -121,15 +122,15 @@
      }
    },
    "service": {
@@ -6984,7 +7023,7 @@ index b4fd445b..5b087c1c 100644
      "taskManagerFollow": "「タスク マネージャーを置き換える」で使用するファイルを更新できず、サービスは更新されませんでした。しばらくしてから再試行してください。失敗が続く場合は、Windows タスク マネージャーを復元してから更新してください。",
      "canceled": "管理者の承認がキャンセルされました。サービスは変更されていません。",
      "timeout": "特権サービスの応答がタイムアウトしました。状態を更新して操作結果を確認してください。",
-@@ -141,7 +141,7 @@
+@@ -141,7 +142,7 @@
        "ownerAndImage": "特権サービスは Windows に登録されたままですが、サービスのプログラム ファイルと許可の記録が存在しないため開始できません"
      },
      "handles": {
@@ -6993,7 +7032,7 @@ index b4fd445b..5b087c1c 100644
        "targetGone": "ターゲットが存在しないか、検索中に移動されました",
        "failed": "ハンドル検索を完了できませんでした",
        "busy": "別のハンドル検索を実行中です。しばらく待ってから再試行してください。",
-@@ -158,18 +158,18 @@
+@@ -158,18 +159,18 @@
      }
    },
    "taskManager": {
@@ -7019,7 +7058,7 @@ index b4fd445b..5b087c1c 100644
        "unsafeRecovery": "フォルダーのアクセス許可または復旧記録が無効です。管理者の承認により Windows タスク マネージャーを復元できます。",
        "serviceRemoved": "特権サービスがアンインストールされました。回復プログラムとバックアップは保持されます。",
        "devBuild": "開発版ではタスク マネージャーの置き換えを利用できません。リリース ビルドを使用してください。",
-@@ -179,7 +179,7 @@
+@@ -179,7 +180,7 @@
      "found": {
        "detail": "{status}{found}設定元を確認し、対応するプログラムで復元してから状態を更新してください。",
        "join": "{first} {second}",
@@ -7028,7 +7067,7 @@ index b4fd445b..5b087c1c 100644
        "emptyDebugger": "taskmgr.exe の IFEO キーに空の Debugger 値が存在します。",
        "otherDebugger": "taskmgr.exe の IFEO キーにある Debugger 値は文字列型ではありません。",
        "useFilter": "taskmgr.exe の IFEO キーに、プログラムのパスで絞り込む UseFilter 値が存在します。",
-@@ -188,7 +188,7 @@
+@@ -188,7 +189,7 @@
        "separator": ", "
      },
      "invalidDirectory": "無効なフォルダーです",
@@ -7037,7 +7076,7 @@ index b4fd445b..5b087c1c 100644
      "restoreNeedsAdmin": "復元には管理者権限が必要です",
      "devBuild": "開発ビルドでは置換を有効にできません",
      "enableNeedsAdmin": "有効にするには管理者権限が必要です",
-@@ -198,7 +198,7 @@
+@@ -198,7 +199,7 @@
      "selfTestFailed": "起動セルフテストが失敗しました：{error}",
      "uiStartFailed": "操作を要求したアカウントで画面のセルフテストを開始できませんでした：{error}",
      "programBusy": "{error}。プログラムファイルが使用中のままです。セキュリティソフトが書き込まれたばかりのプログラムを検査している可能性があります。しばらくしてから再試行するか、セキュリティソフトのブロック履歴を確認してください",
@@ -7046,7 +7085,7 @@ index b4fd445b..5b087c1c 100644
      "uiExited": "準備完了の確認が終わる前に、画面の子プロセスが終了コード {code} で終了しました。",
      "probeNameTaken": "起動セルフテスト名はすでに使用されています",
      "probeUnexpectedExit": "ランチャーのセルフテストが正常に終了しませんでした",
-@@ -209,12 +209,12 @@
+@@ -209,12 +210,12 @@
      "probeFilesFailed": "起動セルフテストで一時ファイルを準備できませんでした：{error}",
      "probeStartFailed": "起動セルフテストでテスト プログラムを実行できませんでした：{error}",
      "probeCleanupFailed": "起動セルフテストの一時ファイルまたはレジストリ エントリを削除できませんでした：{error}",
@@ -7061,7 +7100,7 @@ index b4fd445b..5b087c1c 100644
        "permissions": "レジストリ アクセス チェックに失敗しました。現在のトークンには、この呼び出しに必要なアクセスが付与されていませんでした"
      },
      "notAllowed": "この操作は現在の状態では許可されていません。更新して再試行してください",
-@@ -231,28 +231,28 @@
+@@ -231,28 +232,28 @@
      "callerAccount": "操作を開始したアカウントが一致しません",
      "callerSession": "操作を開始したセッションが一致しません",
      "noStandardToken": "現在のアカウントの標準ユーザー トークンを取得できませんでした",
@@ -7097,7 +7136,7 @@ index b4fd445b..5b087c1c 100644
      "download": "PawnIO公式インストーラーをダウンロードできませんでした。ネットワーク接続を確認するか、PawnIO Web サイトからインストールして再試行してください。",
      "packageInvalid": "PawnIO インストーラーのサイズまたは SHA-256 チェックサムが一致しないため、インストールを停止しました。",
      "signatureInvalid": "Windows は PawnIO インストーラーの署名を検証できませんでした。インストールが中止されました。",
-@@ -282,12 +282,12 @@
+@@ -282,12 +283,12 @@
    },
    "admin": {
      "development": "開発中のホット リロードでは管理者としての継続的な起動承認を設定できません。リリース ビルドを使用してください。",
@@ -7790,7 +7829,7 @@ index 32c30801..49d459f8 100644
    "ArgusCopyFailed": "프로그램 파일 업데이트를 완료하지 못했습니다. 오류 코드: {code}. 다시 시도하거나 설치 프로그램을 종료하세요.",
    "ArgusWrongArchArm64": "이 설치 프로그램은 Windows ARM64용이며 이 PC에서 실행할 수 없습니다. x64 설치 프로그램을 다운로드하세요.",
 diff --git a/locales/ko-KR/native.json b/locales/ko-KR/native.json
-index 1cbbc255..8a0f0faf 100644
+index 1cbbc255..3bbe0768 100644
 --- a/locales/ko-KR/native.json
 +++ b/locales/ko-KR/native.json
 @@ -1,7 +1,7 @@
@@ -7827,7 +7866,7 @@ index 1cbbc255..8a0f0faf 100644
      "quit": "종료",
      "update": "{version} 버전으로 업데이트…",
      "tooltip": "CPU {cpu}%  메모리 {memory}%"
-@@ -66,7 +66,7 @@
+@@ -66,9 +66,10 @@
      "pickTask": "실행할 앱 또는 파일 선택",
      "pickFailed": "파일 또는 폴더를 선택하는 대화 상자를 열지 못했습니다.",
      "invalidInterval": "지원하지 않는 새로 고침 간격입니다.",
@@ -7835,8 +7874,11 @@ index 1cbbc255..8a0f0faf 100644
 +    "autostartNotInstalled": "작업 관리자 대체 기능으로 연 창에서는 Qamra 설치 버전을 찾지 못해 로그인 시 자동 실행을 켤 수 없습니다. Argus를 종료한 뒤 직접 실행하여 이 기능을 켜세요."
    },
    "updater": {
++    "withQamra": "The task manager is updated together with Qamra.",
      "devBuild": "개발 버전은 업데이트를 확인하지 않습니다.",
-@@ -119,8 +119,8 @@
+     "noPublicKey": "이 빌드에 업데이트 서명을 확인할 공개 키가 설정되어 있지 않아 업데이트를 검증할 수 없습니다.",
+     "proxyInvalid": "프록시 주소가 올바르지 않습니다.",
+@@ -119,8 +120,8 @@
      }
    },
    "service": {
@@ -7847,7 +7889,7 @@ index 1cbbc255..8a0f0faf 100644
      "description": "권한을 부여받은 로컬 계정에 Argus의 프로세스 및 서비스 관리 기능을 제공합니다.",
      "busy": "다른 서비스 작업이 진행 중입니다.",
      "otherOwner": "다른 Windows 계정에 특권 서비스 사용 권한이 부여되어 있습니다. 기존 서비스를 제거한 뒤 설치하세요.",
-@@ -156,18 +156,18 @@
+@@ -156,18 +157,18 @@
      }
    },
    "taskManager": {
@@ -7870,7 +7912,7 @@ index 1cbbc255..8a0f0faf 100644
        "unsafeRecovery": "폴더 권한이나 복구 기록이 올바르지 않습니다. 관리자 권한을 승인하면 Windows 작업 관리자를 복원할 수 있습니다.",
        "serviceRemoved": "특권 서비스를 제거했습니다. 복구 프로그램과 백업은 남아 있습니다.",
        "devBuild": "개발 버전에서는 작업 관리자 대체 기능을 제공하지 않습니다. 정식 배포 버전을 사용하세요.",
-@@ -177,7 +177,7 @@
+@@ -177,7 +178,7 @@
      "found": {
        "detail": "{status} {found} 어떤 프로그램에서 설정을 변경했는지 확인한 뒤 해당 프로그램에서 복원하고 상태를 새로 고치세요.",
        "join": "{first} {second}",
@@ -7879,7 +7921,7 @@ index 1cbbc255..8a0f0faf 100644
        "emptyDebugger": "taskmgr.exe의 IFEO 키에 빈 Debugger 값이 있습니다.",
        "otherDebugger": "taskmgr.exe의 IFEO 키에 있는 Debugger 값이 문자열 형식이 아닙니다.",
        "useFilter": "taskmgr.exe의 IFEO 키에 UseFilter 값(프로그램 경로 기준 IFEO 필터 설정)이 있습니다.",
-@@ -186,7 +186,7 @@
+@@ -186,7 +187,7 @@
        "separator": ", "
      },
      "invalidDirectory": "올바르지 않은 폴더입니다.",
@@ -7888,7 +7930,7 @@ index 1cbbc255..8a0f0faf 100644
      "restoreNeedsAdmin": "복원하려면 관리자 권한이 필요합니다.",
      "devBuild": "개발 버전에서는 작업 관리자 대체를 켤 수 없습니다.",
      "enableNeedsAdmin": "이 기능을 켜려면 관리자 권한이 필요합니다.",
-@@ -196,7 +196,7 @@
+@@ -196,7 +197,7 @@
      "selfTestFailed": "시작 자체 검사 실패: {error}",
      "uiStartFailed": "작업을 요청한 계정에서 창 검사를 시작하지 못했습니다: {error}",
      "programBusy": "{error}. 프로그램 파일이 계속 사용 중입니다. 새로 생성된 프로그램을 보안 소프트웨어에서 검사 중일 수 있습니다. 잠시 후 다시 시도하거나 보안 소프트웨어의 차단 기록을 확인하세요.",
@@ -7897,7 +7939,7 @@ index 1cbbc255..8a0f0faf 100644
      "uiExited": "준비 완료를 확인하기 전에 UI 자식 프로세스가 종료되었습니다. 종료 코드: {code}",
      "probeNameTaken": "시작 자체 검사에 사용할 이름이 이미 사용 중입니다",
      "probeUnexpectedExit": "실행 도우미 자체 검사가 정상적으로 종료되지 않았습니다",
-@@ -212,7 +212,7 @@
+@@ -212,7 +213,7 @@
      "registryCallFailed": "{api} 호출 실패: {error}",
      "refused": {
        "withCause": "{error}. {cause}",
@@ -7906,7 +7948,7 @@ index 1cbbc255..8a0f0faf 100644
        "permissions": "레지스트리 접근 권한 검사에 실패했습니다. 현재 토큰에 이 호출에 필요한 접근 권한이 없습니다."
      },
      "notAllowed": "현재 상태에서는 이 작업을 할 수 없습니다. 새로 고친 뒤 다시 시도하세요.",
-@@ -231,9 +231,9 @@
+@@ -231,9 +232,9 @@
      "noStandardToken": "현재 계정의 표준 사용자 토큰을 가져오지 못했습니다.",
      "noShell": "바탕 화면 셸(탐색기)을 찾지 못해 표준 사용자 권한으로 Argus를 시작할 수 없습니다.",
      "detachFailed": "Windows 작업 관리자 실행에서 디버거를 분리하지 못했습니다: {error}",
@@ -7919,7 +7961,7 @@ index 1cbbc255..8a0f0faf 100644
      "valueTooLong": "레지스트리 값이 너무 길어 작업을 중단했습니다.",
      "recordTooLong": "복구 기록이 너무 깁니다.",
      "recordCorrupt": "복구 기록이 손상되었습니다. 긴급 복구 안내를 따르세요.",
-@@ -250,7 +250,7 @@
+@@ -250,7 +251,7 @@
    },
    "sensorSetup": {
      "busy": "커널 센서를 설정 중입니다. 현재 작업이 끝날 때까지 기다리세요.",
@@ -7928,7 +7970,7 @@ index 1cbbc255..8a0f0faf 100644
      "download": "PawnIO 공식 설치 프로그램을 다운로드하지 못했습니다. 네트워크 연결을 확인하거나 PawnIO 공식 웹 사이트에서 설치한 뒤 다시 시도하세요.",
      "packageInvalid": "PawnIO 설치 프로그램의 크기 또는 SHA-256 해시가 일치하지 않아 설치를 중단했습니다.",
      "signatureInvalid": "Windows에서 PawnIO 설치 프로그램의 서명을 검증하지 못해 설치를 중단했습니다.",
-@@ -284,7 +284,7 @@
+@@ -284,7 +285,7 @@
      "standardAccount": "현재 계정은 관리자가 아니므로 자동으로 관리자 권한으로 실행할 수 없습니다. 특권 서비스가 지원하는 관리 작업은 서비스를 통해 수행할 수 있습니다.",
      "fallback": "자동으로 관리자 권한을 얻지 못해 Argus가 표준 사용자 권한으로 실행 중입니다. 설정에서 ‘권한 복구’를 선택하세요.",
      "notReady": "관리자 권한으로 실행할 준비가 되지 않았습니다.",
@@ -8436,7 +8478,7 @@ index 70478e48..fc3cbfee 100644
    "ArgusCopyFailed": "A atualização dos arquivos do programa não foi concluída. Código de erro: {code}. Tente novamente ou saia do instalador.",
    "ArgusWrongArchArm64": "Este instalador é para Windows ARM64 e não pode ser executado neste PC. Baixe o instalador x64.",
 diff --git a/locales/pt-BR/native.json b/locales/pt-BR/native.json
-index 0937032f..9cfe97af 100644
+index 0937032f..85b124f9 100644
 --- a/locales/pt-BR/native.json
 +++ b/locales/pt-BR/native.json
 @@ -1,14 +1,14 @@
@@ -8481,7 +8523,7 @@ index 0937032f..9cfe97af 100644
      "quit": "Sair",
      "update": "Atualizar para {version}…",
      "tooltip": "CPU {cpu}%  Memória {memory}%"
-@@ -70,7 +70,7 @@
+@@ -70,9 +70,10 @@
      "pickTask": "Escolha um aplicativo ou arquivo para executar",
      "pickFailed": "Não foi possível abrir a caixa de diálogo para escolher um arquivo ou pasta.",
      "invalidInterval": "Este intervalo de atualização não é suportado",
@@ -8489,8 +8531,11 @@ index 0937032f..9cfe97af 100644
 +    "autostartNotInstalled": "Esta janela foi aberta pela substituição do Gerenciador de Tarefas e nenhuma instalação do Qamra foi encontrada, portanto não é possível ativar a inicialização automática aqui. Feche o Qamra, execute-o diretamente e ative esta opção."
    },
    "updater": {
++    "withQamra": "The task manager is updated together with Qamra.",
      "devBuild": "Versões de desenvolvimento não verificam atualizações.",
-@@ -123,15 +123,15 @@
+     "noPublicKey": "Esta compilação não possui chave pública de assinatura de atualizações configurada, portanto não é possível verificar atualizações.",
+     "proxyInvalid": "Endereço de proxy inválido",
+@@ -123,15 +124,15 @@
      }
    },
    "service": {
@@ -8511,7 +8556,7 @@ index 0937032f..9cfe97af 100644
      "taskManagerFollow": "Não foi possível atualizar os arquivos usados por “Substituir o Gerenciador de Tarefas”, portanto o serviço não foi atualizado; tente novamente mais tarde. Se continuar falhando, restaure primeiro o Gerenciador de Tarefas do Windows e atualize depois",
      "canceled": "A autorização de administrador foi cancelada; o serviço não foi alterado",
      "timeout": "O serviço privilegiado não respondeu a tempo; atualize o status para confirmar o resultado",
-@@ -160,18 +160,18 @@
+@@ -160,18 +161,18 @@
      }
    },
    "taskManager": {
@@ -8537,7 +8582,7 @@ index 0937032f..9cfe97af 100644
        "unsafeRecovery": "As permissões da pasta ou o registro de recuperação são inválidos. O Gerenciador de Tarefas do Windows pode ser restaurado com aprovação de administrador.",
        "serviceRemoved": "O serviço privilegiado foi desinstalado; o programa de recuperação e o backup foram mantidos.",
        "devBuild": "Versões de desenvolvimento não oferecem substituição do Gerenciador de Tarefas. Use uma versão de lançamento.",
-@@ -181,7 +181,7 @@
+@@ -181,7 +182,7 @@
      "found": {
        "detail": "{status} {found} Verifique a origem da configuração, restaure-a pelo programa correspondente e atualize o status.",
        "join": "{first} {second}",
@@ -8546,7 +8591,7 @@ index 0937032f..9cfe97af 100644
        "emptyDebugger": "A chave IFEO de taskmgr.exe possui um valor Debugger vazio.",
        "otherDebugger": "A chave IFEO de taskmgr.exe possui um valor Debugger que não é do tipo texto.",
        "useFilter": "A chave IFEO de taskmgr.exe possui um valor UseFilter (filtragem IFEO por caminho de programa).",
-@@ -190,7 +190,7 @@
+@@ -190,7 +191,7 @@
        "separator": ", "
      },
      "invalidDirectory": "Pasta inválida",
@@ -8555,7 +8600,7 @@ index 0937032f..9cfe97af 100644
      "restoreNeedsAdmin": "A restauração requer privilégios de administrador",
      "devBuild": "Versões de desenvolvimento não permitem ativar a substituição",
      "enableNeedsAdmin": "A ativação requer privilégios de administrador",
-@@ -200,7 +200,7 @@
+@@ -200,7 +201,7 @@
      "selfTestFailed": "O autoteste de inicialização falhou: {error}",
      "uiStartFailed": "Não foi possível iniciar o autoteste da interface com a conta que solicitou a operação: {error}",
      "programBusy": "{error}. O arquivo do programa permaneceu em uso, possivelmente porque um software de segurança ainda está verificando o programa recém-gravado. Tente novamente mais tarde ou verifique os relatórios de bloqueio do software de segurança",
@@ -8564,7 +8609,7 @@ index 0937032f..9cfe97af 100644
      "uiExited": "O processo filho da interface foi encerrado antes de concluir a confirmação de inicialização, com código de saída {code}",
      "probeNameTaken": "O nome do autoteste de inicialização já está em uso",
      "probeUnexpectedExit": "O autoteste do inicializador não foi encerrado com êxito",
-@@ -211,12 +211,12 @@
+@@ -211,12 +212,12 @@
      "probeFilesFailed": "O autoteste de inicialização não conseguiu preparar seus arquivos temporários: {error}",
      "probeStartFailed": "O autoteste de inicialização não conseguiu executar seu programa de teste: {error}",
      "probeCleanupFailed": "Não foi possível remover arquivos temporários ou entradas do Registro do autoteste de inicialização: {error}",
@@ -8579,7 +8624,7 @@ index 0937032f..9cfe97af 100644
        "permissions": "A verificação de acesso ao Registro falhou; o token atual não recebeu o acesso exigido por esta chamada"
      },
      "notAllowed": "Esta operação não é permitida no estado atual; atualize e tente novamente",
-@@ -233,28 +233,28 @@
+@@ -233,28 +234,28 @@
      "callerAccount": "A conta que iniciou a operação não corresponde",
      "callerSession": "A sessão que iniciou a operação não corresponde",
      "noStandardToken": "Não foi possível obter um token de usuário padrão para a conta atual",
@@ -8615,7 +8660,7 @@ index 0937032f..9cfe97af 100644
      "download": "Não foi possível baixar o instalador oficial do PawnIO. Verifique a conexão de rede ou instale-o pelo site oficial do PawnIO e tente novamente.",
      "packageInvalid": "O tamanho ou a soma SHA-256 do instalador do PawnIO não correspondeu ao esperado. A instalação foi interrompida.",
      "signatureInvalid": "O Windows não conseguiu verificar a assinatura do instalador do PawnIO. A instalação foi interrompida.",
-@@ -284,12 +284,12 @@
+@@ -284,12 +285,12 @@
    },
    "admin": {
      "development": "A autorização persistente de administrador não está disponível no modo de recarregamento dinâmico de desenvolvimento. Use uma compilação de lançamento.",
@@ -9598,7 +9643,7 @@ index ca977e9d..c90f6180 100644
    "ArgusCopyFailed": "Обновление файла программы не завершено. Код ошибки: {code}. Повторите попытку или выйдите из установщика.",
    "ArgusWrongArchArm64": "Этот установщик предназначен для Windows ARM64 и не может быть запущен на этом ПК. Загрузите установщик для x64.",
 diff --git a/locales/ru-RU/native.json b/locales/ru-RU/native.json
-index d79c1c93..a322601e 100644
+index d79c1c93..b7a35b25 100644
 --- a/locales/ru-RU/native.json
 +++ b/locales/ru-RU/native.json
 @@ -1,14 +1,14 @@
@@ -9643,7 +9688,7 @@ index d79c1c93..a322601e 100644
      "quit": "Выход",
      "update": "Обновление до {version}…",
      "tooltip": "CPU {cpu} % Память {memory} %"
-@@ -71,7 +71,7 @@
+@@ -71,9 +71,10 @@
      "pickTask": "Выберите приложение или файл для запуска",
      "pickFailed": "Не удалось открыть диалоговое окно выбора файла или папки.",
      "invalidInterval": "Этот интервал обновления не поддерживается",
@@ -9651,8 +9696,11 @@ index d79c1c93..a322601e 100644
 +    "autostartNotInstalled": "Это окно открыто через замену Диспетчера задач, но установленный Qamra не найден, поэтому здесь нельзя включить запуск при входе в систему. Закройте Qamra, запустите его напрямую и повторите попытку."
    },
    "updater": {
++    "withQamra": "The task manager is updated together with Qamra.",
      "devBuild": "Версии для разработки не проверяют наличие обновлений.",
-@@ -124,15 +124,15 @@
+     "noPublicKey": "В этой версии не настроен открытый ключ подписи обновлений, поэтому проверить обновления невозможно.",
+     "proxyInvalid": "Неверный адрес прокси-сервера.",
+@@ -124,15 +125,15 @@
      }
    },
    "service": {
@@ -9673,7 +9721,7 @@ index d79c1c93..a322601e 100644
      "taskManagerFollow": "Не удалось обновить файлы функции «Заменить Диспетчер задач»; служба не обновлена. Повторите попытку позже. Если ошибка сохраняется, восстановите Диспетчер задач Windows, затем обновите службу",
      "canceled": "Запрос разрешения администратора отменён. Служба не изменена.",
      "timeout": "Привилегированная служба не ответила вовремя; обновите состояние, чтобы проверить результат.",
-@@ -161,18 +161,18 @@
+@@ -161,18 +162,18 @@
      }
    },
    "taskManager": {
@@ -9699,7 +9747,7 @@ index d79c1c93..a322601e 100644
        "unsafeRecovery": "Права доступа к папке или запись восстановления недействительны. Диспетчер задач Windows можно восстановить с разрешения администратора.",
        "serviceRemoved": "Привилегированная служба была удалена; программа восстановления и резервная копия сохраняются.",
        "devBuild": "В версиях для разработки замена Диспетчера задач недоступна. Используйте релизную сборку.",
-@@ -182,7 +182,7 @@
+@@ -182,7 +183,7 @@
      "found": {
        "detail": "{status} {found} Проверьте, откуда взялась конфигурация, восстановите её через соответствующую программу и обновите состояние.",
        "join": "{first} {second}",
@@ -9708,7 +9756,7 @@ index d79c1c93..a322601e 100644
        "emptyDebugger": "В ключе IFEO для taskmgr.exe есть пустое значение Debugger.",
        "otherDebugger": "Значение Debugger в ключе IFEO для taskmgr.exe имеет нетекстовый тип.",
        "useFilter": "В ключе IFEO для taskmgr.exe есть значение UseFilter для фильтрации IFEO по пути программы.",
-@@ -196,7 +196,7 @@
+@@ -196,7 +197,7 @@
        "separator": ", "
      },
      "invalidDirectory": "Неверная папка",
@@ -9717,7 +9765,7 @@ index d79c1c93..a322601e 100644
      "restoreNeedsAdmin": "Для восстановления необходимы права администратора.",
      "devBuild": "В версиях для разработки нельзя включить замену",
      "enableNeedsAdmin": "Для включения необходимы права администратора.",
-@@ -206,7 +206,7 @@
+@@ -206,7 +207,7 @@
      "selfTestFailed": "Не удалось выполнить самопроверку при запуске: {error}.",
      "uiStartFailed": "Не удалось запустить самопроверку интерфейса под учётной записью, запросившей операцию: {error}",
      "programBusy": "{error}. Файл программы по-прежнему занят — возможно, защитное ПО ещё проверяет только что записанную программу. Повторите попытку позже или проверьте отчёты о блокировках защитного ПО",
@@ -9726,7 +9774,7 @@ index d79c1c93..a322601e 100644
      "uiExited": "Дочерний процесс интерфейса завершился до подтверждения готовности с кодом выхода {code}",
      "probeNameTaken": "Имя для самопроверки при запуске уже используется.",
      "probeUnexpectedExit": "Ошибка самопроверки программы запуска.",
-@@ -217,12 +217,12 @@
+@@ -217,12 +218,12 @@
      "probeFilesFailed": "При запуске самопроверки не удалось подготовить временные файлы: {error}.",
      "probeStartFailed": "Не удалось запустить тестовую программу при самопроверке: {error}",
      "probeCleanupFailed": "Не удалось удалить временные файлы или записи реестра после самопроверки запуска: {error}",
@@ -9741,7 +9789,7 @@ index d79c1c93..a322601e 100644
        "permissions": "Ошибка проверки доступа к реестру; текущему токену не был предоставлен доступ, необходимый для этого вызова"
      },
      "notAllowed": "Операция недоступна в текущем состоянии. Обновите состояние и повторите попытку.",
-@@ -239,28 +239,28 @@
+@@ -239,28 +240,28 @@
      "callerAccount": "Учётная запись, из которой запрошена операция, не совпадает",
      "callerSession": "Сеанс, из которого запрошена операция, не совпадает",
      "noStandardToken": "Не удалось получить токен обычного пользователя для текущей учётной записи.",
@@ -9777,7 +9825,7 @@ index d79c1c93..a322601e 100644
      "download": "Не удалось загрузить официальный установщик PawnIO. Проверьте сетевое подключение или установите его с сайта PawnIO и повторите попытку.",
      "packageInvalid": "Размер или контрольная сумма SHA-256 установщика PawnIO не совпадает с ожидаемым значением. Установка остановлена.",
      "signatureInvalid": "Windows не удалось проверить подпись установщика PawnIO. Установка была остановлена.",
-@@ -290,12 +290,12 @@
+@@ -290,12 +291,12 @@
    },
    "admin": {
      "development": "Постоянное разрешение на запуск от имени администратора недоступно в режиме разработки с горячей перезагрузкой. Используйте релизную сборку.",
@@ -10733,7 +10781,7 @@ index b3e97f33..11073f80 100644
    "ArgusCopyFailed": "Program dosyası güncellemesi tamamlanmadı. Hata kodu: {code}. Yeniden deneyin veya kurulumdan çıkın.",
    "ArgusWrongArchArm64": "Bu yükleyici Windows ARM64 içindir ve bu bilgisayarda çalışamaz. Bunun yerine x64 yükleyicisini indirin.",
 diff --git a/locales/tr-TR/native.json b/locales/tr-TR/native.json
-index 44af6c9d..b72083cc 100644
+index 44af6c9d..643468dc 100644
 --- a/locales/tr-TR/native.json
 +++ b/locales/tr-TR/native.json
 @@ -1,14 +1,14 @@
@@ -10778,7 +10826,7 @@ index 44af6c9d..b72083cc 100644
      "quit": "Çık",
      "update": "{version} sürümüne güncelle…",
      "tooltip": "CPU %{cpu}  Bellek %{memory}"
-@@ -69,7 +69,7 @@
+@@ -69,9 +69,10 @@
      "pickTask": "Çalıştırılacak uygulamayı veya dosyayı seçin",
      "pickFailed": "Dosya veya klasör seçme iletişim kutusu açılamadı.",
      "invalidInterval": "Bu yenileme aralığı desteklenmiyor",
@@ -10786,8 +10834,11 @@ index 44af6c9d..b72083cc 100644
 +    "autostartNotInstalled": "Bu pencere Görev Yöneticisi değiştirmesi tarafından açıldı ve yüklü bir Qamra bulunamadı; bu yüzden oturum açılınca başlatma buradan açılamıyor. Qamra'tan çıkın, doğrudan çalıştırın, ardından bunu açın."
    },
    "updater": {
++    "withQamra": "The task manager is updated together with Qamra.",
      "devBuild": "Geliştirme derlemeleri güncellemeleri denetlemez.",
-@@ -122,15 +122,15 @@
+     "noPublicKey": "Bu derlemede güncelleme imzalama ortak anahtarı yapılandırılmamış; bu yüzden güncellemeler doğrulanamıyor.",
+     "proxyInvalid": "Geçersiz proxy adresi",
+@@ -122,15 +123,15 @@
      }
    },
    "service": {
@@ -10808,7 +10859,7 @@ index 44af6c9d..b72083cc 100644
      "taskManagerFollow": "“Görev Yöneticisi'ni değiştir” tarafından kullanılan dosyalar güncellenemediğinden hizmet güncellenmedi; daha sonra tekrar deneyin. Başarısız olmaya devam ederse önce Windows Görev Yöneticisi'ni geri yükleyin, ardından güncelleyin",
      "canceled": "Yönetici izni iptal edildi; hizmet değiştirilmedi",
      "timeout": "Ayrıcalıklı hizmet zamanında yanıt vermedi; sonucu doğrulamak için durumu yenileyin",
-@@ -159,18 +159,18 @@
+@@ -159,18 +160,18 @@
      }
    },
    "taskManager": {
@@ -10834,7 +10885,7 @@ index 44af6c9d..b72083cc 100644
        "unsafeRecovery": "Klasör izinleri veya kurtarma kaydı geçersiz. Windows Görev Yöneticisi yönetici onayıyla geri yüklenebilir.",
        "serviceRemoved": "Ayrıcalıklı hizmet kaldırıldı; kurtarma programı ve yedek korunuyor.",
        "devBuild": "Geliştirme derlemeleri Görev Yöneticisi değiştirmesi sunmaz. Bir sürüm derlemesi kullanın.",
-@@ -180,7 +180,7 @@
+@@ -180,7 +181,7 @@
      "found": {
        "detail": "{status} {found} Yapılandırmanın nereden geldiğini denetleyin, ilgili program aracılığıyla geri yükleyin, ardından durumu yenileyin.",
        "join": "{first} {second}",
@@ -10843,7 +10894,7 @@ index 44af6c9d..b72083cc 100644
        "emptyDebugger": "taskmgr.exe'nin IFEO anahtarında boş bir Debugger değeri var.",
        "otherDebugger": "taskmgr.exe'nin IFEO anahtarında metin olmayan bir Debugger değeri var.",
        "useFilter": "taskmgr.exe'nin IFEO anahtarında bir UseFilter değeri (program yoluna göre IFEO filtreleme) var.",
-@@ -189,7 +189,7 @@
+@@ -189,7 +190,7 @@
        "separator": ", "
      },
      "invalidDirectory": "Geçersiz klasör",
@@ -10852,7 +10903,7 @@ index 44af6c9d..b72083cc 100644
      "restoreNeedsAdmin": "Geri yükleme için yönetici hakları gerekir",
      "devBuild": "Geliştirme derlemeleri değiştirmeyi etkinleştiremez",
      "enableNeedsAdmin": "Etkinleştirme için yönetici hakları gerekir",
-@@ -199,7 +199,7 @@
+@@ -199,7 +200,7 @@
      "selfTestFailed": "Başlangıç öz testi başarısız oldu: {error}",
      "uiStartFailed": "Pencere denetimi, isteyen hesap olarak başlatılamadı: {error}",
      "programBusy": "{error}. Program dosyası kullanımda kaldı; bunun nedeni güvenlik yazılımının yeni yazılan programı hâlâ denetlemesi olabilir. Daha sonra tekrar deneyin veya güvenlik yazılımının engelleme raporlarını denetleyin",
@@ -10861,7 +10912,7 @@ index 44af6c9d..b72083cc 100644
      "uiExited": "Arayüz alt işlemi, hazırlık el sıkışmasını tamamlamadan {code} çıkış koduyla çıktı",
      "probeNameTaken": "Başlangıç öz testinin adı zaten kullanımda",
      "probeUnexpectedExit": "Başlatıcının öz testi başarıyla çıkmadı",
-@@ -210,12 +210,12 @@
+@@ -210,12 +211,12 @@
      "probeFilesFailed": "Başlangıç öz testi geçici dosyalarını hazırlayamadı: {error}",
      "probeStartFailed": "Başlangıç öz testi test programını çalıştıramadı: {error}",
      "probeCleanupFailed": "Başlangıç öz testinin geçici dosyaları veya kayıt defteri girdileri kaldırılamadı: {error}",
@@ -10876,7 +10927,7 @@ index 44af6c9d..b72083cc 100644
        "permissions": "Kayıt defteri erişim denetimi başarısız oldu; geçerli belirtece bu çağrının gerektirdiği erişim verilmedi"
      },
      "notAllowed": "Bu işleme geçerli durumda izin verilmiyor; yenileyip tekrar deneyin",
-@@ -232,28 +232,28 @@
+@@ -232,28 +233,28 @@
      "callerAccount": "İşlemi başlatan hesap eşleşmiyor",
      "callerSession": "İşlemi başlatan oturum eşleşmiyor",
      "noStandardToken": "Geçerli hesap için standart kullanıcı belirteci alınamadı",
@@ -10912,7 +10963,7 @@ index 44af6c9d..b72083cc 100644
      "download": "Resmi PawnIO yükleyicisi indirilemedi. Ağ bağlantısını denetleyin ya da PawnIO web sitesinden yükleyip tekrar deneyin.",
      "packageInvalid": "PawnIO yükleyicisinin boyutu veya SHA-256 değeri eşleşmedi. Yükleme durduruldu.",
      "signatureInvalid": "Windows, PawnIO yükleyicisinin imzasını doğrulayamadı. Yükleme durduruldu.",
-@@ -283,12 +283,12 @@
+@@ -283,12 +284,12 @@
    },
    "admin": {
      "development": "Kalıcı yönetici yetkilendirmesi, geliştirme anında yeniden yüklemesiyle kullanılamaz. Bir sürüm derlemesi kullanın.",
@@ -11877,7 +11928,7 @@ index 32640a33..df910cde 100644
    "ArgusCopyFailed": "Не вдалося оновити файл програми. Код помилки: {code}. Повторіть спробу або закрийте майстер установлення.",
    "ArgusWrongArchArm64": "Цей інсталятор призначено для Windows ARM64, тому його не можна запустити на цьому ПК. Натомість завантажте інсталятор x64.",
 diff --git a/locales/uk-UA/native.json b/locales/uk-UA/native.json
-index bba94745..b9c485f1 100644
+index bba94745..de5098ef 100644
 --- a/locales/uk-UA/native.json
 +++ b/locales/uk-UA/native.json
 @@ -1,14 +1,14 @@
@@ -11922,7 +11973,7 @@ index bba94745..b9c485f1 100644
      "quit": "Вийти",
      "update": "Оновити до {version}…",
      "tooltip": "CPU {cpu}%  Пам’ять {memory}%"
-@@ -71,7 +71,7 @@
+@@ -71,9 +71,10 @@
      "pickTask": "Виберіть програму або файл для запуску",
      "pickFailed": "Не вдалося відкрити діалог вибору файлу або папки.",
      "invalidInterval": "Цей інтервал оновлення не підтримується",
@@ -11930,8 +11981,11 @@ index bba94745..b9c485f1 100644
 +    "autostartNotInstalled": "Це вікно відкрито через заміну Диспетчера завдань, але встановлену версію Qamra не знайдено, тому тут не можна ввімкнути запуск під час входу до Windows. Закрийте Qamra, запустіть його безпосередньо, а потім увімкніть цей параметр."
    },
    "updater": {
++    "withQamra": "The task manager is updated together with Qamra.",
      "devBuild": "Розробницькі збірки не перевіряють наявність оновлень.",
-@@ -124,15 +124,15 @@
+     "noPublicKey": "Для цієї збірки не налаштовано відкритий ключ підпису оновлень, тому їх неможливо перевірити.",
+     "proxyInvalid": "Некоректна адреса проксі",
+@@ -124,15 +125,15 @@
      }
    },
    "service": {
@@ -11952,7 +12006,7 @@ index bba94745..b9c485f1 100644
      "taskManagerFollow": "Не вдалося оновити файли, які використовує функція «Замінити Диспетчер завдань», тому службу не оновлено. Спробуйте пізніше. Якщо проблема не зникне, спочатку відновіть Диспетчер завдань Windows, а потім повторіть оновлення",
      "canceled": "Запит дозволу адміністратора скасовано; службу не змінено",
      "timeout": "Привілейована служба не відповіла вчасно; оновіть стан, щоб перевірити результат",
-@@ -161,18 +161,18 @@
+@@ -161,18 +162,18 @@
      }
    },
    "taskManager": {
@@ -11978,7 +12032,7 @@ index bba94745..b9c485f1 100644
        "unsafeRecovery": "Дозволи папки або запис відновлення некоректні. Диспетчер завдань Windows можна відновити з дозволу адміністратора.",
        "serviceRemoved": "Привілейовану службу видалено; програму відновлення та резервну копію збережено.",
        "devBuild": "Розробницькі збірки не підтримують заміну Диспетчера завдань. Використовуйте випускну збірку.",
-@@ -182,7 +182,7 @@
+@@ -182,7 +183,7 @@
      "found": {
        "detail": "{status} {found} Перевірте, звідки походить конфігурація, відновіть її за допомогою відповідної програми, а потім оновіть стан.",
        "join": "{first} {second}",
@@ -11987,7 +12041,7 @@ index bba94745..b9c485f1 100644
        "emptyDebugger": "У ключі IFEO для taskmgr.exe є порожнє значення Debugger.",
        "otherDebugger": "У ключі IFEO для taskmgr.exe значення Debugger має не текстовий тип.",
        "useFilter": "У ключі IFEO для taskmgr.exe є значення UseFilter (фільтрування IFEO за шляхом до програми).",
-@@ -191,7 +191,7 @@
+@@ -191,7 +192,7 @@
        "separator": ", "
      },
      "invalidDirectory": "Некоректна папка",
@@ -11996,7 +12050,7 @@ index bba94745..b9c485f1 100644
      "restoreNeedsAdmin": "Для відновлення потрібні права адміністратора",
      "devBuild": "У розробницькій збірці не можна ввімкнути заміну",
      "enableNeedsAdmin": "Для ввімкнення потрібні права адміністратора",
-@@ -201,7 +201,7 @@
+@@ -201,7 +202,7 @@
      "selfTestFailed": "Самоперевірка під час запуску завершилася помилкою: {error}",
      "uiStartFailed": "Не вдалося запустити перевірку вікна від імені облікового запису, який надіслав запит: {error}",
      "programBusy": "{error}. Файл програми залишився зайнятим, можливо, захисне ПЗ ще перевіряє щойно записаний файл. Спробуйте пізніше або перегляньте журнали блокувань захисного ПЗ",
@@ -12005,7 +12059,7 @@ index bba94745..b9c485f1 100644
      "uiExited": "Дочірній процес інтерфейсу завершив роботу до завершення узгодження готовності; код виходу {code}",
      "probeNameTaken": "Назва самоперевірки під час запуску вже використовується",
      "probeUnexpectedExit": "Самоперевірка програми запуску завершилася некоректно",
-@@ -212,12 +212,12 @@
+@@ -212,12 +213,12 @@
      "probeFilesFailed": "Не вдалося підготувати тимчасові файли для самоперевірки під час запуску: {error}",
      "probeStartFailed": "Не вдалося запустити тестову програму під час самоперевірки: {error}",
      "probeCleanupFailed": "Не вдалося видалити тимчасові файли або записи реєстру самоперевірки під час запуску: {error}",
@@ -12020,7 +12074,7 @@ index bba94745..b9c485f1 100644
        "permissions": "Перевірка доступу до реєстру не пройдена: поточному маркеру доступу не надано дозволу, потрібного для цього виклику"
      },
      "notAllowed": "Ця операція заборонена в поточному стані; оновіть стан і повторіть спробу",
-@@ -234,28 +234,28 @@
+@@ -234,28 +235,28 @@
      "callerAccount": "Обліковий запис, з якого запущено операцію, не збігається",
      "callerSession": "Сеанс, з якого запущено операцію, не збігається",
      "noStandardToken": "Не вдалося отримати маркер звичайного користувача для поточного облікового запису",
@@ -12056,7 +12110,7 @@ index bba94745..b9c485f1 100644
      "download": "Не вдалося завантажити офіційний інсталятор PawnIO. Перевірте підключення до мережі або встановіть його з вебсайту PawnIO та повторіть спробу.",
      "packageInvalid": "Розмір інсталятора PawnIO або його SHA-256 не збігається. Встановлення зупинено.",
      "signatureInvalid": "Windows не вдалося перевірити підпис інсталятора PawnIO. Встановлення зупинено.",
-@@ -285,12 +285,12 @@
+@@ -285,12 +286,12 @@
    },
    "admin": {
      "development": "Постійна авторизація адміністратора недоступна в режимі гарячого перезавантаження для розробки. Використовуйте випускну збірку.",
@@ -12997,7 +13051,7 @@ index 16828fce..25fff309 100644
    "ArgusCopyFailed": "程序文件更新未完成。错误代码：{code}。可重试或退出安装。",
    "ArgusWrongArchArm64": "此安装程序仅适用于 Windows ARM64，无法在当前系统上运行。请改用 x64 安装程序。",
 diff --git a/locales/zh-CN/native.json b/locales/zh-CN/native.json
-index 1c39b4e1..3bb9d87a 100644
+index 1c39b4e1..285b46fa 100644
 --- a/locales/zh-CN/native.json
 +++ b/locales/zh-CN/native.json
 @@ -1,14 +1,14 @@
@@ -13042,7 +13096,7 @@ index 1c39b4e1..3bb9d87a 100644
      "quit": "退出",
      "update": "更新到 {version}…",
      "tooltip": "CPU {cpu}%  内存 {memory}%"
-@@ -66,7 +66,7 @@
+@@ -66,9 +66,10 @@
      "pickTask": "选择要运行的程序或文件",
      "pickFailed": "无法打开选择文件或文件夹的对话框。",
      "invalidInterval": "不支持此刷新间隔",
@@ -13050,8 +13104,11 @@ index 1c39b4e1..3bb9d87a 100644
 +    "autostartNotInstalled": "此窗口由任务管理器替换打开，未找到已安装的 Qamra，无法在此开启开机启动。请退出 Qamra，直接运行 Qamra 后再开启。"
    },
    "updater": {
++    "withQamra": "The task manager is updated together with Qamra.",
      "devBuild": "开发版不检查更新。",
-@@ -119,15 +119,15 @@
+     "noPublicKey": "此版本没有配置更新签名公钥，无法验证更新。",
+     "proxyInvalid": "代理地址无效",
+@@ -119,15 +120,15 @@
      }
    },
    "service": {
@@ -13072,7 +13129,7 @@ index 1c39b4e1..3bb9d87a 100644
      "taskManagerFollow": "无法更新“替换系统任务管理器”所用的文件，服务未更新；请稍后重试，如仍失败，可先恢复 Windows 任务管理器再更新",
      "canceled": "已取消管理员授权，未更改服务",
      "timeout": "特权服务响应超时，请刷新状态后确认操作结果",
-@@ -156,18 +156,18 @@
+@@ -156,18 +157,18 @@
      }
    },
    "taskManager": {
@@ -13098,7 +13155,7 @@ index 1c39b4e1..3bb9d87a 100644
        "unsafeRecovery": "目录权限或恢复记录异常。可通过管理员授权恢复 Windows 任务管理器。",
        "serviceRemoved": "特权服务已卸载，恢复程序和备份仍保留。",
        "devBuild": "开发版不提供系统任务管理器替换，请使用发布版。",
-@@ -177,7 +177,7 @@
+@@ -177,7 +178,7 @@
      "found": {
        "detail": "{status}{found}请先核对配置来源，通过对应程序恢复后刷新状态。",
        "join": "{first}{second}",
@@ -13107,7 +13164,7 @@ index 1c39b4e1..3bb9d87a 100644
        "emptyDebugger": "taskmgr.exe 的 IFEO 键有空的 Debugger 值。",
        "otherDebugger": "taskmgr.exe 的 IFEO 键有非文本的 Debugger 值。",
        "useFilter": "taskmgr.exe 的 IFEO 键有 UseFilter 值（按程序路径过滤的 IFEO 配置）。",
-@@ -186,7 +186,7 @@
+@@ -186,7 +187,7 @@
        "separator": "、"
      },
      "invalidDirectory": "无效目录",
@@ -13116,7 +13173,7 @@ index 1c39b4e1..3bb9d87a 100644
      "restoreNeedsAdmin": "恢复需要管理员权限",
      "devBuild": "开发版不允许启用替换",
      "enableNeedsAdmin": "启用需要管理员权限",
-@@ -212,7 +212,7 @@
+@@ -212,7 +213,7 @@
      "registryCallFailed": "{api} 调用失败：{error}",
      "refused": {
        "withCause": "{error}。{cause}",
@@ -13125,7 +13182,7 @@ index 1c39b4e1..3bb9d87a 100644
        "permissions": "注册表访问权限检查未通过，当前令牌未获得本次调用所需的访问权限"
      },
      "notAllowed": "当前状态不允许此操作，请刷新后重试",
-@@ -229,28 +229,28 @@
+@@ -229,28 +230,28 @@
      "callerAccount": "发起操作的账户不匹配",
      "callerSession": "发起操作的会话不匹配",
      "noStandardToken": "无法获得当前账户的标准权限令牌",
@@ -13160,7 +13217,7 @@ index 1c39b4e1..3bb9d87a 100644
      "download": "无法从官方发布地址下载 PawnIO 安装程序。请检查网络连接，或通过 PawnIO 官网安装后重试。",
      "packageInvalid": "PawnIO 安装程序的大小或 SHA-256 校验不符，已停止安装。",
      "signatureInvalid": "PawnIO 安装程序的 Windows 签名验证失败，已停止安装。",
-@@ -280,12 +280,12 @@
+@@ -280,12 +281,12 @@
    },
    "admin": {
      "development": "开发热更新模式不支持持久管理员授权，请使用发布构建。",
@@ -14014,7 +14071,7 @@ index 250c9af1..180587a8 100644
    "ArgusCopyFailed": "程式檔案更新未完成。錯誤碼：{code}。可重試或結束安裝。",
    "ArgusWrongArchArm64": "此安裝程式僅適用於 Windows ARM64，無法在目前系統上執行。請改用 x64 安裝程式。",
 diff --git a/locales/zh-TW/native.json b/locales/zh-TW/native.json
-index 845355b5..4609d02f 100644
+index 845355b5..c7b98756 100644
 --- a/locales/zh-TW/native.json
 +++ b/locales/zh-TW/native.json
 @@ -1,14 +1,14 @@
@@ -14059,7 +14116,7 @@ index 845355b5..4609d02f 100644
      "quit": "結束",
      "update": "更新至 {version}…",
      "tooltip": "CPU {cpu}%  記憶體 {memory}%"
-@@ -66,7 +66,7 @@
+@@ -66,9 +66,10 @@
      "pickTask": "選取要執行的程式或檔案",
      "pickFailed": "無法開啟選擇檔案或資料夾的對話方塊。",
      "invalidInterval": "不支援此重新整理間隔",
@@ -14067,8 +14124,11 @@ index 845355b5..4609d02f 100644
 +    "autostartNotInstalled": "此視窗透過工作管理員取代功能開啟，找不到已安裝的 Qamra，無法在此開啟開機啟動。請結束 Qamra，直接執行 Qamra 後再開啟。"
    },
    "updater": {
++    "withQamra": "The task manager is updated together with Qamra.",
      "devBuild": "開發版不檢查更新。",
-@@ -119,15 +119,15 @@
+     "noPublicKey": "此版本未設定更新簽章公開金鑰，無法驗證更新。",
+     "proxyInvalid": "Proxy 位址無效",
+@@ -119,15 +120,15 @@
      }
    },
    "service": {
@@ -14089,7 +14149,7 @@ index 845355b5..4609d02f 100644
      "taskManagerFollow": "無法更新「取代系統工作管理員」所用的檔案，服務未更新；請稍後重試，若仍失敗，可先還原 Windows 工作管理員再更新",
      "canceled": "已取消系統管理員授權，未變更服務",
      "timeout": "特殊權限服務回應逾時，請重新整理狀態後確認操作結果",
-@@ -156,18 +156,18 @@
+@@ -156,18 +157,18 @@
      }
    },
    "taskManager": {
@@ -14115,7 +14175,7 @@ index 845355b5..4609d02f 100644
        "unsafeRecovery": "目錄權限或還原記錄異常。可透過系統管理員授權還原 Windows 工作管理員。",
        "serviceRemoved": "特殊權限服務已解除安裝，還原程式和備份仍保留。",
        "devBuild": "開發版不提供系統工作管理員取代，請使用正式發行版。",
-@@ -177,7 +177,7 @@
+@@ -177,7 +178,7 @@
      "found": {
        "detail": "{status}{found}請先核對設定來源，透過對應程式還原後重新整理狀態。",
        "join": "{first}{second}",
@@ -14124,7 +14184,7 @@ index 845355b5..4609d02f 100644
        "emptyDebugger": "taskmgr.exe 的 IFEO 機碼有空的 Debugger 值。",
        "otherDebugger": "taskmgr.exe 的 IFEO 機碼有非文字的 Debugger 值。",
        "useFilter": "taskmgr.exe 的 IFEO 機碼有 UseFilter 值（依程式路徑篩選的 IFEO 設定）。",
-@@ -186,7 +186,7 @@
+@@ -186,7 +187,7 @@
        "separator": "、"
      },
      "invalidDirectory": "無效目錄",
@@ -14133,7 +14193,7 @@ index 845355b5..4609d02f 100644
      "restoreNeedsAdmin": "還原需要系統管理員權限",
      "devBuild": "開發版不允許啟用取代",
      "enableNeedsAdmin": "啟用需要系統管理員權限",
-@@ -212,7 +212,7 @@
+@@ -212,7 +213,7 @@
      "registryCallFailed": "{api} 呼叫失敗：{error}",
      "refused": {
        "withCause": "{error}。{cause}",
@@ -14142,7 +14202,7 @@ index 845355b5..4609d02f 100644
        "permissions": "登錄檔存取權限檢查未通過，目前權杖未取得本次呼叫所需的存取權限"
      },
      "notAllowed": "目前狀態不允許此操作，請重新整理後重試",
-@@ -229,28 +229,28 @@
+@@ -229,28 +230,28 @@
      "callerAccount": "發起操作的帳戶不符",
      "callerSession": "發起操作的工作階段不符",
      "noStandardToken": "無法取得目前帳戶的標準權限權杖",
@@ -14177,7 +14237,7 @@ index 845355b5..4609d02f 100644
      "download": "無法從官方發行位址下載 PawnIO 安裝程式。請檢查網路連線，或透過 PawnIO 官網安裝後重試。",
      "packageInvalid": "PawnIO 安裝程式的大小或 SHA-256 總和檢查碼不符，已停止安裝。",
      "signatureInvalid": "PawnIO 安裝程式的 Windows 簽章驗證失敗，已停止安裝。",
-@@ -280,12 +280,12 @@
+@@ -280,12 +281,12 @@
    },
    "admin": {
      "development": "開發熱更新模式不支援持久系統管理員授權，請使用正式發行組建。",
@@ -16934,11 +16994,337 @@ index 3e6284ec..95340056 100644
      "spin-face": "#2c2c2c",
      "spin-arrow": "#9f9f9f",
      "spin-arrow-hover": "#d1d1d1"
+diff --git a/src-gpui/src/frontend.rs b/src-gpui/src/frontend.rs
+index d2ba5104..fb2a3bf5 100644
+--- a/src-gpui/src/frontend.rs
++++ b/src-gpui/src/frontend.rs
+@@ -45,6 +45,7 @@ mod row_click;
+ mod scrollbar;
+ mod sensor_hint;
+ use mirror::{PlacedAt, left_to_right, physical};
++mod shared_theme;
+ mod shift;
+ mod star;
+ mod state;
+@@ -836,6 +837,26 @@ impl Desktop {
+             }
+         })
+         .detach();
++        // Qamra: a theme chosen in the files window shows here a moment later.
++        cx.spawn_in(window, async move |this, cx| {
++            loop {
++                smol::Timer::after(Duration::from_secs(1)).await;
++                if this.upgrade().is_none() {
++                    break;
++                }
++                if smol::unblock(theme::reload_shared).await
++                    && this
++                        .update_in(cx, |this, window, cx| {
++                            this.set_theme(this.nav.palette.dark, window, cx);
++                            this.refresh_tray(cx);
++                        })
++                        .is_err()
++                {
++                    break;
++                }
++            }
++        })
++        .detach();
+         cx.spawn_in(window, async move |this, cx| {
+             let mut last_memory = None;
+             loop {
+@@ -924,6 +945,8 @@ pub fn run(host: Host, options: Options) -> anyhow::Result<()> {
+             // all of its languages read left to right.
+             gpui_kit::base::LayoutDirection::Ltr.set_global(cx);
+             theme::install_surface(cx);
++            // Before the first window is painted.
++            theme::reload_shared();
+             let manifest = argus_app::config::manifest();
+             let minimum = size(
+                 px(manifest["window"]["minWidth"]
+diff --git a/src-gpui/src/frontend/pages/settings/update.rs b/src-gpui/src/frontend/pages/settings/update.rs
+index 3ba6ccb3..f18f59d1 100644
+--- a/src-gpui/src/frontend/pages/settings/update.rs
++++ b/src-gpui/src/frontend/pages/settings/update.rs
+@@ -244,7 +244,7 @@ impl Desktop {
+             ),
+             [title, current, detail, label("settings.update.check")],
+         ));
+-        if !self.held.settings.unread {
++        if !self.held.settings.unread && state != Some(UpdatePhase::Disabled) {
+             self.update_preferences(cards, window, cx);
+         }
+         let star = self.toggle(
+diff --git a/src-gpui/src/frontend/shared_theme.rs b/src-gpui/src/frontend/shared_theme.rs
+new file mode 100644
+index 00000000..6d7c51f0
+--- /dev/null
++++ b/src-gpui/src/frontend/shared_theme.rs
+@@ -0,0 +1,241 @@
++//! Qamra: the colours of the theme chosen in Qamra (a company's, for example), read from one small file that the files window writes.
++//! A file that is missing, damaged, from a newer version or hard to read on leaves the program's own theme in place. Chart colours
++//! stay as they are: they tell parts of the PC apart.
++use serde_json::{Map, Value};
++use std::path::PathBuf;
++
++/// More than this is not our file.
++const MOST_BYTES: u64 = 16 * 1024;
++const VERSION: u64 = 1;
++const TONES: [&str; 12] = [
++    "window",
++    "surface",
++    "subtle",
++    "line",
++    "text",
++    "text2",
++    "text3",
++    "accent",
++    "on_accent",
++    "marker",
++    "selection",
++    "danger",
++];
++
++type Rgb = [u8; 3];
++
++/// The file: named by the files window that started this program, or in the files window's own data folder.
++fn path() -> Option<PathBuf> {
++    let named = |name| std::env::var_os(name).filter(|v| !v.is_empty());
++    if let Some(file) = named("QAMRA_THEME_FILE") {
++        return Some(file.into());
++    }
++    // A test copy keeps away from the user's real folders.
++    if named("ARGUS_TEST_DATA_ROOT").is_some() {
++        return None;
++    }
++    Some(
++        PathBuf::from(named("APPDATA")?)
++            .join("rustyfiles")
++            .join("qamra-theme.json"),
++    )
++}
++
++/// The file's bytes, or nothing when there is none.
++pub(super) fn read() -> Option<Vec<u8>> {
++    use std::io::Read as _;
++    let mut bytes = Vec::new();
++    std::fs::File::open(path()?)
++        .ok()?
++        .take(MOST_BYTES + 1)
++        .read_to_end(&mut bytes)
++        .ok()?;
++    Some(bytes)
++}
++
++/// `built_in` with the file's colours in it, or `None` when the file is not one to use.
++pub(super) fn merged(built_in: &Value, bytes: &[u8]) -> Option<Value> {
++    if bytes.len() as u64 > MOST_BYTES {
++        return None;
++    }
++    let file: Value = serde_json::from_slice(bytes).ok()?;
++    if file["qamra_theme"].as_u64() != Some(VERSION) {
++        return None;
++    }
++    let mut design = built_in.clone();
++    for mode in ["light", "dark"] {
++        let tones = tones(file[mode].as_object()?, mode == "dark")?;
++        let into = design[mode].as_object_mut()?;
++        for (token, color) in tones {
++            into.insert(token.into(), Value::String(color));
++        }
++    }
++    Some(design)
++}
++
++fn hex(text: &str) -> Option<Rgb> {
++    let digits = text.strip_prefix('#')?;
++    if digits.len() != 6 || !digits.bytes().all(|b| b.is_ascii_hexdigit()) {
++        return None;
++    }
++    let n = u32::from_str_radix(digits, 16).ok()?;
++    Some([(n >> 16) as u8, (n >> 8) as u8, n as u8])
++}
++
++fn luminance(c: Rgb) -> f64 {
++    let [r, g, b] = c.map(|v| {
++        let v = f64::from(v) / 255.;
++        if v <= 0.04045 {
++            v / 12.92
++        } else {
++            ((v + 0.055) / 1.055).powf(2.4)
++        }
++    });
++    0.2126 * r + 0.7152 * g + 0.0722 * b
++}
++
++fn contrast(a: Rgb, b: Rgb) -> f64 {
++    let (a, b) = (luminance(a), luminance(b));
++    (a.max(b) + 0.05) / (a.min(b) + 0.05)
++}
++
++/// One mode's tokens, or `None` when a colour is missing or text could not be read on it.
++fn tones(from: &Map<String, Value>, dark: bool) -> Option<Vec<(&'static str, String)>> {
++    let mut colors = [[0; 3]; TONES.len()];
++    for (color, name) in colors.iter_mut().zip(TONES) {
++        *color = hex(from.get(name)?.as_str()?)?;
++    }
++    let [
++        window,
++        surface,
++        subtle,
++        line,
++        text,
++        text2,
++        text3,
++        accent,
++        on_accent,
++        _marker,
++        selection,
++        danger,
++    ] = colors;
++    let light_enough = luminance(window) > 0.5 && luminance(surface) > 0.5;
++    let dark_enough = luminance(window) < 0.1 && luminance(surface) < 0.1;
++    let read = [
++        (text, window),
++        (text, surface),
++        (text, subtle),
++        (text, selection),
++        (text2, window),
++        (text2, surface),
++        (text3, surface),
++        (accent, surface),
++        (on_accent, accent),
++        (danger, surface),
++    ];
++    if !(if dark { dark_enough } else { light_enough })
++        || read.iter().any(|(a, b)| contrast(*a, *b) < 4.4)
++    {
++        return None;
++    }
++    let solid = |[r, g, b]: Rgb| format!("#{r:02x}{g:02x}{b:02x}");
++    let veil = |strength: &str| format!("rgb({} {} {} / {strength})", text[0], text[1], text[2]);
++    // The line, a step nearer to the text.
++    let strong: Rgb =
++        std::array::from_fn(|i| ((u16::from(line[i]) * 7 + u16::from(text[i])) / 8) as u8);
++    let on_danger = [[0xff, 0xfd, 0xf8], [0x0b, 0x15, 0x1b]]
++        .into_iter()
++        .max_by(|a, b| contrast(*a, danger).total_cmp(&contrast(*b, danger)))?;
++    Some(vec![
++        ("accent", solid(accent)),
++        ("on-accent", solid(on_accent)),
++        ("ink", solid(text)),
++        ("ink-2", solid(text2)),
++        ("ink-3", solid(text3)),
++        ("window-bg", solid(window)),
++        ("monitor-floor", solid(window)),
++        ("layer", solid(surface)),
++        ("layer-strong", solid(surface)),
++        ("control", solid(surface)),
++        ("flyout", solid(surface)),
++        ("tip", solid(surface)),
++        ("control-hover", solid(subtle)),
++        ("control-checked", solid(selection)),
++        ("hover", veil("0.05")),
++        ("hover-strong", veil("0.08")),
++        ("press", veil("0.09")),
++        ("stroke", solid(line)),
++        ("stroke-strong", solid(strong)),
++        ("danger", solid(danger)),
++        ("on-danger", solid(on_danger)),
++    ])
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    fn built_in() -> Value {
++        serde_json::from_str(include_str!("../../../resources/theme.json")).unwrap()
++    }
++
++    /// What the files window writes for a green company.
++    const FILE: &str = r##"{"qamra_theme":1,
++        "light":{"window":"#f4f1e6","surface":"#fcfcf7","subtle":"#e5e8db","line":"#d8dfd2","text":"#112a1f","text2":"#465a4f",
++            "text3":"#5a6b61","accent":"#1f6b4a","on_accent":"#fffefb","marker":"#a87c22","selection":"#d6decf","danger":"#a93226"},
++        "dark":{"window":"#0b1b14","surface":"#1a2922","subtle":"#294037","line":"#35473f","text":"#f6f5f1","text2":"#b4bab5",
++            "text3":"#98a29c","accent":"#5fae8b","on_accent":"#0c1217","marker":"#e0b050","selection":"#2b4c3d","danger":"#ee9184"}}"##;
++
++    #[test]
++    fn a_companys_colours_take_the_place_of_the_built_in_ones() {
++        let own = built_in();
++        let design = merged(&own, FILE.as_bytes()).expect("a good file");
++        assert_eq!(design["light"]["accent"], "#1f6b4a");
++        assert_eq!(design["dark"]["window-bg"], "#0b1b14");
++        assert_eq!(design["light"]["hover"], "rgb(17 42 31 / 0.05)");
++        assert_eq!(design["dark"]["on-danger"], "#0b151b");
++        // Charts, sizes and everything else stay.
++        for key in ["cpu", "mem", "heat-rgb", "scrim", "t-med"] {
++            assert_eq!(design["light"][key], own["light"][key]);
++        }
++        assert_eq!(design["layout"], own["layout"]);
++        // Only tokens that exist, and each in a form the program reads.
++        for mode in ["light", "dark"] {
++            let (new, old) = (
++                design[mode].as_object().unwrap(),
++                own[mode].as_object().unwrap(),
++            );
++            assert_eq!(new.len(), old.len());
++            for (key, color) in new.iter().filter(|(k, v)| old[*k] != **v) {
++                assert!(!key.is_empty());
++                crate::frontend::theme::parse_color(color.as_str().unwrap());
++            }
++        }
++    }
++
++    #[test]
++    fn anything_else_leaves_the_built_in_theme() {
++        let own = built_in();
++        let bad = |from: &str, to: &str| {
++            assert!(FILE.contains(from));
++            assert!(
++                merged(&own, FILE.replacen(from, to, 1).as_bytes()).is_none(),
++                "{from} -> {to}"
++            );
++        };
++        bad("\"qamra_theme\":1", "\"qamra_theme\":2");
++        bad("\"accent\":\"#1f6b4a\",", "");
++        bad("#1f6b4a", "red");
++        bad("#1f6b4a", "#1f6b4");
++        bad("#1f6b4a", "#+f6b4a");
++        // Text that could not be read, and a light theme that is dark.
++        bad("\"text\":\"#112a1f\"", "\"text\":\"#e0e0e0\"");
++        bad("\"window\":\"#f4f1e6\"", "\"window\":\"#0b1b14\"");
++        bad("\"dark\"", "\"night\"");
++        for junk in ["", "{}", "[]", "nonsense"] {
++            assert!(merged(&own, junk.as_bytes()).is_none());
++        }
++        let long = format!("{FILE}{}", " ".repeat(MOST_BYTES as usize));
++        assert!(merged(&own, long.as_bytes()).is_none());
++    }
++}
 diff --git a/src-gpui/src/frontend/theme.rs b/src-gpui/src/frontend/theme.rs
-index d37bacf0..13f4bb67 100644
+index d37bacf0..a9c4ea6a 100644
 --- a/src-gpui/src/frontend/theme.rs
 +++ b/src-gpui/src/frontend/theme.rs
-@@ -236,13 +236,7 @@ pub fn apply(mode: ThemeMode, window: &mut Window, cx: &mut App) {
+@@ -103,7 +103,8 @@ pub fn role(cx: &App, key: &str) -> Hsla {
+     token(key, cx.theme().mode == ThemeMode::Dark)
+ }
+ /// What a cached palette depends on: the mode, the accent and the base colours.
+-type PaletteKey = (ThemeMode, Hsla, Hsla, Hsla);
++/// Qamra: and the design, which a theme chosen in Qamra replaces.
++type PaletteKey = (ThemeMode, Hsla, Hsla, Hsla, *const serde_json::Value);
+ impl Palette {
+     /// The palette of the active theme. Built once per theme and accent: table
+     /// cells ask for it on every frame, and building it parses theme tokens.
+@@ -118,6 +119,7 @@ impl Palette {
+             theme.colors.primary,
+             theme.colors.foreground,
+             theme.colors.background,
++            std::ptr::from_ref(design()),
+         );
+         if let Some((cached, palette)) = CACHE.get()
+             && cached == key
+@@ -236,13 +238,7 @@ pub fn apply(mode: ThemeMode, window: &mut Window, cx: &mut App) {
      };
      tokens.colors.surface_foreground = color("ink");
      tokens.colors.primary = color("accent");
@@ -16953,7 +17339,50 @@ index d37bacf0..13f4bb67 100644
      tokens.colors.primary_foreground = color("on-accent");
      tokens.colors.secondary = color("control");
      tokens.colors.secondary_foreground = color("ink");
-@@ -545,6 +539,20 @@ fn resolve_families(cx: &App) {
+@@ -345,12 +341,42 @@ impl gpui_kit::base::RootPlugin for ProductSurface {
+         }
+     }
+ }
++/// Qamra: the design with the colours chosen in Qamra, when there are any.
++static SHARED: std::sync::RwLock<Option<&'static serde_json::Value>> = std::sync::RwLock::new(None);
++
+ pub fn design() -> &'static serde_json::Value {
++    let shared = *SHARED.read().unwrap_or_else(|e| e.into_inner());
++    shared.unwrap_or_else(built_in)
++}
++fn built_in() -> &'static serde_json::Value {
+     static DESIGN: std::sync::OnceLock<serde_json::Value> = std::sync::OnceLock::new();
+     DESIGN.get_or_init(|| {
+         serde_json::from_str(include_str!("../../../resources/theme.json")).expect("product theme")
+     })
+ }
++/// Qamra: reads the theme chosen in Qamra again. True when the colours changed: `apply` puts them in place.
++pub fn reload_shared() -> bool {
++    static READ: std::sync::Mutex<Option<Vec<u8>>> = std::sync::Mutex::new(None);
++    let bytes = super::shared_theme::read();
++    let mut read = READ.lock().unwrap_or_else(|e| e.into_inner());
++    if *read == bytes {
++        return false;
++    }
++    let next = bytes
++        .as_deref()
++        .and_then(|bytes| super::shared_theme::merged(built_in(), bytes));
++    if next.is_none() && bytes.is_some() {
++        log::warn!("qamra: the shared theme cannot be used, the built-in one stays");
++    }
++    *read = bytes;
++    let mut shared = SHARED.write().unwrap_or_else(|e| e.into_inner());
++    if *shared == next.as_ref() {
++        return false;
++    }
++    // Kept for the rest of the run, as `design` hands it out: a few kilobytes for each theme the user picks.
++    *shared = next.map(|design| &*Box::leak(Box::new(design)));
++    true
++}
+ /// Large figures and titles use the display optical size where the system
+ /// has it, or the interface family the user chose.
+ pub fn display_font() -> SharedString {
+@@ -545,6 +571,20 @@ fn resolve_families(cx: &App) {
          return;
      }
      let system = cx.text_system();
@@ -17033,3 +17462,19 @@ index a6161a32..5c02ae03 100644
                  WS_CHILD | WS_CLIPSIBLINGS,
                  0,
                  0,
+diff --git a/src-gpui/src/updater.rs b/src-gpui/src/updater.rs
+index bc8ac5e2..bcb24854 100644
+--- a/src-gpui/src/updater.rs
++++ b/src-gpui/src/updater.rs
+@@ -228,7 +228,10 @@ pub fn init_updates(identifier: &str, settings_unread: bool) -> (Updates, bool)
+         .as_str()
+         .unwrap_or_default()
+         .is_empty();
+-    let disabled = disabled_reason(cfg!(debug_assertions), key_empty, settings_unread);
++    // Qamra: this program ships inside Qamra and is replaced by Qamra's own update. A release of the upstream project
++    // would replace it with another program, so nothing is ever looked for here.
++    let disabled = disabled_reason(cfg!(debug_assertions), key_empty, settings_unread)
++        .or_else(|| Some(tr!("updater.withQamra")));
+     let status = UpdateStatus {
+         state: if disabled.is_some() {
+             UpdatePhase::Disabled
