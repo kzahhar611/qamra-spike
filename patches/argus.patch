@@ -282,6 +282,22 @@ index 071f9266..d6c569f4 100644
  }
  
  #[cfg(test)]
+diff --git a/crates/argus-core/src/lib.rs b/crates/argus-core/src/lib.rs
+index dc121be3..e202d7ed 100644
+--- a/crates/argus-core/src/lib.rs
++++ b/crates/argus-core/src/lib.rs
+@@ -4,6 +4,11 @@
+ //! a privileged service process and be driven over IPC without changes to the
+ //! data model.
+ 
++/// A build for trying Qamra out (`QAMRA_TEST_BUILD` set while compiling). It cannot install its service or a driver, start with
++/// Windows, take the place of Windows' Task Manager, become administrator by itself or update itself: none of that code is reached,
++/// and its settings are not shown. Taking away what an earlier build left stays possible from that build or by hand only.
++pub const TEST_BUILD: bool = option_env!("QAMRA_TEST_BUILD").is_some();
++
+ pub mod actions;
+ pub mod app_windows;
+ #[cfg(windows)]
 diff --git a/crates/argus-service/build.rs b/crates/argus-service/build.rs
 index 36c77504..1da5b249 100644
 --- a/crates/argus-service/build.rs
@@ -310,6 +326,63 @@ index 5a0453bb..1e8c51b1 100644
      ] {
          unsafe { store.SetValue(key, &PROPVARIANT::from(value.as_str())) }.map_err(win)?;
      }
+diff --git a/crates/argus-service/src/driver/mod.rs b/crates/argus-service/src/driver/mod.rs
+index ea58e38d..c54862b9 100644
+--- a/crates/argus-service/src/driver/mod.rs
++++ b/crates/argus-service/src/driver/mod.rs
+@@ -745,6 +745,9 @@ fn elevate_and_prepare(
+     replace: bool,
+ ) -> std::result::Result<(), DriverError> {
+     let map_code = |code| error_from_code(code, install_dir);
++    if argus_core::TEST_BUILD {
++        return Err(map_code(50));
++    }
+     if argus_core::privilege::is_elevated() {
+         run_helper(replace).map_err(map_code)?;
+     } else {
+diff --git a/crates/argus-service/src/install/uac.rs b/crates/argus-service/src/install/uac.rs
+index c341831b..d52a0912 100644
+--- a/crates/argus-service/src/install/uac.rs
++++ b/crates/argus-service/src/install/uac.rs
+@@ -292,6 +292,9 @@ pub(crate) fn refresh() -> Result<()> {
+ 
+ /// UAC belongs to this explicit settings action, never a background retry.
+ pub fn manage(action: ManageServiceAction) -> std::result::Result<ServiceStatus, ServiceIssue> {
++    if argus_core::TEST_BUILD {
++        return Err(ServiceIssue::Os { code: 50 });
++    }
+     if MANAGING.swap(true, Ordering::AcqRel) {
+         return Err(ServiceIssue::Busy);
+     }
+diff --git a/crates/argus-service/src/taskmgr/entrypoints.rs b/crates/argus-service/src/taskmgr/entrypoints.rs
+index c1cb9aca..9f015a8a 100644
+--- a/crates/argus-service/src/taskmgr/entrypoints.rs
++++ b/crates/argus-service/src/taskmgr/entrypoints.rs
+@@ -363,6 +363,9 @@ fn run_launcher_native() -> i32 {
+ 
+ pub fn manage(action: ManageTaskmgrAction) -> std::result::Result<Status, Box<Failure>> {
+     let check = |error| Box::new(Failure::new(Step::Check, error));
++    if argus_core::TEST_BUILD {
++        return Err(check(std::io::Error::from_raw_os_error(50).into()));
++    }
+     let install_dir = crate::layout::root().ok();
+     match action {
+         ManageTaskmgrAction::Restore => {
+diff --git a/crates/argus-service/src/uac.rs b/crates/argus-service/src/uac.rs
+index 71896e1a..75a30936 100644
+--- a/crates/argus-service/src/uac.rs
++++ b/crates/argus-service/src/uac.rs
+@@ -33,6 +33,10 @@ pub(crate) enum Error {
+ }
+ 
+ pub(crate) fn run(req: &Request<'_>) -> Result<u32, Error> {
++    if argus_core::TEST_BUILD {
++        // ERROR_NOT_SUPPORTED
++        return Err(Error::Shell(50));
++    }
+     let exe = wide(&req.exe.to_string_lossy());
+     let parameters = wide(req.parameters);
+     let directory = req.directory.map(|dir| wide(&dir.to_string_lossy()));
 diff --git a/locales/ar-SA/actions.json b/locales/ar-SA/actions.json
 index cb64c6ff..827913e0 100644
 --- a/locales/ar-SA/actions.json
@@ -18313,6 +18386,20 @@ index 6800032d..3607a3c2 100644
      }
  }
  
+diff --git a/src-gpui/src/autostart.rs b/src-gpui/src/autostart.rs
+index c6e3c3f1..aab8f7d2 100644
+--- a/src-gpui/src/autostart.rs
++++ b/src-gpui/src/autostart.rs
+@@ -48,6 +48,9 @@ fn read(root: HKEY, key: PCWSTR, name: &str) -> Option<String> {
+ }
+ 
+ fn write(root: HKEY, key: PCWSTR, name: &str, value: &str) -> Result<(), WIN32_ERROR> {
++    if argus_core::TEST_BUILD {
++        return Err(WIN32_ERROR(50));
++    }
+     let name = wide(name);
+     let data = wide(value);
+     let result = unsafe {
 diff --git a/src-gpui/src/commands.rs b/src-gpui/src/commands.rs
 index 69180bc0..4137aa6e 100644
 --- a/src-gpui/src/commands.rs
@@ -18938,6 +19025,30 @@ index f6131555..037d381e 100644
      }
  
      /// `card_error` for an error that may be there.
+diff --git a/src-gpui/src/frontend/pages/settings/mod.rs b/src-gpui/src/frontend/pages/settings/mod.rs
+index 6121ec0f..f75c67c2 100644
+--- a/src-gpui/src/frontend/pages/settings/mod.rs
++++ b/src-gpui/src/frontend/pages/settings/mod.rs
+@@ -389,7 +389,9 @@ impl Desktop {
+                     window,
+                     cx,
+                 );
+-                if self.portable() {
++                if argus_core::TEST_BUILD {
++                    // not offered: see TEST_BUILD
++                } else if self.portable() {
+                     let title = label("settings.startup.autostart.title");
+                     let desc = label("settings.startup.autostart.desc");
+                     let note = label("settings.startup.autostart.portableNote");
+@@ -461,6 +463,8 @@ impl Desktop {
+                     ],
+                 ));
+             }
++            // A test build installs nothing: see TEST_BUILD.
++            "privilege" if argus_core::TEST_BUILD => {}
+             "privilege" => {
+                 cards.push(self.administrator_card(window, cx));
+                 cards.push(self.service_card(cx));
 diff --git a/src-gpui/src/frontend/pages/settings/update.rs b/src-gpui/src/frontend/pages/settings/update.rs
 index 3ba6ccb3..d3173600 100644
 --- a/src-gpui/src/frontend/pages/settings/update.rs
@@ -20074,10 +20185,18 @@ index 27ea4729..962887c9 100644
                  crate::app_command::AppCommand::NoteVersionSeen,
                  Some(Answer::Settings),
 diff --git a/src-gpui/src/frontend/welcome/onboarding.rs b/src-gpui/src/frontend/welcome/onboarding.rs
-index 3ee322bb..a3125348 100644
+index 3ee322bb..cb6caf11 100644
 --- a/src-gpui/src/frontend/welcome/onboarding.rs
 +++ b/src-gpui/src/frontend/welcome/onboarding.rs
-@@ -280,25 +280,9 @@ impl Desktop {
+@@ -19,6 +19,7 @@ impl Desktop {
+             .iter()
+             .filter_map(Value::as_str)
+             .filter(|step| sensors || *step != "sensors")
++            .filter(|step| !argus_core::TEST_BUILD || !matches!(*step, "administrator" | "privilege" | "sensors" | "taskManager"))
+             .collect()
+     }
+ 
+@@ -280,25 +281,9 @@ impl Desktop {
          }
      }
  
@@ -20106,7 +20225,7 @@ index 3ee322bb..a3125348 100644
      }
  
      fn onboarding_list(&self, items: Vec<AnyElement>) -> AnyElement {
-@@ -328,38 +312,27 @@ impl Desktop {
+@@ -328,38 +313,27 @@ impl Desktop {
      }
  
      /// The first step's note on a portable copy: concise summary shared with
@@ -20162,6 +20281,93 @@ index 3ee322bb..a3125348 100644
          div()
              .flex()
              .flex_col()
+@@ -622,7 +596,7 @@ impl Desktop {
+                 let keys = recorder::shortcut_keys(&settings.hotkey);
+                 body = body
+                     .child(self.onboarding_heading("TrayIcon", "background"))
+-                    .child(self.onboarding_row(
++                    .children((!argus_core::TEST_BUILD).then(|| self.onboarding_row(
+                         label("settings.startup.autostart.title"),
+                         Some(label("onboarding.background.autostartHint")),
+                         self.setting_toggle(
+@@ -633,7 +607,7 @@ impl Desktop {
+                             window,
+                             cx,
+                         ),
+-                    ))
++                    )))
+                     .child(self.onboarding_row(
+                         label("settings.startup.closeToTray.title"),
+                         None,
+diff --git a/src-gpui/src/lib.rs b/src-gpui/src/lib.rs
+index 1e06d489..31699837 100644
+--- a/src-gpui/src/lib.rs
++++ b/src-gpui/src/lib.rs
+@@ -148,6 +148,38 @@ pub(crate) fn default_identifier() -> String {
+     }
+ }
+ 
++/// The helper modes that install or change something on the PC. A test build has none of them, whoever starts it, administrator or not.
++fn refused_in_test_build(first: Option<&str>, test_build: bool) -> bool {
++    test_build
++        && first.is_some_and(|arg| {
++            [
++                "--argus-service",
++                "--argus-admin",
++                "--argus-taskmgr-manage",
++                "--argus-sensor",
++                "--argus-portable-cleanup",
++            ]
++            .iter()
++            .any(|refused| arg.starts_with(refused))
++        })
++}
++
++#[cfg(test)]
++mod test_build {
++    use super::refused_in_test_build;
++    #[test]
++    fn a_test_build_has_no_mode_that_installs() {
++        for arg in ["--argus-service", "--argus-service-manage", "--argus-admin-manage", "--argus-taskmgr-manage", "--argus-sensor-driver-manage"] {
++            assert!(refused_in_test_build(Some(arg), true), "{arg}");
++            assert!(!refused_in_test_build(Some(arg), false), "{arg}");
++        }
++        for arg in ["--hidden", "--identifier", "--argus-handle-scan", "--argus-process-inspect", "--argus-run-task"] {
++            assert!(!refused_in_test_build(Some(arg), true), "{arg}");
++        }
++        assert!(!refused_in_test_build(None, true));
++    }
++}
++
+ pub fn run() -> anyhow::Result<()> {
+     let started = std::time::Instant::now();
+     #[cfg(windows)]
+@@ -155,7 +187,10 @@ pub fn run() -> anyhow::Result<()> {
+         std::process::exit(code);
+     }
+     // Development builds never install the per-account administrator grant.
+-    argus_service::admin::configure_support(!cfg!(debug_assertions));
++    argus_service::admin::configure_support(!cfg!(debug_assertions) && !argus_core::TEST_BUILD);
++    if refused_in_test_build(std::env::args().nth(1).as_deref(), argus_core::TEST_BUILD) {
++        std::process::exit(50);
++    }
+     for mode in [
+         updater::run_mode,
+         update_check::run_mode,
+diff --git a/src-gpui/src/portable_cleanup.rs b/src-gpui/src/portable_cleanup.rs
+index d31f44cc..ca509801 100644
+--- a/src-gpui/src/portable_cleanup.rs
++++ b/src-gpui/src/portable_cleanup.rs
+@@ -250,6 +250,9 @@ fn needs_elevated_cleanup(id: &str, account: &str) -> bool {
+ }
+ 
+ fn run_elevated_step(id: &str, account: &str) -> Result<ElevatedOutcome, Guided> {
++    if argus_core::TEST_BUILD {
++        return Err(argus_core::os_message::win32_text(50).into());
++    }
+     if argus_core::privilege::is_elevated() {
+         crate::leftovers::close_account_copies(id, std::process::id(), account);
+         return portable_cleanup::run_elevated(id, account)
 diff --git a/src-gpui/src/shell.rs b/src-gpui/src/shell.rs
 index 30a12429..84a82f9d 100644
 --- a/src-gpui/src/shell.rs
@@ -20200,7 +20406,7 @@ index a6161a32..5c02ae03 100644
                  0,
                  0,
 diff --git a/src-gpui/src/updater.rs b/src-gpui/src/updater.rs
-index bc8ac5e2..70f35c68 100644
+index bc8ac5e2..db2fbce7 100644
 --- a/src-gpui/src/updater.rs
 +++ b/src-gpui/src/updater.rs
 @@ -40,7 +40,8 @@ use serde::{Deserialize, Serialize};
@@ -20225,3 +20431,13 @@ index bc8ac5e2..70f35c68 100644
      let status = UpdateStatus {
          state: if disabled.is_some() {
              UpdatePhase::Disabled
+@@ -1474,6 +1478,9 @@ fn restore(app: &Host) {
+ /// Starts the downloaded installer, which exits Argus and relaunches it.
+ /// Returns only when it did not start. Must not run on the main thread.
+ pub fn install(app: &Host) -> Result<(), InstallError> {
++    if argus_core::TEST_BUILD {
++        return Err(InstallError::failed(argus_core::os_message::win32_text(50)));
++    }
+     let updates = app.updates();
+     let ready = {
+         let mut inner = updates.0.lock().unwrap();

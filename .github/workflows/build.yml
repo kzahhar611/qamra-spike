@@ -11,6 +11,8 @@ concurrency:
   group: build
   cancel-in-progress: true
 env:
+  # test builds cannot install a service or a driver, start with Windows or replace its Task Manager (patches/argus.patch, TEST_BUILD)
+  QAMRA_TEST_BUILD: '1'
   RUSTYFILES_REF: 9c607393640c4d2b1b9bb69d787d5ebfc01badec
   ARGUS_REF: ebb76e87b5a0a79843b57122c72b0cf393ef8f8b
 jobs:
@@ -93,6 +95,19 @@ jobs:
           Copy-Item licenses/* out/licenses
           Copy-Item LICENSE out/licenses/AGPL-3.0.txt
           Get-ChildItem out/*.exe | Get-FileHash -Algorithm SHA256 | ForEach-Object { "$($_.Hash.ToLower())  $(Split-Path $_.Path -Leaf)" } | Tee-Object out/SHA256SUMS.txt
+      - name: The test build refuses every mode that installs something
+        shell: pwsh
+        run: |
+          $sid = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+          $modes = @(@('--argus-service-manage', 'install', $sid), @('--argus-service'), @('--argus-admin-manage', 'enable'), @('--argus-taskmgr-manage', 'enable', $sid, '1', '1'), @('--argus-sensor-driver-manage'), @('--argus-portable-cleanup'))
+          foreach ($m in $modes) {
+            $p = Start-Process out/argus.exe -ArgumentList $m -PassThru
+            if (-not $p.WaitForExit(20000)) { $p.Kill(); throw "$($m[0]) did not end" }
+            if ($p.ExitCode -ne 50) { throw "$($m[0]) ended with $($p.ExitCode), not 50" }
+            "$($m[0]): refused"
+          }
+          if (Get-Service *Argus* -ErrorAction SilentlyContinue) { throw 'a service is registered' }
+          if (Test-Path "$env:ProgramFiles/Argus Privileged") { throw 'the service folder exists' }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: qamra-spike-test
