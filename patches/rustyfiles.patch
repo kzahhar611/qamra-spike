@@ -100063,7 +100063,7 @@ index cfd88037..5ef4c035 100644
  mod tests {
      use super::{explorer_catch_allowed, should_activate_main_services_at_start, tray_icon_visible};
 diff --git a/crates/rf-app/src/ctx_menu.rs b/crates/rf-app/src/ctx_menu.rs
-index 78f2a733..d96e6bb3 100644
+index 78f2a733..1e7fd161 100644
 --- a/crates/rf-app/src/ctx_menu.rs
 +++ b/crates/rf-app/src/ctx_menu.rs
 @@ -622,6 +622,14 @@ impl FolderView {
@@ -100081,6 +100081,26 @@ index 78f2a733..d96e6bb3 100644
              // past the Recycle Bin, as Shift+Delete (issue 458: it was only the shortcut)
              v.push(Item::action(t!("Kalıcı olarak sil"), icon(L::TrashOff), act(me, |v, w, cx| v.delete_selected(true, w, cx))).hint(crate::keymap_editor::menu_keys("Shift+Del", cx)));
          }
+@@ -947,13 +955,18 @@ impl FolderView {
+             items: Sub::Pending { key: "more", fallback: None },
+             click: None,
+         });
+-        if explorer_theme && mp.properties {
++        // (Qamra: Share and Properties are rows with their names, not only the pictures at the top)
++        if !in_archive && cfg!(windows) {
++            v.push(Item::action(t!("Paylaş"), icon(L::Share2), act(me, |v, w, cx| v.share(w, cx))));
++        }
++        if mp.properties {
+             v.push(Item::action(t!("Özellikler"), icon(L::Wrench), act(me, |v, _, cx| v.properties(cx))).hint(crate::keymap_editor::menu_keys("Alt+Enter", cx)));
+         }
+         let mut quick = self.quick_clipboard(me, true);
+         if explorer_theme {
+             quick.retain(|q| !matches!(q.icon, L::ClipboardPaste | L::Wrench));
+         }
++        quick.retain(|q| q.icon != L::Share2 && !(mp.properties && q.icon == L::Wrench));
+         if in_archive {
+             // (Windows' share sheet needs real files)
+             quick.retain(|q| q.icon != L::Share2);
 diff --git a/crates/rf-app/src/disk_usage.rs b/crates/rf-app/src/disk_usage.rs
 index 0f14370e..5c9a8f42 100644
 --- a/crates/rf-app/src/disk_usage.rs
@@ -100159,7 +100179,7 @@ index ef3880e3..f14cb8a7 100644
  }
  
 diff --git a/crates/rf-app/src/folder_view.rs b/crates/rf-app/src/folder_view.rs
-index 21d08b8e..8866f038 100644
+index 21d08b8e..46f077d4 100644
 --- a/crates/rf-app/src/folder_view.rs
 +++ b/crates/rf-app/src/folder_view.rs
 @@ -1470,6 +1470,8 @@ enum Msg {
@@ -100475,7 +100495,7 @@ index 21d08b8e..8866f038 100644
  }
  
  /// Inline rename: how far the edit box reaches left and right of the name (its border plus
-@@ -13655,6 +13744,18 @@ impl Render for FolderView {
+@@ -13655,6 +13744,25 @@ impl Render for FolderView {
                  };
                  self.wrap_nav_anim(div().size_full().child(dv).into_any_element(), true)
              }
@@ -100489,12 +100509,19 @@ index 21d08b8e..8866f038 100644
 +                        v
 +                    }
 +                };
-+                self.wrap_nav_anim(div().size_full().child(view).into_any_element(), true)
++                let out = crate::qamra::link_button("qamra-own-window", rf_core::qamra::tr("افتحها في نافذة لوحدها", "Open in its own window"), &p).on_click(cx.listener(move |v, _, _, cx| {
++                    // (one tool, one place: the tab goes Home, and what the tool had open here ends with it)
++                    v.qamra = None;
++                    crate::qamra::window::open(page, WeakEntity::new_invalid(), cx);
++                    v.navigate(Location::Home, cx);
++                }));
++                let bar = div().w_full().flex().flex_row().justify_end().px_4().pt_2().child(out);
++                self.wrap_nav_anim(div().size_full().flex().flex_col().child(bar).child(div().flex_1().min_h_0().child(view)).into_any_element(), true)
 +            }
              Location::WhatsNew => {
                  // (no slide of the tab's content on top: the page enters by itself, a stagger of its parts)
                  crate::whats_new::render(&p, cx, &self.settings_scroll)
-@@ -15012,7 +15113,7 @@ mod tagged_hit_tests {
+@@ -15012,7 +15120,7 @@ mod tagged_hit_tests {
  /// Name-index hits to rows: each path is looked up (size, dates, attributes) on 8 threads, 2 000
  /// at a time, and sent in order; paths gone since they were indexed are left out. Returns how
  /// many were sent.
@@ -100503,7 +100530,7 @@ index 21d08b8e..8866f038 100644
      #[cfg(windows)]
      use std::os::windows::fs::MetadataExt;
      let ms = |t: std::io::Result<std::time::SystemTime>| t.ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map_or(0, |d| d.as_millis() as i64);
-@@ -15037,7 +15138,7 @@ fn send_index_hits(paths: &[PathBuf], tx: &mpsc::UnboundedSender<Msg>, cancel: &
+@@ -15037,7 +15145,7 @@ fn send_index_hits(paths: &[PathBuf], tx: &mpsc::UnboundedSender<Msg>, cancel: &
              let handles: Vec<_> = batch.chunks(per).map(|c| s.spawn(move || c.iter().filter_map(row).collect::<Vec<_>>())).collect();
              handles.into_iter().map(|h| h.join().unwrap_or_default()).collect()
          });
@@ -110668,10 +110695,10 @@ index 00000000..1253b237
 +}
 diff --git a/crates/rf-app/src/qamra/mod.rs b/crates/rf-app/src/qamra/mod.rs
 new file mode 100644
-index 00000000..299cb8a7
+index 00000000..abc820a5
 --- /dev/null
 +++ b/crates/rf-app/src/qamra/mod.rs
-@@ -0,0 +1,93 @@
+@@ -0,0 +1,98 @@
 +//! The pages Qamra adds to the files window (`Location::Qamra`). Each lives in a module of its own beside this one.
 +
 +pub(crate) mod about;
@@ -110747,6 +110774,11 @@ index 00000000..299cb8a7
 +        Page::Typing => typing::view(folder, window, cx),
 +        Page::Look => look::view(folder, window, cx),
 +    }
++}
++
++/// A button that looks like a link, for the files window's own code.
++pub(crate) fn link_button(id: &'static str, label: &'static str, p: &Palette) -> Stateful<Div> {
++    cleaning::parts::button(id, label, cleaning::parts::Look::Link, true, p)
 +}
 +
 +/// A page whose feature is not in this build. It says so: nothing here looks as if it worked.
@@ -116128,10 +116160,10 @@ index 00000000..b4e8a4e4
 +}
 diff --git a/crates/rf-app/src/qamra/window.rs b/crates/rf-app/src/qamra/window.rs
 new file mode 100644
-index 00000000..c03138c7
+index 00000000..88a98b9b
 --- /dev/null
 +++ b/crates/rf-app/src/qamra/window.rs
-@@ -0,0 +1,164 @@
+@@ -0,0 +1,178 @@
 +//! Qamra's tools in windows of their own: one window per tool, titled "قمرة - <tool>" (owner, 2026-12-23). The window stays when the
 +//! files window closes. What a tool shows in a folder opens in the files window that is there, or in a new one.
 +
@@ -116193,6 +116225,12 @@ index 00000000..c03138c7
 +    titled: String,
 +}
 +
++/// Whether the tool shows in a window rather than in a tab of the files window: its window is open already, or it is the recorder.
++pub fn belongs_in_window(page: Page, cx: &App) -> bool {
++    let open = cx.windows();
++    page == Page::Steps || cx.try_global::<Open>().and_then(|o| o.0.get(&Kind::Tool(page))).is_some_and(|h| open.iter().any(|w| w.window_id() == h.window_id()))
++}
++
 +/// Opens the tool's window, or brings the one that is open to the front.
 +pub fn open(page: Page, folder: WeakEntity<FolderView>, cx: &mut App) {
 +    open_as(Kind::Tool(page), size(px(1040.), px(720.)), move |window, cx| super::view(page, folder, window, cx), cx);
@@ -116234,7 +116272,15 @@ index 00000000..c03138c7
 +/// Carries out what a tool asks of the files window.
 +pub fn go(folder: &WeakEntity<FolderView>, to: FolderEvent, cx: &mut App) {
 +    let (loc, select) = match to {
-+        FolderEvent::OpenInNewTab(Location::Qamra(page)) | FolderEvent::OpenInFrontTab(Location::Qamra(page)) => return open(page, folder.clone(), cx),
++        // from a tab: another tab beside it; from a tool's own window, or with that files window gone: a window
++        FolderEvent::OpenInNewTab(Location::Qamra(page)) | FolderEvent::OpenInFrontTab(Location::Qamra(page)) => {
++            let in_tab = folder.upgrade().is_some_and(|f| matches!(f.read(cx).location(), Location::Qamra(_)));
++            if !in_tab || belongs_in_window(page, cx) {
++                return open(page, folder.clone(), cx);
++            }
++            let _ = folder.update(cx, |_, cx| cx.emit(FolderEvent::OpenInFrontTab(Location::Qamra(page))));
++            return;
++        }
 +        FolderEvent::OpenInNewTab(l) | FolderEvent::OpenInFrontTab(l) => (l, None),
 +        FolderEvent::OpenInNewTabSelecting(l, name) => (l, Some(name)),
 +        other => {
@@ -117143,7 +117189,7 @@ index 137d99aa..6375ab05 100644
  
  /// Whether the running version has a page (the About page lists a row that opens it again).
 diff --git a/crates/rf-app/src/workspace.rs b/crates/rf-app/src/workspace.rs
-index 7d219384..c7d0b705 100644
+index 7d219384..aa2afe45 100644
 --- a/crates/rf-app/src/workspace.rs
 +++ b/crates/rf-app/src/workspace.rs
 @@ -870,6 +870,8 @@ pub struct Workspace {
@@ -117213,28 +117259,33 @@ index 7d219384..c7d0b705 100644
                  let front = wanted || cx.global::<crate::settings::Settings>().focus_new_tab;
                  this.open_tab_beside(loc.clone(), None, front, window, cx);
              }
-@@ -3518,6 +3539,9 @@ impl Workspace {
+@@ -3518,6 +3539,11 @@ impl Workspace {
  
      /// `open_tab`, then selects `select` (a name in that folder) once it is listed.
      pub fn open_tab_selecting(&mut self, loc: Location, select: Option<String>, window: &mut Window, cx: &mut Context<Self>) {
-+        if let Location::Qamra(page) = loc {
++        if let Location::Qamra(page) = loc
++            && crate::qamra::window::belongs_in_window(page, cx)
++        {
 +            return crate::qamra::window::open(page, self.active_tab().downgrade(), cx);
 +        }
          // a file to be shown selected, asked for by another program: one pane, if so set (discussion 1244: "the same folder open on
          // both sides makes it harder to spot the selection")
          self.single_pane_once = select.is_some() && cx.global::<crate::settings::Settings>().reveal_single_pane;
-@@ -3573,6 +3597,10 @@ impl Workspace {
+@@ -3573,6 +3599,13 @@ impl Workspace {
      /// A tab the user opens in this window, shown at once (`front`) or left behind, with `select` selected in it. "New tabs open
      /// beside the current one" puts it right after the tab in front instead of at the end (#1783).
      fn open_tab_beside(&mut self, loc: Location, select: Option<String>, front: bool, window: &mut Window, cx: &mut Context<Self>) {
-+        // Qamra's tools have windows of their own
-+        if let Location::Qamra(page) = loc {
++        // Qamra's tools open here, in a tab. One that is open in a window of its own comes to the front instead, and the recorder
++        // always has its own: the files window must be free to be a step of what is recorded.
++        if let Location::Qamra(page) = loc
++            && crate::qamra::window::belongs_in_window(page, cx)
++        {
 +            return crate::qamra::window::open(page, self.active_tab().downgrade(), cx);
 +        }
          let (from, count) = (self.active, self.tabs.len());
          let me = self.tabs.get(from).map(|t| t.left.entity_id());
          let openers: Vec<Option<EntityId>> = self.tabs.iter().map(|t| t.opener).collect();
-@@ -5286,22 +5314,106 @@ impl Workspace {
+@@ -5286,22 +5319,106 @@ impl Workspace {
              return;
          }
          crate::settings::update(cx, |s| remember_search(&mut s.search_history, &q));
@@ -117342,7 +117393,7 @@ index 7d219384..c7d0b705 100644
          for (i, q) in history.into_iter().enumerate() {
              let query = q.clone();
              list = list.child(
-@@ -5320,7 +5432,7 @@ impl Workspace {
+@@ -5320,7 +5437,7 @@ impl Workspace {
                      ),
              );
          }
@@ -117351,7 +117402,7 @@ index 7d219384..c7d0b705 100644
              row("search-hist-clear".into())
                  .when(clear_sel, |d| d.bg(p.selection))
                  .text_color(p.text_secondary)
-@@ -5335,7 +5447,7 @@ impl Workspace {
+@@ -5335,7 +5452,7 @@ impl Workspace {
                          cx.notify();
                      }),
                  ),
@@ -117360,7 +117411,7 @@ index 7d219384..c7d0b705 100644
          Some(deferred(list).with_priority(2).into_any_element())
      }
  
-@@ -7297,7 +7409,7 @@ impl Workspace {
+@@ -7297,7 +7414,7 @@ impl Workspace {
          let searching = self.search_mode;
          let live_query = self.search.read(cx).value().to_string();
          let active_query: Option<String> = match &loc {
@@ -117369,7 +117420,7 @@ index 7d219384..c7d0b705 100644
              _ => (!live_query.is_empty()).then_some(live_query),
          };
  
-@@ -7467,13 +7579,13 @@ impl Workspace {
+@@ -7467,13 +7584,13 @@ impl Workspace {
                  div()
                      .flex_shrink_0()
                      .on_mouse_down(MouseButton::Right, cx.listener(|this, _, window, cx| this.show_history_menu(true, window, cx)))
@@ -117385,7 +117436,7 @@ index 7d219384..c7d0b705 100644
              )
              .child(self.nav_button("up", L::ArrowUp, nav_px, can_up, p, cx, |this, window, cx| this.nav_history(window, cx, |v, cx| v.up(cx))))
              .child(self.nav_button("refresh", L::RotateCw, nav_px, true, p, cx, |this, _, cx| this.with_tab(cx, |v, cx| v.refresh(cx))))
-@@ -7499,6 +7611,7 @@ impl Workspace {
+@@ -7499,6 +7616,7 @@ impl Workspace {
      fn enter_search(&mut self, window: &mut Window, cx: &mut Context<Self>) {
          self.search_mode = true;
          self.search_hist_sel = None;
@@ -117393,7 +117444,7 @@ index 7d219384..c7d0b705 100644
          self.finish_address_edit();
          // an active search keeps its scope: a search that runs everywhere searches everywhere until it says otherwise
          self.search_everywhere = matches!(self.active_tab().read(cx).location(), Location::Search { root, .. } if root.as_os_str().is_empty())
-@@ -8220,7 +8333,7 @@ impl Workspace {
+@@ -8220,7 +8338,7 @@ impl Workspace {
                  .px_0p5()
                  .rounded(theme::RADIUS_SM)
                  .hover(|s| s.bg(p.hover))
@@ -117402,7 +117453,7 @@ index 7d219384..c7d0b705 100644
                  .on_hover({
                      let dir = dir.clone();
                      cx.listener(move |this, hovered: &bool, window, cx| {
-@@ -8450,6 +8563,83 @@ impl Workspace {
+@@ -8450,6 +8568,83 @@ impl Workspace {
          .detach();
      }
  
@@ -117486,7 +117537,7 @@ index 7d219384..c7d0b705 100644
      fn sidebar_item(
          &self,
          id: ElementId,
-@@ -9493,7 +9683,7 @@ impl Workspace {
+@@ -9493,7 +9688,7 @@ impl Workspace {
                          .justify_center()
                          .rounded(px(4.))
                          .hover(|d| d.bg(p.hover))
@@ -117495,7 +117546,7 @@ index 7d219384..c7d0b705 100644
                          .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                          .on_click(cx.listener(move |this, _, _, cx| {
                              if !this.open_libraries.remove(&file) {
-@@ -9607,6 +9797,8 @@ impl Workspace {
+@@ -9607,6 +9802,8 @@ impl Workspace {
                  bottom.push(row.into_any_element());
              }
          }
@@ -117504,7 +117555,7 @@ index 7d219384..c7d0b705 100644
          let settings = self.sidebar_item(
              "sb-settings".into(),
              L::Settings,
-@@ -9760,7 +9952,7 @@ impl Workspace {
+@@ -9760,7 +9957,7 @@ impl Workspace {
                      .justify_between()
                      .gap_1()
                      .group_hover(group, move |s| s.text_color(hover_text))
@@ -117513,7 +117564,7 @@ index 7d219384..c7d0b705 100644
              )
              .on_click(cx.listener(move |this, _, window, cx| {
                  // the folder tree folded while the keyboard is in it: the keyboard goes to the file list, a tree off the screen would
-@@ -9943,10 +10135,10 @@ impl Workspace {
+@@ -9943,10 +10140,10 @@ impl Workspace {
                              .text_color(p.accent)
                              .hover(|s| s.bg(p.hover))
                              .child(Icon::new(L::RefreshCw).size(px(12.)))
@@ -117527,7 +117578,7 @@ index 7d219384..c7d0b705 100644
                              })
                      }))
                      // an add-on's new version: one click installs it (Settings › Add-ons can do it by itself)
-@@ -11458,7 +11650,7 @@ impl Render for Workspace {
+@@ -11458,7 +11655,7 @@ impl Render for Workspace {
          let surface = crate::transfer_view::surface(cx.global::<crate::settings::Settings>().transfer_progress, show_statusbar, self.picker.is_some());
          let handle = window.window_handle();
          let strip_due = surface == crate::transfer_view::Surface::Strip && crate::transfer_view::strip_due(&self.ops, handle, cx);
@@ -117536,7 +117587,7 @@ index 7d219384..c7d0b705 100644
          use crate::settings::BackdropPref;
          // RUSTYFILES_GLASS=1 forces Glass for this run (nothing is saved); a window whose glass failed is on Mica until the setting changes
          if self.backdrop_pref_seen != Some(backdrop) {
-@@ -11601,6 +11793,7 @@ impl Render for Workspace {
+@@ -11601,6 +11798,7 @@ impl Render for Workspace {
          let over_list = cx.global::<crate::settings::Settings>().commandbar_over_list;
          let (top_commandbar, content_commandbar) = if windows_theme && !over_list { (commandbar, None) } else { (None, commandbar) };
          let filter_strip = self.render_filter_bar(&p, window, cx);
@@ -117544,7 +117595,7 @@ index 7d219384..c7d0b705 100644
          // Adaptive layout (as Files does): a narrow window gives the list its room first by
          // hiding the preview, then the sidebar. The settings themselves are not changed.
          let side_w = if self.sidebar_rail { RAIL_W } else { self.sidebar_w };
-@@ -11817,7 +12010,7 @@ impl Render for Workspace {
+@@ -11817,7 +12015,7 @@ impl Render for Workspace {
          });
          // Taskbar title follows the active folder. With a plain hyphen, as Windows' own titles have ("Downloads - File Explorer");
          // the em dash was the odd one out on the taskbar and in Alt+Tab (discussion 861).
@@ -117553,7 +117604,7 @@ index 7d219384..c7d0b705 100644
          if title != self.last_title {
              window.set_window_title(&title);
              self.last_title = title;
-@@ -11909,7 +12102,7 @@ impl Render for Workspace {
+@@ -11909,7 +12107,7 @@ impl Render for Workspace {
                                  .flex_none()
                                  .gap_0p5()
                                  .mr_1()
@@ -117562,7 +117613,7 @@ index 7d219384..c7d0b705 100644
                                  .child(nav_button("pane-up", L::ArrowUp, can_up, t!("Yukarı"), |v, cx| v.up(cx), cx))
                          });
                          div()
-@@ -12515,6 +12708,7 @@ impl Render for Workspace {
+@@ -12515,6 +12713,7 @@ impl Render for Workspace {
                              .when(!windows_theme && compact, |d| d.rounded_tl(theme::RADIUS).border_l_1().border_t_1().border_color(p.border))
                              .children(content_commandbar)
                              .children(filter_strip)
@@ -117570,7 +117621,7 @@ index 7d219384..c7d0b705 100644
                              // (in the Open / Save dialog, a click in the list is the user's own pick: PickSession::touched)
                              .child(div().flex_1().min_h_0().flex().flex_col().when(self.picker.is_some(), |d| {
                                  d.capture_any_mouse_down(cx.listener(|this, _: &MouseDownEvent, _, _| {
-@@ -12646,7 +12840,7 @@ impl Render for Workspace {
+@@ -12646,7 +12845,7 @@ impl Render for Workspace {
                  theme::titlebar_h() + px(if windows_theme { 60. } else { theme::address_row_h(false) - 4. }),
                  cx,
              ))
