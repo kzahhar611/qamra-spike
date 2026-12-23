@@ -76,6 +76,9 @@ foreach ($mode in 'light', 'dark') {
   Start-Sleep 10; Shot "files-$mode"
   "rustyfiles $mode running: $(-not $p.HasExited)"
   Click-Named $p $tools; Start-Sleep 2; Shot "tools-$mode"; [System.Windows.Forms.SendKeys]::SendWait('{ESC}'); Start-Sleep 1
+  # the menu of a file: Share and Properties are rows
+  [U]::SetCursorPos(690, 243) | Out-Null; Start-Sleep -Milliseconds 300; [U]::mouse_event(8, 0, 0, 0, [UIntPtr]::Zero); [U]::mouse_event(16, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep 4; Shot "menu-$mode"
+  [System.Windows.Forms.SendKeys]::SendWait('{ESC}'); Start-Sleep 1
   Click-Named $p $tasks; Start-Sleep 10; Shot "tasks-$mode"
   $a = @(Get-Process argus -ErrorAction SilentlyContinue)
   foreach ($w in $a) { if ($w.MainWindowHandle -ne 0) { "task manager ${mode} under the mouse: $([U]::Hits($w.MainWindowHandle))" } }
@@ -94,7 +97,7 @@ foreach ($mode in 'light', 'dark') {
   if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
   Start-Sleep 1
 }
-# every tool, opened from the files window the way a person does, in light and dark: a window of its own named after Qamra
+# every tool, opened from the files window the way a person does, in light and dark: a tab of it (the recorder has its own window)
 function Titles { Get-Process rustyfiles, argus -ErrorAction SilentlyContinue | Out-Null
   $root = [System.Windows.Automation.AutomationElement]::RootElement
   @($root.FindAll('Children', [System.Windows.Automation.Condition]::TrueCondition) | ForEach-Object { $_.Current.Name } | Where-Object { $_ -match 'قمرة|Qamra' }) -join ' | ' }
@@ -106,16 +109,17 @@ foreach ($mode in 'light', 'dark') {
   Start-Sleep 9
   $edge = Start-Process 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe' -ArgumentList '--headless=new', '--no-first-run', '--remote-debugging-port=0', "--user-data-dir=$env:RUNNER_TEMP\edge-$mode", 'about:blank' -PassThru
   Click-Named $p 'المساعد'; Start-Sleep 5; Shot "page-assistant-$mode"; "assistant ${mode}: $(Titles)"
-  [U]::Click(868, 70); Start-Sleep 7; Shot "page-check-$mode"
+  [U]::Click(634, 157); Start-Sleep 7; Shot "page-check-$mode"
   [U]::SetCursorPos(600, 500) | Out-Null; [U]::mouse_event(0x800, 0, 0, [uint32]4294966696, [UIntPtr]::Zero); Start-Sleep 2; Shot "page-check-down-$mode"
   if (-not $edge.HasExited) { taskkill /PID $edge.Id /T /F | Out-Null }
-  [System.Windows.Forms.SendKeys]::SendWait('%{F4}'); Start-Sleep 1
+  [System.Windows.Forms.SendKeys]::SendWait('^w'); Start-Sleep 1
   foreach ($page in $pages.Keys) {
     Click-Named $p $tools; Start-Sleep 2
     # (the menu's rows have no accessible names: they are clicked where they are drawn on this machine's 1024x768 screen)
     [U]::Click(830, $rows[$page]); Start-Sleep 6; Shot "page-$page-$mode"
     "$page ${mode}: running $(-not $p.HasExited), windows: $(Titles)"
-    [System.Windows.Forms.SendKeys]::SendWait('%{F4}'); Start-Sleep 1
+    if ($page -eq 'steps') { [System.Windows.Forms.SendKeys]::SendWait('%{F4}') } else { [System.Windows.Forms.SendKeys]::SendWait('^w') }
+    Start-Sleep 1
   }
   if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
 }
@@ -128,6 +132,8 @@ for ($i = 2; $i -le 6; $i++) {
   $e = Find-Now $p 'كمّل'
   if ($e) { $r = $e.Current.BoundingRectangle; [U]::Click([int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2)) } else { [U]::Click(960, 666) }
   Start-Sleep 5; Shot "setup-$i"
+  # the look step goes on under the edge of the window: the taskbar or the Dock
+  if ($i -eq 2) { [U]::SetCursorPos(500, 400) | Out-Null; [U]::mouse_event(0x800, 0, 0, [uint32]4294961296, [UIntPtr]::Zero); Start-Sleep 2; Shot 'setup-2-down' }
 }
 if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
 # advanced search, the update notice and About

@@ -18908,6 +18908,20 @@ index 50325192..00000000
 -        group.into_any_element()
 -    }
 -}
+diff --git a/src-gpui/src/frontend/pages/performance/memory_details/sensors.rs b/src-gpui/src/frontend/pages/performance/memory_details/sensors.rs
+index 7587989b..d51d7df6 100644
+--- a/src-gpui/src/frontend/pages/performance/memory_details/sensors.rs
++++ b/src-gpui/src/frontend/pages/performance/memory_details/sensors.rs
+@@ -63,7 +63,8 @@ impl Desktop {
+             return vec![];
+         };
+         let Some(data) = hw.memory_sensors.as_deref() else {
+-            if !self.kernel_sensors_supported() {
++            // (a test build cannot turn them on, so it does not offer to: see TEST_BUILD)
++            if argus_core::TEST_BUILD || !self.kernel_sensors_supported() {
+                 return vec![];
+             }
+             let state = hw.cpu_sensors.as_ref().map(|c| c.state).unwrap_or_default();
 diff --git a/src-gpui/src/frontend/pages/settings/ai.rs b/src-gpui/src/frontend/pages/settings/ai.rs
 index 9ee5f2d0..9daac73e 100644
 --- a/src-gpui/src/frontend/pages/settings/ai.rs
@@ -19115,10 +19129,20 @@ index 3ba6ccb3..d3173600 100644
  
      pub(in crate::frontend) fn build_label(&self) -> String {
 diff --git a/src-gpui/src/frontend/portable.rs b/src-gpui/src/frontend/portable.rs
-index 9ffa39ec..1cda5d66 100644
+index 9ffa39ec..e95b7689 100644
 --- a/src-gpui/src/frontend/portable.rs
 +++ b/src-gpui/src/frontend/portable.rs
-@@ -73,8 +73,6 @@ impl Desktop {
+@@ -34,7 +34,9 @@ impl Desktop {
+     /// that restart. Nor in a run of the task manager replacement
+     /// (`holds_back`): it comes at a later start.
+     pub(in crate::frontend) fn announce_portable(&mut self) -> bool {
++        // (a test build has nothing to install or to clean up: see TEST_BUILD)
+         if self.options.test
++            || argus_core::TEST_BUILD
+             || !self.portable()
+             || self.holds_back()
+             || self.prefs.get(SHOWN, false)
+@@ -73,8 +75,6 @@ impl Desktop {
          }
          self.overlay.portable_ready = None;
          self.prefs.set(SHOWN, true);
@@ -19127,7 +19151,7 @@ index 9ffa39ec..1cda5d66 100644
          self.show_portable_notice();
          true
      }
-@@ -100,10 +98,6 @@ impl Desktop {
+@@ -100,10 +100,6 @@ impl Desktop {
              label("shell.portable.body"),
              STAY,
              vec![
@@ -19138,6 +19162,31 @@ index 9ffa39ec..1cda5d66 100644
                  (
                      label("shell.portable.github"),
                      open(|| crate::app_command::AppCommand::OpenLatestRelease),
+diff --git a/src-gpui/src/frontend/sensor_hint.rs b/src-gpui/src/frontend/sensor_hint.rs
+index 3de83e60..184b78bc 100644
+--- a/src-gpui/src/frontend/sensor_hint.rs
++++ b/src-gpui/src/frontend/sensor_hint.rs
+@@ -88,6 +88,10 @@ impl Desktop {
+     /// way, with the way to the setting. None where the setting cannot help
+     /// and once closed for this kind of gap.
+     pub(super) fn cpu_sensor_bar(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
++        // (a test build cannot install them, so it does not offer to: see TEST_BUILD)
++        if argus_core::TEST_BUILD {
++            return None;
++        }
+         let gap = self.sensor_gap()?;
+         gap.remedy()?;
+         if self.prefs.get::<String>(DISMISSED, String::new()) == kind(gap) {
+@@ -128,6 +132,9 @@ impl Desktop {
+         chosen: &[Reading],
+         cx: &mut Context<Self>,
+     ) -> Option<AnyElement> {
++        if argus_core::TEST_BUILD {
++            return None;
++        }
+         let gap = self.sensor_gap()?;
+         if !self
+             .preview_gauges(chosen)
 diff --git a/src-gpui/src/frontend/shared_theme.rs b/src-gpui/src/frontend/shared_theme.rs
 new file mode 100644
 index 00000000..6d7c51f0
@@ -20185,7 +20234,7 @@ index 27ea4729..962887c9 100644
                  crate::app_command::AppCommand::NoteVersionSeen,
                  Some(Answer::Settings),
 diff --git a/src-gpui/src/frontend/welcome/onboarding.rs b/src-gpui/src/frontend/welcome/onboarding.rs
-index 3ee322bb..cb6caf11 100644
+index 3ee322bb..3cc1dd07 100644
 --- a/src-gpui/src/frontend/welcome/onboarding.rs
 +++ b/src-gpui/src/frontend/welcome/onboarding.rs
 @@ -19,6 +19,7 @@ impl Desktop {
@@ -20281,6 +20330,15 @@ index 3ee322bb..cb6caf11 100644
          div()
              .flex()
              .flex_col()
+@@ -462,7 +436,7 @@ impl Desktop {
+         let mut body = div().flex().flex_col().gap(px(12.));
+         match section {
+             "welcome" => {
+-                let portable = self.portable().then(|| self.onboarding_portable(cx));
++                let portable = (self.portable() && !argus_core::TEST_BUILD).then(|| self.onboarding_portable(cx));
+                 // The hundred dots form the A, then chart the recent CPU loads.
+                 // A portable copy's note takes its room from the mark, which
+                 // moves beside the title, so that the step still shows whole
 @@ -622,7 +596,7 @@ impl Desktop {
                  let keys = recorder::shortcut_keys(&settings.hotkey);
                  body = body
