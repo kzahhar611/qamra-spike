@@ -68448,10 +68448,10 @@ index 5ea7f3a2..99e2d4b5 100644
          cx.set_quit_mode(gpui_kit::QuitMode::Explicit);
 diff --git a/crates/rf-app/src/qamra/apps.rs b/crates/rf-app/src/qamra/apps.rs
 new file mode 100644
-index 00000000..a3b382a6
+index 00000000..d512d5ad
 --- /dev/null
 +++ b/crates/rf-app/src/qamra/apps.rs
-@@ -0,0 +1,1260 @@
+@@ -0,0 +1,1261 @@
 +//! Installed apps (SC-75 to SC-79): the list, what belongs to an app, removing it with its leftovers, and limits on it. What may be
 +//! touched is decided in `qamra_apps`; this page only shows and asks.
 +
@@ -68484,6 +68484,7 @@ index 00000000..a3b382a6
 +use crate::prompt::{self, Kind};
 +use crate::settings_view::switch;
 +use crate::theme::{self, Palette};
++use crate::qamra::text::{Para, own, para};
 +
 +const ROW_H: f32 = 44.;
 +
@@ -69173,13 +69174,13 @@ index 00000000..a3b382a6
 +    // ---- drawing
 +
 +    fn note(&self, p: &Palette) -> Option<AnyElement> {
-+        self.note.clone().map(|n| card(p).child(Icon::new(L::Info).size(px(16.)).text_color(p.accent)).child(div().flex_1().min_w_0().text_sm().text_color(p.text).child(n)).into_any_element())
++        self.note.clone().map(|n| card(p).child(Icon::new(L::Info).size(px(16.)).text_color(p.accent)).child(div().flex_1().min_w_0().text_sm().text_color(p.text).child(para(n))).into_any_element())
 +    }
 +
 +    fn back(&self, id: &'static str, label: &'static str, p: &Palette, f: impl Fn(&mut Self, &mut Context<Self>) + 'static, cx: &mut Context<Self>) -> AnyElement {
 +        h_flex().id(id).gap_1().items_center().min_h(px(28.)).text_sm().text_color(p.accent).cursor_pointer().tab_index(0)
 +            .child(Icon::new(super::back_icon()).size(px(14.)))
-+            .child(label)
++            .child(para(label))
 +            .on_click(cx.listener(move |v, _, _, cx| f(v, cx)))
 +            .into_any_element()
 +    }
@@ -69194,7 +69195,7 @@ index 00000000..a3b382a6
 +            .text_color(if on { p.accent } else { p.text })
 +            .hover(|s| s.bg(p.hover))
 +            .when(on, |d| d.child(Icon::new(L::Check).size(px(12.))))
-+            .child(label)
++            .child(para(label))
 +    }
 +
 +    fn list_page(&mut self, p: &Palette, cx: &mut Context<Self>) -> Div {
@@ -69239,7 +69240,7 @@ index 00000000..a3b382a6
 +            let one = picked.first().cloned().filter(|_| n == 1);
 +            let can_off = picked.iter().all(|r| r.app.kind != AppKind::Store);
 +            let off: Vec<Program> = picked.into_iter().map(|r| r.app).collect();
-+            out = out.child(card(p).child(div().flex_1().text_sm().child(label))
++            out = out.child(card(p).child(div().flex_1().text_sm().child(para(label)))
 +                .child(button("apps-off", tr("عطّله", "Turn off"), Look::Plain, can_off, p).when(can_off, |d| d.on_click(cx.listener(move |v, _, w, cx| v.ask_turn_off(off.clone(), w, cx)))).when(!can_off, |d| tip(d, tr("Windows مش بيسمح بتعطيل برامج Store من هنا.", "Windows does not let Store apps be turned off from here."))))
 +                .child(button("apps-remove", tr("شيله", "Remove"), Look::Danger, one.is_some(), p)
 +                    .when(one.is_none(), |d| tip(d, tr("الإزالة برنامج برنامج، لأن كل واحد ليه الـ uninstaller بتاعه.", "Apps are removed one at a time, because each has its own uninstaller.")))
@@ -69264,7 +69265,7 @@ index 00000000..a3b382a6
 +        let range = listing::page_of(self.page, shown.len());
 +        let sortable = |v: &Self, id: &'static str, label: &'static str, by: Sort| {
 +            let (now, up) = v.sort;
-+            h_flex().id(id).gap_1().items_center().cursor_pointer().tab_index(0).child(label)
++            h_flex().id(id).gap_1().items_center().cursor_pointer().tab_index(0).child(para(label))
 +                .child(Icon::new(match (now == by, up) { (false, _) => L::ChevronsUpDown, (_, true) => L::ChevronUp, _ => L::ChevronDown }).size(px(12.)))
 +                .on_click(cx.listener(move |v, _, _, cx| {
 +                    v.sort = if v.sort.0 == by { (by, !v.sort.1) } else { (by, by == Sort::Name) };
@@ -69274,7 +69275,7 @@ index 00000000..a3b382a6
 +        let header = h_flex().w_full().h(px(36.)).px_3().gap_3().items_center().text_xs().text_color(p.text_secondary).border_b_1().border_color(p.border)
 +            .child(div().w(px(18.)).flex_shrink_0())
 +            .child(div().flex_1().min_w_0().child(sortable(self, "apps-by-name", tr("الاسم", "Name"), Sort::Name)))
-+            .child(div().w(px(240.)).child(tr("الناشر والتوقيع", "Publisher")))
++            .child(div().w(px(240.)).child(para(tr("الناشر والتوقيع", "Publisher"))))
 +            .child(div().w(px(100.)).child(sortable(self, "apps-by-size", tr("الحجم", "Size"), Sort::Size)))
 +            .child(div().w(px(110.)).child(sortable(self, "apps-by-date", tr("اتثبت", "Installed"), Sort::Installed)))
 +            .child(div().w(px(28.)).flex_shrink_0());
@@ -69317,7 +69318,7 @@ index 00000000..a3b382a6
 +            .child(first)
 +            .child(h_flex().flex_1().min_w_0().gap_2().items_center()
 +                .child(Icon::new(match r.app.kind { AppKind::Desktop => L::AppWindow, AppKind::Store => L::Package, AppKind::Portable => L::Folder }).size(px(18.)).text_color(p.accent))
-+                .child(cell(r.app.name.clone()).flex_1())
++                .child(cell(own(r.app.name.clone())).flex_1())
 +                .when(limited, |d| d.child(super::cleaning::parts::badge(tr("عليه قيد", "Limited"), false, p))))
 +            .child(cell(publisher).w(px(240.)).text_color(p.text_secondary))
 +            .child(cell(r.app.size.map(size).unwrap_or_default()).w(px(100.)))
@@ -69363,7 +69364,7 @@ index 00000000..a3b382a6
 +            });
 +        }
 +        nums = nums.child(step("apps-next", next, Some(self.page + 1).filter(|n| *n < pages)));
-+        h_flex().w_full().items_center().justify_between().text_xs().text_color(p.text_secondary).child(count).child(nums).child(tr("25 في الصفحة", "25 per page"))
++        h_flex().w_full().items_center().justify_between().text_xs().text_color(p.text_secondary).child(para(count)).child(nums).child(para(tr("25 في الصفحة", "25 per page")))
 +    }
 +
 +    fn details_page(&self, r: &Row, p: &Palette, cx: &mut Context<Self>) -> Div {
@@ -69379,7 +69380,7 @@ index 00000000..a3b382a6
 +            facts.push(r.app.publisher.clone());
 +        }
 +        let plan = r.clone();
-+        out = out.child(h_flex().w_full().gap_3().items_start().child(head(r.app.name.clone(), facts.join(tr("، ", ", ")), p).flex_1().min_w_0()).when(r.protected.is_none(), |d| {
++        out = out.child(h_flex().w_full().gap_3().items_start().child(head(own(r.app.name.clone()), facts.join(tr("، ", ", ")), p).flex_1().min_w_0()).when(r.protected.is_none(), |d| {
 +            d.child(button("apps-plan", tr("شيل البرنامج", "Remove app"), Look::Danger, true, p).on_click(cx.listener(move |v, _, _, cx| {
 +                v.app = Some(plan.clone());
 +                v.go(Step::Plan, cx);
@@ -69574,10 +69575,10 @@ index 00000000..a3b382a6
 +        let title = if self.after_uninstaller { fill(tr("فضل {n}، {X}", "{n} left, {X}"), &[("{n}", &items_count(n)), ("{X}", &size(bytes))]) } else { fill(tr("{n} تبع {A}، {X}", "{n} of {A}, {X}"), &[("{n}", &items_count(n)), ("{A}", &r.app.name), ("{X}", &size(bytes))]) };
 +        let header = h_flex().w_full().h(px(36.)).px_3().gap_3().items_center().text_xs().text_color(p.text_secondary).border_b_1().border_color(p.border)
 +            .child(div().w(px(18.)).flex_shrink_0())
-+            .child(div().flex_1().child(tr("الاسم", "Name")))
-+            .child(div().w(px(90.)).child(tr("الثقة", "Confidence")))
-+            .child(div().w(px(90.)).child(tr("الحجم", "Size")))
-+            .child(div().w(px(150.)).child(tr("النوع", "Type")));
++            .child(div().flex_1().child(para(tr("الاسم", "Name"))))
++            .child(div().w(px(90.)).child(para(tr("الثقة", "Confidence"))))
++            .child(div().w(px(90.)).child(para(tr("الحجم", "Size"))))
++            .child(div().w(px(150.)).child(para(tr("النوع", "Type"))));
 +        let mut body = v_flex().w_full().child(header);
 +        for (i, l) in self.left.iter().enumerate() {
 +            let can = l.act() != Act::Nothing;
@@ -69650,7 +69651,7 @@ index 00000000..a3b382a6
 +                Now::Review { new } => what = format!("{what}. {}", fill(tr("البرنامج اتحدّث و{n} ملف مش داخل في القيد. رجّعه واعمله تاني.", "The app was updated and {n} of its programs are not covered. Undo it and set it again."), &[("{n}", &new.len().to_string())])),
 +            }
 +            let id = l.id.clone();
-+            list = list.child(card(p).child(Icon::new(if l.is_off() { L::Power } else { L::WifiOff }).size(px(18.)).text_color(p.accent)).child(words(l.app_name.clone(), what, p))
++            list = list.child(card(p).child(Icon::new(if l.is_off() { L::Power } else { L::WifiOff }).size(px(18.)).text_color(p.accent)).child(words(own(l.app_name.clone()), what, p))
 +                .child(super::cleaning::parts::badge(match (now, l.is_off()) { (Now::Active, true) => tr("متعطل", "Off"), (Now::Active, _) => tr("من غير نت", "Offline"), _ => tr("محتاج مراجعة", "Check it") }, *now != Now::Active, p))
 +                .child(button(("apps-undo", i), if l.is_off() { tr("رجّعه", "Turn on") } else { tr("رجّع النت", "Unblock") }, Look::Plain, true, p).on_click(cx.listener(move |v, _, _, cx| v.undo(vec![id.clone()], cx)))));
 +        }
@@ -69675,8 +69676,8 @@ index 00000000..a3b382a6
 +    }
 +}
 +
-+fn cell(text: impl Into<SharedString>) -> Div {
-+    div().min_w_0().overflow_hidden().whitespace_nowrap().text_ellipsis().child(text.into())
++fn cell(text: impl Into<Para>) -> Div {
++    div().min_w_0().overflow_hidden().whitespace_nowrap().text_ellipsis().child(para(text))
 +}
 +
 +fn tip(d: Stateful<Div>, text: impl Into<SharedString>) -> Stateful<Div> {
@@ -69830,10 +69831,10 @@ index 00000000..98d27a82
 +}
 diff --git a/crates/rf-app/src/qamra/assistant.rs b/crates/rf-app/src/qamra/assistant.rs
 new file mode 100644
-index 00000000..1bceb4f5
+index 00000000..1ae77ecb
 --- /dev/null
 +++ b/crates/rf-app/src/qamra/assistant.rs
-@@ -0,0 +1,458 @@
+@@ -0,0 +1,459 @@
 +//! The assistant: the chat (SC-80), the plan it proposes (SC-81), the PC check that needs no AI (SC-82), the log with undo (SC-83), and
 +//! choosing and linking a provider (SC-03, SC-04, SC-92). What may be done, and how, is decided in `qamra_assistant`; this page shows
 +//! it and carries the user's clicks.
@@ -69868,6 +69869,7 @@ index 00000000..1bceb4f5
 +use super::cleaning::parts::{Look, button};
 +use crate::folder_view::FolderView;
 +use crate::theme::Palette;
++use crate::qamra::text::para;
 +
 +fn lock<T: ?Sized>(m: &Mutex<T>) -> MutexGuard<'_, T> {
 +    m.lock().unwrap_or_else(|e| e.into_inner())
@@ -70211,7 +70213,7 @@ index 00000000..1bceb4f5
 +                .border_b_2()
 +                .border_color(if on { p.accent } else { transparent_black() })
 +                .hover(|s| s.bg(p.hover))
-+                .child(label)
++                .child(para(label))
 +                .on_click(cx.listener(move |v, _, _, cx| {
 +                    v.tab = tab;
 +                    if tab == Tab::Check {
@@ -70287,17 +70289,17 @@ index 00000000..1bceb4f5
 +            .size_full()
 +            .text_color(p.text)
 +            .child(div().w_full().px_6().pt_2().child(self.tabs(&p, cx)))
-+            .when_some(self.note.clone(), |d, n| d.child(div().px_6().pt_3().text_sm().text_color(p.text_secondary).child(n)))
++            .when_some(self.note.clone(), |d, n| d.child(div().px_6().pt_3().text_sm().text_color(p.text_secondary).child(para(n))))
 +            .child(inner)
 +            .into_any_element()
 +    }
 +}
 diff --git a/crates/rf-app/src/qamra/assistant/chat.rs b/crates/rf-app/src/qamra/assistant/chat.rs
 new file mode 100644
-index 00000000..0a231406
+index 00000000..d1a811a1
 --- /dev/null
 +++ b/crates/rf-app/src/qamra/assistant/chat.rs
-@@ -0,0 +1,612 @@
+@@ -0,0 +1,613 @@
 +//! The chat (SC-80): asking, the answer as it comes, stopping it, and what is shown before anything is sent.
 +
 +use std::sync::atomic::Ordering;
@@ -70315,12 +70317,13 @@ index 00000000..0a231406
 +use super::*;
 +use crate::folder_view::FolderEvent;
 +use crate::theme;
++use crate::qamra::text::{Para, para};
 +
 +/// The last messages that are drawn. (All of them are kept.)
 +const DRAWN: usize = 80;
 +
 +/// A page in the middle: a round picture, a title, a line and a button.
-+pub(super) fn middle(icon: L, a: impl Into<SharedString>, b: impl Into<SharedString>, p: &Palette) -> Div {
++pub(super) fn middle(icon: L, a: impl Into<Para>, b: impl Into<Para>, p: &Palette) -> Div {
 +    v_flex()
 +        .w_full()
 +        .py_10()
@@ -70333,7 +70336,7 @@ index 00000000..0a231406
 +}
 +
 +/// A row that leads somewhere: a picture, a name with a line, and a button.
-+pub(super) fn offer(id: &'static str, icon: L, name: impl Into<SharedString>, what: impl Into<SharedString>, go: &'static str, look: Look, p: &Palette, on: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Div {
++pub(super) fn offer(id: &'static str, icon: L, name: impl Into<Para>, what: impl Into<Para>, go: &'static str, look: Look, p: &Palette, on: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Div {
 +    card(p).child(Icon::new(icon).size(px(20.)).text_color(p.text_secondary)).child(words(name, what, p)).child(button(id, go, look, true, p).on_click(on))
 +}
 +
@@ -70547,7 +70550,7 @@ index 00000000..0a231406
 +                    .px_6()
 +                    .pb_4()
 +                    .gap_2()
-+                    .child(div().text_sm().font_weight(FontWeight::MEDIUM).child(tr("اطلب من المساعد", "Ask the assistant")))
++                    .child(div().text_sm().font_weight(FontWeight::MEDIUM).child(para(tr("اطلب من المساعد", "Ask the assistant"))))
 +                    .child(
 +                        h_flex()
 +                            .w_full()
@@ -70561,7 +70564,7 @@ index 00000000..0a231406
 +                            .w_full()
 +                            .items_center()
 +                            .justify_between()
-+                            .child(div().text_xs().text_color(p.text_secondary).child(tr("المساعد بيقترح، وإنت اللي بتوافق", "The assistant suggests, and you approve")))
++                            .child(div().text_xs().text_color(p.text_secondary).child(para(tr("المساعد بيقترح، وإنت اللي بتوافق", "The assistant suggests, and you approve"))))
 +                            .when(!self.chat.said.is_empty() && !self.busy(), |d| {
 +                                d.child(button("as-new", tr("محادثة جديدة", "New chat"), Look::Link, true, p).on_click(cx.listener(|v, _, _, cx| v.new_chat(cx))))
 +                            }),
@@ -70906,16 +70909,16 @@ index 00000000..0a231406
 +            // a message is as many lines as it has: each is its own paragraph, so Arabic and English ones each take their side
 +            v_flex().max_w(px(720.)).min_w_0().px_4().py_3().gap_1().rounded(theme::RADIUS).bg(if user { p.selection } else { p.card_bg }).text_sm().children(text.lines().map(|l| {
 +                let l = qamra_assistant::visible(l);
-+                div().min_h(px(8.)).child(l)
++                div().min_h(px(8.)).child(para(l))
 +            })),
 +        )
 +}
 diff --git a/crates/rf-app/src/qamra/assistant/check.rs b/crates/rf-app/src/qamra/assistant/check.rs
 new file mode 100644
-index 00000000..6e3e5f8e
+index 00000000..5992208b
 --- /dev/null
 +++ b/crates/rf-app/src/qamra/assistant/check.rs
-@@ -0,0 +1,236 @@
+@@ -0,0 +1,237 @@
 +//! The PC check (SC-82): five readings on this PC and what they mean. It needs no assistant and sends nothing.
 +
 +use gpui_kit::assets::IconName as L;
@@ -70928,6 +70931,7 @@ index 00000000..6e3e5f8e
 +use super::super::cleaning::parts::{badge, card, head, page, row, words};
 +use super::chat::middle;
 +use super::*;
++use crate::qamra::text::para;
 +use rf_core::history::Location;
 +
 +fn icon_of(part: Part) -> L {
@@ -71006,8 +71010,8 @@ index 00000000..6e3e5f8e
 +            v_flex()
 +                .w_full()
 +                .gap_1()
-+                .child(div().text_sm().font_weight(FontWeight::MEDIUM).child(title))
-+                .children(lines.iter().map(|l| h_flex().w_full().gap_2().items_start().text_sm().text_color(p.text_secondary).child("•").child(div().flex_1().min_w_0().child(l.clone()))))
++                .child(div().text_sm().font_weight(FontWeight::MEDIUM).child(para(title)))
++                .children(lines.iter().map(|l| h_flex().w_full().gap_2().items_start().text_sm().text_color(p.text_secondary).child("•").child(div().flex_1().min_w_0().child(para(l.clone())))))
 +        };
 +        let mut col = v_flex()
 +            .w_full()
@@ -71068,7 +71072,7 @@ index 00000000..6e3e5f8e
 +                v_flex()
 +                    .child(head(tr("بنفحص الجهاز", "Checking your PC"), qamra_assistant::say(format!("خطوة {n} من 5: {}", at.name()), format!("Step {n} of 5: {}", at.name())), p))
 +                    .child(div().w_full().h(px(6.)).rounded_full().bg(p.divider).child(div().h_full().rounded_full().bg(p.accent).w(relative(n as f32 / 5.))))
-+                    .child(div().text_sm().text_color(p.text_secondary).child(tr("بنقرا بس، ومش بنغيّر أي حاجة.", "We only read. We change nothing.")))
++                    .child(div().text_sm().text_color(p.text_secondary).child(para(tr("بنقرا بس، ومش بنغيّر أي حاجة.", "We only read. We change nothing."))))
 +                    .child(row().child(button("as-cstop", tr("وقّف الفحص", "Stop checking"), Look::Plain, true, p).on_click(cx.listener(|v, _, _, cx| {
 +                        v.stop_check.store(true, Ordering::Relaxed);
 +                        v.checking = None;
@@ -71154,10 +71158,10 @@ index 00000000..6e3e5f8e
 +}
 diff --git a/crates/rf-app/src/qamra/assistant/connect.rs b/crates/rf-app/src/qamra/assistant/connect.rs
 new file mode 100644
-index 00000000..0039bf6a
+index 00000000..74f7c175
 --- /dev/null
 +++ b/crates/rf-app/src/qamra/assistant/connect.rs
-@@ -0,0 +1,557 @@
+@@ -0,0 +1,558 @@
 +//! Choosing a provider, getting its official client ready, linking and unlinking (SC-03, SC-04, SC-92).
 +//!
 +//! Qamra installs a client only after a yes, with the provider's own installer in a window the user sees. Signing in happens in that
@@ -71172,6 +71176,7 @@ index 00000000..0039bf6a
 +use crate::prompt::{self, Kind};
 +use crate::settings_view::switch;
 +use crate::theme;
++use crate::qamra::text::para;
 +
 +pub(super) struct Connect {
 +    pub provider: Provider,
@@ -71459,7 +71464,7 @@ index 00000000..0039bf6a
 +            Some(who) => {
 +                if who == Provider::Gemini {
 +                    let on = self.set.adult;
-+                    col = col.child(h_flex().id("as-adult").gap_2().items_center().min_h(px(32.)).cursor_pointer().tab_index(0).child(check(on, p)).child(div().text_sm().child(tr("عندي 18 سنة أو أكتر", "I am 18 or older"))).on_click(
++                    col = col.child(h_flex().id("as-adult").gap_2().items_center().min_h(px(32.)).cursor_pointer().tab_index(0).child(check(on, p)).child(div().text_sm().child(para(tr("عندي 18 سنة أو أكتر", "I am 18 or older")))).on_click(
 +                        cx.listener(|v, _, _, cx| {
 +                            v.set.adult ^= true;
 +                            v.save();
@@ -71717,10 +71722,10 @@ index 00000000..0039bf6a
 +}
 diff --git a/crates/rf-app/src/qamra/assistant/plan.rs b/crates/rf-app/src/qamra/assistant/plan.rs
 new file mode 100644
-index 00000000..60207f9b
+index 00000000..c6cc9af4
 --- /dev/null
 +++ b/crates/rf-app/src/qamra/assistant/plan.rs
-@@ -0,0 +1,320 @@
+@@ -0,0 +1,321 @@
 +//! The plan (SC-81) and the log (SC-83). What is drawn is what is approved: the click carries the very steps of the drawing.
 +
 +use gpui_kit::assets::IconName as L;
@@ -71733,6 +71738,7 @@ index 00000000..60207f9b
 +use super::chat::middle;
 +use super::*;
 +use crate::theme;
++use crate::qamra::text::{own, para};
 +
 +fn steps(n: usize) -> String {
 +    match n {
@@ -71825,11 +71831,11 @@ index 00000000..60207f9b
 +            .text_sm()
 +            .text_color(p.accent)
 +            .child(Icon::new(if layout_rtl() { L::ChevronRight } else { L::ChevronLeft }).size(px(16.)))
-+            .child(match self.tab {
++            .child(para(match self.tab {
 +                Tab::Check => tr("ارجع للفحص", "Back to the check"),
 +                Tab::Log => tr("ارجع للسجل", "Back to the log"),
 +                Tab::Chat => tr("ارجع للمحادثة", "Back to chat"),
-+            })
++            }))
 +            .on_click(cx.listener(|v, _, _, cx| v.go(Over::Nothing, cx)));
 +        let open = matches!(plan.state, State::Waiting | State::Changed);
 +        let total = plan.steps.iter().filter(|s| s.ticked).count();
@@ -71905,13 +71911,13 @@ index 00000000..60207f9b
 +                            .flex_1()
 +                            .min_w_0()
 +                            .gap_1()
-+                            .child(div().text_sm().font_weight(FontWeight::SEMIBOLD).child(format!("{}{}. {}", if s.new { tr("جديدة: ", "New: ") } else { "" }, i + 1, s.action.title())))
-+                            .when(!place.is_empty(), |d| d.children(place.lines().map(|l| div().text_xs().text_color(p.text_secondary).child(crate::rtl::display_text(l)))))
-+                            .child(div().text_xs().text_color(p.text_secondary).child(s.action.note()))
++                            .child(div().text_sm().font_weight(FontWeight::SEMIBOLD).child(para(format!("{}{}. {}", if s.new { tr("جديدة: ", "New: ") } else { "" }, i + 1, s.action.title()))))
++                            .when(!place.is_empty(), |d| d.children(place.lines().map(|l| div().text_xs().text_color(p.text_secondary).child(own(crate::rtl::display_text(l))))))
++                            .child(div().text_xs().text_color(p.text_secondary).child(para(s.action.note())))
 +                            .when(!s.reason.is_empty(), |d| {
-+                                d.child(div().text_xs().text_color(p.text_secondary).child(qamra_assistant::say(format!("المساعد بيقول: {}", s.reason), format!("The assistant says: {}", s.reason))))
++                                d.child(div().text_xs().text_color(p.text_secondary).child(para(qamra_assistant::say(format!("المساعد بيقول: {}", s.reason), format!("The assistant says: {}", s.reason)))))
 +                            })
-+                            .when_some(if let Status::Failed(_, why) = &s.status { Some(why.clone()) } else { None }, |d, why| d.child(div().text_xs().text_color(p.danger).child(why))),
++                            .when_some(if let Status::Failed(_, why) = &s.status { Some(why.clone()) } else { None }, |d, why| d.child(div().text_xs().text_color(p.danger).child(para(why)))),
 +                    )
 +                    .child(state)
 +                    .when(waiting && self.one_by_one, |d| {
@@ -72034,7 +72040,7 @@ index 00000000..60207f9b
 +                card(p)
 +                    .child(Icon::new(icon).size(px(20.)).text_color(ink))
 +                    .child(words(e.action.title(), what, p))
-+                    .child(div().flex_shrink_0().text_xs().text_color(p.text_secondary).child(when))
++                    .child(div().flex_shrink_0().text_xs().text_color(p.text_secondary).child(para(when)))
 +                    .when(can, |d| d.child(button(("as-undo", i), tr("تراجع", "Undo"), Look::Link, true, p).on_click(cx.listener(move |v, _, _, cx| v.undo(id, None, cx))))),
 +            );
 +        }
@@ -72043,10 +72049,10 @@ index 00000000..60207f9b
 +}
 diff --git a/crates/rf-app/src/qamra/assistant/terminal.rs b/crates/rf-app/src/qamra/assistant/terminal.rs
 new file mode 100644
-index 00000000..6d848e93
+index 00000000..ad5be9d8
 --- /dev/null
 +++ b/crates/rf-app/src/qamra/assistant/terminal.rs
-@@ -0,0 +1,587 @@
+@@ -0,0 +1,588 @@
 +//! A client's own screen, drawn inside the page. What is on it is the provider's: it is drawn as it comes, never read, kept or changed.
 +//! The keys, the mouse and pasted text go to the client; links open in the browser only on a click.
 +
@@ -72062,6 +72068,7 @@ index 00000000..6d848e93
 +use qamra_assistant::typed::{self, Key, Mods, Mouse};
 +
 +use super::*;
++use crate::qamra::text::para;
 +
 +const TEXT: Pixels = px(14.);
 +/// Low enough for the client's lines and boxes to join from row to row.
@@ -72629,17 +72636,17 @@ index 00000000..6d848e93
 +                        .text_xs()
 +                        .text_color(p.text_secondary)
 +                        .child(div().flex_1().min_w_0().overflow_hidden().whitespace_nowrap().text_ellipsis().child(url))
-+                        .child(div().flex_shrink_0().child(how)),
++                        .child(div().flex_shrink_0().child(para(how))),
 +                )
 +            })
 +    }
 +}
 diff --git a/crates/rf-app/src/qamra/cleaning.rs b/crates/rf-app/src/qamra/cleaning.rs
 new file mode 100644
-index 00000000..61326e9f
+index 00000000..2aa4a828
 --- /dev/null
 +++ b/crates/rf-app/src/qamra/cleaning.rs
-@@ -0,0 +1,883 @@
+@@ -0,0 +1,884 @@
 +//! Freeing space (SC-42). A scan of the known places, a list to review, a question with the count and the size, then the Recycle
 +//! Bin; the space itself comes back when the bin is emptied, which is a question of its own. What may be touched is decided in
 +//! `qamra_clean`; this page only shows and asks.
@@ -72670,6 +72677,7 @@ index 00000000..61326e9f
 +use rf_core::Location;
 +use crate::prompt::{self, Kind};
 +use crate::theme::Palette;
++use crate::qamra::text::{Para, own, para};
 +
 +const ROW_H: f32 = 44.;
 +
@@ -73034,7 +73042,7 @@ index 00000000..61326e9f
 +            .cursor_pointer()
 +            .tab_index(0)
 +            .child(Icon::new(super::back_icon()).size(px(14.)))
-+            .child(label)
++            .child(para(label))
 +            .on_click(cx.listener(move |v, _, _, cx| {
 +                v.step = to.clone();
 +                cx.notify();
@@ -73134,7 +73142,7 @@ index 00000000..61326e9f
 +            perm = perm.child(
 +                card(p)
 +                    .child(words(tr("سلة المهملات", "Trash"), format!("{} · {}", tr("اللي فيها مش هيرجع", "What is in it won't come back"), fill(tr("{n} عنصر", "{n} items"), &[("{n}", &count(n))])), p))
-+                    .child(div().text_sm().child(size(b)))
++                    .child(div().text_sm().child(para(size(b))))
 +                    .child(button("clean-empty", tr("فضّيها", "Empty it"), Look::Danger, true, p).on_click(cx.listener(|v, _, w, cx| v.ask_and_empty(w, cx)))),
 +            );
 +        }
@@ -73156,7 +73164,7 @@ index 00000000..61326e9f
 +            .hover(|s| s.border_color(p.accent))
 +            .child(check(on, p))
 +            .child(words(name, what, p))
-+            .child(div().text_sm().flex_shrink_0().child(size(bytes)))
++            .child(div().text_sm().flex_shrink_0().child(para(size(bytes))))
 +            .on_click(cx.listener(move |v, _, _, cx| {
 +                v.toggle_group(g);
 +                cx.notify();
@@ -73180,7 +73188,7 @@ index 00000000..61326e9f
 +                        cx.notify();
 +                    })))
 +                    .child(words(about(g).0, files(picked.0), p))
-+                    .child(div().text_sm().flex_shrink_0().child(size(picked.1)))
++                    .child(div().text_sm().flex_shrink_0().child(para(size(picked.1))))
 +                    .child(button(SharedString::from(format!("clean-see-{g:?}")), tr("شوف الملفات", "See files"), Look::Link, true, p).on_click(cx.listener(move |v, _, _, cx| {
 +                        v.step = Step::Files(g);
 +                        v.scroll = UniformListScrollHandle::new();
@@ -73228,8 +73236,8 @@ index 00000000..61326e9f
 +                                .cursor_pointer()
 +                                .tab_index(0)
 +                                .child(check(on, &pal))
-+                                .child(cell(shown(&name_of(&item.path))).flex_1())
-+                                .child(cell(place).w(px(220.)).text_color(pal.text_secondary))
++                                .child(cell(own(shown(&name_of(&item.path)))).flex_1())
++                                .child(cell(own(place)).w(px(220.)).text_color(pal.text_secondary))
 +                                .child(cell(files(item.size.files)).w(px(90.)).text_color(pal.text_secondary))
 +                                .child(cell(size(item.size.bytes)).w(px(80.)))
 +                                .on_click(cx.listener(move |v, _, _, cx| {
@@ -73286,7 +73294,7 @@ index 00000000..61326e9f
 +            out = out.child(
 +                card(p)
 +                    .child(Icon::new(L::Trash).size(px(16.)).text_color(p.text_secondary))
-+                    .child(div().flex_1().text_sm().child(fill(tr("{X} في السلة", "{X} is in the trash"), &[("{X}", &size(a))])))
++                    .child(div().flex_1().text_sm().child(para(fill(tr("{X} في السلة", "{X} is in the trash"), &[("{X}", &size(a))]))))
 +                    .child(button("clean-undo", tr("تراجع", "Undo"), Look::Link, true, p).on_click(cx.listener(|v, _, _, cx| v.undo(cx)))),
 +            );
 +        }
@@ -73311,7 +73319,7 @@ index 00000000..61326e9f
 +                    let (name, place, bytes, why) = rows.get(n)?;
 +                    Some(
 +                        line(("clean-left-row", n), &pal)
-+                            .child(words(name.clone(), place.clone(), &pal).overflow_hidden())
++                            .child(words(own(name.clone()), own(place.clone()), &pal).overflow_hidden())
 +                            .child(cell(*why).w(px(260.)).text_color(pal.text_secondary))
 +                            .child(cell(size(*bytes)).w(px(80.)))
 +                            .into_any_element(),
@@ -73362,12 +73370,12 @@ index 00000000..61326e9f
 +        let out = v_flex().size_full().p_6().gap_3().child(back).child(top).child(sub(place, p)).children(self.note_line(p));
 +        if self.order.is_empty() {
 +            let t = if l.scan.cancelled { tr("البحث وقف.", "The search was stopped.") } else { tr("مفيش ملفات بالشكل ده هنا.", "There are no such files here.") };
-+            return out.child(div().text_sm().child(t)).child(row().child(other));
++            return out.child(div().text_sm().child(para(t))).child(row().child(other));
 +        }
 +        let all = self.large_ticked.len() == self.order.len();
 +        let sorter = |id: &'static str, label: &'static str, by: SortBy| {
 +            let (now, up) = self.sort;
-+            h_flex().id(id).gap_1().items_center().cursor_pointer().tab_index(0).child(label)
++            h_flex().id(id).gap_1().items_center().cursor_pointer().tab_index(0).child(para(label))
 +                .when(now == by, |d| d.child(Icon::new(if up { L::ChevronUp } else { L::ChevronDown }).size(px(12.))))
 +                .on_click(cx.listener(move |v, _, _, cx| {
 +                    let (now, up) = v.sort;
@@ -73382,7 +73390,7 @@ index 00000000..61326e9f
 +                cx.notify();
 +            })))
 +            .child(sorter("clean-by-name", tr("الاسم", "Name"), SortBy::Name).flex_1())
-+            .child(div().w(px(200.)).child(tr("المكان", "Place")))
++            .child(div().w(px(200.)).child(para(tr("المكان", "Place"))))
 +            .child(sorter("clean-by-size", tr("الحجم", "Size"), SortBy::Size).w(px(80.)))
 +            .child(sorter("clean-by-used", tr("آخر استخدام", "Last used"), SortBy::Used).w(px(120.)))
 +            .child(div().w(px(28.)));
@@ -73402,8 +73410,8 @@ index 00000000..61326e9f
 +                                .cursor_pointer()
 +                                .tab_index(0)
 +                                .child(check(v.large_ticked.contains(&i), &pal))
-+                                .child(cell(shown(&name_of(&path))).flex_1())
-+                                .child(cell(shown(&parent_of(&path))).w(px(200.)).text_color(pal.text_secondary))
++                                .child(cell(own(shown(&name_of(&path)))).flex_1())
++                                .child(cell(own(shown(&parent_of(&path)))).w(px(200.)).text_color(pal.text_secondary))
 +                                .child(cell(size(item.size.bytes)).w(px(80.)))
 +                                .child(cell(rf_core::format::date(millis(item.size.newest))).w(px(120.)).text_color(pal.text_secondary))
 +                                .on_click(cx.listener(move |v, _, _, cx| {
@@ -73445,7 +73453,7 @@ index 00000000..61326e9f
 +    }
 +
 +    fn note_line(&self, p: &Palette) -> Option<Div> {
-+        self.note.clone().map(|n| card(p).child(Icon::new(L::Info).size(px(16.)).text_color(p.text_secondary)).child(div().flex_1().text_sm().child(n)))
++        self.note.clone().map(|n| card(p).child(Icon::new(L::Info).size(px(16.)).text_color(p.text_secondary)).child(div().flex_1().text_sm().child(para(n))))
 +    }
 +}
 +
@@ -73520,15 +73528,15 @@ index 00000000..61326e9f
 +    h_flex().id(id).w_full().h(px(ROW_H)).px_3().gap_3().items_center().text_sm().border_b_1().border_color(p.divider).hover(|s| s.bg(p.hover))
 +}
 +
-+fn cell(text: impl Into<SharedString>) -> Div {
-+    div().min_w_0().overflow_hidden().whitespace_nowrap().text_ellipsis().child(text.into())
++fn cell(text: impl Into<Para>) -> Div {
++    div().min_w_0().overflow_hidden().whitespace_nowrap().text_ellipsis().child(para(text))
 +}
 diff --git a/crates/rf-app/src/qamra/cleaning/parts.rs b/crates/rf-app/src/qamra/cleaning/parts.rs
 new file mode 100644
-index 00000000..1d12d5d6
+index 00000000..ff0c4ff4
 --- /dev/null
 +++ b/crates/rf-app/src/qamra/cleaning/parts.rs
-@@ -0,0 +1,102 @@
+@@ -0,0 +1,103 @@
 +//! The pieces the cleaning and unlock pages are drawn from.
 +
 +use gpui_kit::assets::IconName as L;
@@ -73536,6 +73544,7 @@ index 00000000..1d12d5d6
 +use gpui_kit::prelude::FluentBuilder as _;
 +use gpui_kit::*;
 +
++use crate::qamra::text::{Para, para};
 +use crate::theme::{self, Palette};
 +
 +/// How a button looks.
@@ -73548,7 +73557,7 @@ index 00000000..1d12d5d6
 +    Link,
 +}
 +
-+pub fn button(id: impl Into<ElementId>, label: impl Into<SharedString>, look: Look, enabled: bool, p: &Palette) -> Stateful<Div> {
++pub fn button(id: impl Into<ElementId>, label: impl Into<Para>, look: Look, enabled: bool, p: &Palette) -> Stateful<Div> {
 +    let (fill, line, ink) = match look {
 +        Look::Primary => (p.accent, transparent_black(), p.accent_text),
 +        Look::Plain => (p.hover, p.border, p.text),
@@ -73573,7 +73582,7 @@ index 00000000..1d12d5d6
 +        .when(enabled && look == Look::Primary, |d| d.hover(|s| p.dialog_primary_hover(s)).active(|s| s.bg(p.dialog_colored_button(p.accent, true))))
 +        .when(enabled && look != Look::Primary, |d| d.hover(|s| s.bg(p.dialog_button_hover())).active(|s| s.bg(p.dialog_button_pressed())))
 +        .when(!enabled, |d| d.opacity(0.45))
-+        .child(label.into())
++        .child(para(label))
 +}
 +
 +/// The box of a choice. The row around it takes the click.
@@ -73590,16 +73599,16 @@ index 00000000..1d12d5d6
 +        .when(on, |d| d.bg(p.accent).child(Icon::new(L::Check).size(px(13.)).text_color(p.accent_text)))
 +}
 +
-+pub fn title(text: impl Into<SharedString>, p: &Palette) -> Div {
-+    div().text_lg().font_weight(FontWeight::SEMIBOLD).text_color(p.text).child(text.into())
++pub fn title(text: impl Into<Para>, p: &Palette) -> Div {
++    div().text_lg().font_weight(FontWeight::SEMIBOLD).text_color(p.text).child(para(text))
 +}
 +
-+pub fn sub(text: impl Into<SharedString>, p: &Palette) -> Div {
-+    div().text_sm().text_color(p.text_secondary).child(text.into())
++pub fn sub(text: impl Into<Para>, p: &Palette) -> Div {
++    div().text_sm().text_color(p.text_secondary).child(para(text))
 +}
 +
 +/// A title with a line under it.
-+pub fn head(a: impl Into<SharedString>, b: impl Into<SharedString>, p: &Palette) -> Div {
++pub fn head(a: impl Into<Para>, b: impl Into<Para>, p: &Palette) -> Div {
 +    v_flex().gap_1().child(title(a, p)).child(sub(b, p))
 +}
 +
@@ -73608,13 +73617,13 @@ index 00000000..1d12d5d6
 +}
 +
 +/// A name with a line of explanation, taking the room there is.
-+pub fn words(name: impl Into<SharedString>, what: impl Into<SharedString>, p: &Palette) -> Div {
++pub fn words(name: impl Into<Para>, what: impl Into<Para>, p: &Palette) -> Div {
 +    v_flex()
 +        .flex_1()
 +        .min_w_0()
 +        .gap(px(2.))
-+        .child(div().text_sm().font_weight(FontWeight::MEDIUM).text_color(p.text).child(name.into()))
-+        .child(div().text_xs().text_color(p.text_secondary).child(what.into()))
++        .child(div().text_sm().font_weight(FontWeight::MEDIUM).text_color(p.text).child(para(name)))
++        .child(div().text_xs().text_color(p.text_secondary).child(para(what)))
 +}
 +
 +pub fn row() -> Div {
@@ -73624,7 +73633,7 @@ index 00000000..1d12d5d6
 +/// A short state beside a name.
 +pub fn badge(text: &'static str, bad: bool, p: &Palette) -> Div {
 +    let ink = if bad { p.danger } else { p.text_secondary };
-+    div().flex_shrink_0().px_2().py(px(2.)).rounded(theme::RADIUS_SM).text_xs().bg(p.hover).border_1().border_color(if bad { p.danger } else { p.border }).text_color(ink).child(text)
++    div().flex_shrink_0().px_2().py(px(2.)).rounded(theme::RADIUS_SM).text_xs().bg(p.hover).border_1().border_color(if bad { p.danger } else { p.border }).text_color(ink).child(para(text))
 +}
 +
 +/// The page: everything in one column that scrolls.
@@ -73633,10 +73642,10 @@ index 00000000..1d12d5d6
 +}
 diff --git a/crates/rf-app/src/qamra/editor.rs b/crates/rf-app/src/qamra/editor.rs
 new file mode 100644
-index 00000000..31690346
+index 00000000..f90bc4c7
 --- /dev/null
 +++ b/crates/rf-app/src/qamra/editor.rs
-@@ -0,0 +1,662 @@
+@@ -0,0 +1,663 @@
 +//! The screenshot editor's page (SC-70, SC-71): take a picture, or open or paste one; mark it; copy it, save it as a picture or a PDF, or
 +//! keep a copy whose marks can be changed later. The document and the drawing are in `qamra-capture`.
 +//!
@@ -73664,6 +73673,7 @@ index 00000000..31690346
 +use crate::folder_view::{FolderEvent, FolderView};
 +use crate::prompt;
 +use crate::theme::{self, Palette};
++use crate::qamra::text::para;
 +use canvas::{Canvas, CanvasEvent, Tool};
 +
 +/// An edit that was not saved when its page went, for the next time the page opens in this run of the program.
@@ -74113,7 +74123,7 @@ index 00000000..31690346
 +    }
 +
 +    fn told(&self, p: &Palette) -> Option<Div> {
-+        self.note.clone().map(|n| card(p).child(Icon::new(L::Info).size(px(16.)).text_color(p.text_secondary)).child(div().flex_1().text_sm().child(n)))
++        self.note.clone().map(|n| card(p).child(Icon::new(L::Info).size(px(16.)).text_color(p.text_secondary)).child(div().flex_1().text_sm().child(para(n))))
 +    }
 +
 +    fn arrived(&self, p: &Palette, cx: &mut Context<Self>) -> Option<Div> {
@@ -74121,7 +74131,7 @@ index 00000000..31690346
 +        Some(
 +            card(p)
 +                .child(Icon::new(L::Image).size(px(16.)).text_color(p.text_secondary))
-+                .child(div().flex_1().text_sm().child(tr("وصلت لقطة جديدة، ولقطتك دي لسه ما اتحفظتش.", "A new capture arrived, and this one is not saved yet.")))
++                .child(div().flex_1().text_sm().child(para(tr("وصلت لقطة جديدة، ولقطتك دي لسه ما اتحفظتش.", "A new capture arrived, and this one is not saved yet."))))
 +                .child(button("ed-arrived", tr("افتح الجديدة", "Open the new one"), Look::Plain, true, p).on_click(cx.listener(|v, _, w, cx| {
 +                    v.unless_unsaved(w, cx, |v, _, cx| {
 +                        if let Some(p) = v.waiting.take() {
@@ -74157,14 +74167,14 @@ index 00000000..31690346
 +            .child(title(tr("احفظ اللقطة", "Save the capture"), p))
 +            .when(hides && !editable, |d| d.child(sub(tr("الطمس هيبقى نهائي في الصورة اللي هتتحفظ.", "Blurring is permanent in the saved image."), p)))
 +            .when(hides && editable, |d| {
-+                d.child(card(p).border_color(p.danger).child(Icon::new(L::TriangleAlert).size(px(18.)).text_color(p.danger)).child(div().flex_1().text_sm().child(tr(
++                d.child(card(p).border_color(p.danger).child(Icon::new(L::TriangleAlert).size(px(18.)).text_color(p.danger)).child(div().flex_1().text_sm().child(para(tr(
 +                    "النسخة دي فيها الأصل من غير طمس. ما تبعتهاش لحد.",
 +                    "This copy contains the unblurred original. Don't share it.",
-+                ))))
++                )))))
 +            })
-+            .child(v_flex().gap_1().child(div().text_sm().child(tr("الاسم", "Name"))).child(crate::text_menu::input(&e.name)).child(sub(tr("هيتحفظ في الصور", "Saved in Pictures"), p)))
++            .child(v_flex().gap_1().child(div().text_sm().child(para(tr("الاسم", "Name")))).child(crate::text_menu::input(&e.name)).child(sub(tr("هيتحفظ في الصور", "Saved in Pictures"), p)))
 +            .child(h_flex().w_full().gap_3().flex_wrap().children(cards))
-+            .when(e.failed, |d| d.child(div().text_sm().text_color(p.danger).child(tr("ما عرفناش نحفظ. لقطتك لسه هنا، جرّب تاني.", "It could not be saved. Your capture is still here, so try again."))))
++            .when(e.failed, |d| d.child(div().text_sm().text_color(p.danger).child(para(tr("ما عرفناش نحفظ. لقطتك لسه هنا، جرّب تاني.", "It could not be saved. Your capture is still here, so try again.")))))
 +            .child(
 +                row()
 +                    .child(
@@ -74193,7 +74203,7 @@ index 00000000..31690346
 +            .border_1()
 +            .border_color(if on { p.selection_border } else { transparent_black() })
 +            .when(on, |d| d.bg(p.selection).font_weight(FontWeight::SEMIBOLD))
-+            .child(label)
++            .child(para(label))
 +            .when_some((!on).then(|| other.take()).flatten(), |d, go| d.cursor_pointer().tab_index(0).hover(move |s| s.bg(hover)).on_click(go))
 +    };
 +    h_flex().gap_1().child(tab(Page::Editor, "cap-tab-editor", tr("اللقطات", "Screenshots"))).child(tab(Page::Steps, "cap-tab-steps", tr("مسجّل الخطوات", "Step recorder")))
@@ -74301,10 +74311,10 @@ index 00000000..31690346
 +}
 diff --git a/crates/rf-app/src/qamra/editor/canvas.rs b/crates/rf-app/src/qamra/editor/canvas.rs
 new file mode 100644
-index 00000000..b8901804
+index 00000000..d681a02f
 --- /dev/null
 +++ b/crates/rf-app/src/qamra/editor/canvas.rs
-@@ -0,0 +1,1091 @@
+@@ -0,0 +1,1092 @@
 +//! The editor's tools and its picture, as a view of its own: the editor page shows it, and so does the review of recorded steps.
 +//!
 +//! What is on the screen is drawn by the crate that writes the file (`qamra_capture::render`), at the size it is shown, on a worker: the
@@ -74326,6 +74336,7 @@ index 00000000..b8901804
 +use crate::actions::{BackspaceBack, ClearSelection, CopyItems, DeleteItems, PasteItems, Redo, SelectLeft, SelectNext, SelectPrev, SelectRight, Undo, ZoomIn, ZoomOut};
 +use crate::prompt;
 +use crate::theme::{self, Palette};
++use crate::qamra::text::para;
 +
 +#[derive(Clone, Copy, PartialEq, Eq, Debug)]
 +pub enum Tool {
@@ -75133,7 +75144,7 @@ index 00000000..b8901804
 +        let row = h_flex().min_h(px(34.)).gap_2().items_center().flex_wrap().text_sm().text_color(p.text_secondary);
 +        if self.tool == Tool::Crop {
 +            return row
-+                .child(tr("اسحب على الجزء اللي عايز تسيبه.", "Drag over the part to keep."))
++                .child(para(tr("اسحب على الجزء اللي عايز تسيبه.", "Drag over the part to keep.")))
 +                .child(button("ed-crop-now", tr("قص", "Crop"), Look::Primary, self.crop.is_some(), p).when(self.crop.is_some(), |d| d.on_click(cx.listener(|v, _, _, cx| v.crop_now(cx)))))
 +                .when(self.editor.doc().crop.is_some(), |d| d.child(button("ed-uncrop", tr("رجّع الصورة كلها", "Show the whole picture"), Look::Plain, true, p).on_click(cx.listener(|v, _, _, cx| v.uncrop(cx)))));
 +        }
@@ -75147,7 +75158,7 @@ index 00000000..b8901804
 +        }
 +        let inks = chosen.map_or(self.tool != Tool::Select, |o| !matches!(o.shape, Shape::Image { .. }));
 +        if !inks {
-+            return row.child(if chosen.is_some() { tr("اسحب الصورة لمكانها، أو كبّرها من الأركان.", "Drag the picture into place, or size it by its corners.") } else { tr("اختار أداة، أو دوس على حاجة رسمتها عشان تعدّلها.", "Take a tool, or click something you drew to change it.") });
++            return row.child(para(if chosen.is_some() { tr("اسحب الصورة لمكانها، أو كبّرها من الأركان.", "Drag the picture into place, or size it by its corners.") } else { tr("اختار أداة، أو دوس على حاجة رسمتها عشان تعدّلها.", "Take a tool, or click something you drew to change it.") }));
 +        }
 +        let color = chosen.map_or(self.color, |o| o.color);
 +        let ring = p.text;
@@ -75203,7 +75214,7 @@ index 00000000..b8901804
 +                        .cursor_pointer()
 +                        .tab_index(0)
 +                        .child(super::super::cleaning::parts::check(boxed, p))
-+                        .child(tr("جوه برواز", "In a box"))
++                        .child(para(tr("جوه برواز", "In a box")))
 +                        .on_click(cx.listener(move |v, _, _, cx| v.set_boxed(!boxed, cx))),
 +                )
 +            })
@@ -75310,13 +75321,13 @@ index 00000000..b8901804
 +    fn note(&self, p: &Palette, cx: &mut Context<Self>) -> Option<AnyElement> {
 +        use super::super::cleaning::parts::{badge, card, words};
 +        Some(match self.note.as_ref()? {
-+            Note::Said(s) => card(p).child(Icon::new(L::Check).size(px(16.)).text_color(p.accent)).child(div().flex_1().text_sm().child(*s)).into_any_element(),
-+            Note::Failed(s) => card(p).child(Icon::new(L::CircleAlert).size(px(16.)).text_color(p.danger)).child(div().flex_1().text_sm().child(*s)).into_any_element(),
++            Note::Said(s) => card(p).child(Icon::new(L::Check).size(px(16.)).text_color(p.accent)).child(div().flex_1().text_sm().child(para(*s))).into_any_element(),
++            Note::Failed(s) => card(p).child(Icon::new(L::CircleAlert).size(px(16.)).text_color(p.danger)).child(div().flex_1().text_sm().child(para(*s))).into_any_element(),
 +            Note::Read(text) => {
 +                let text = text.clone();
 +                card(p)
 +                    .child(Icon::new(L::Check).size(px(16.)).text_color(p.accent))
-+                    .child(div().flex_1().text_sm().child(tr("النص اتنسخ", "Text copied")))
++                    .child(div().flex_1().text_sm().child(para(tr("النص اتنسخ", "Text copied"))))
 +                    .child(button("ed-see", tr("شوفه", "See it"), Look::Link, true, p).on_click(cx.listener(move |_, _, w, cx| prompt::notice(tr("النص اللي في الصورة", "The text in the image"), text.clone(), w, cx))))
 +                    .into_any_element()
 +            }
@@ -75388,20 +75399,20 @@ index 00000000..b8901804
 +            .child(self.options(&p, cx))
 +            .child(self.stage(&p, cx))
 +            .when(hides, |d| {
-+                d.child(div().text_xs().text_color(p.text_secondary).child(tr(
++                d.child(div().text_xs().text_color(p.text_secondary).child(para(tr(
 +                    "الطمس بيتطبق نهائي في الصورة اللي هتطلعها. النسخة القابلة للتعديل فيها الأصل، فما تبعتهاش.",
 +                    "Blurring is permanent in the exported image. The editable copy keeps the original, so do not share it.",
-+                )))
++                ))))
 +            })
 +            .children(self.note(&p, cx))
 +    }
 +}
 diff --git a/crates/rf-app/src/qamra/look.rs b/crates/rf-app/src/qamra/look.rs
 new file mode 100644
-index 00000000..afbb5f92
+index 00000000..d79bd34e
 --- /dev/null
 +++ b/crates/rf-app/src/qamra/look.rs
-@@ -0,0 +1,1221 @@
+@@ -0,0 +1,1220 @@
 +//! Icons and themes (SC-91), and a company's own theme from its logo, its colours or a document (SC-07). The original look is the
 +//! default: nothing changes until the user applies something, and one press brings the original back. The work is `qamra_look`.
 +
@@ -75431,6 +75442,7 @@ index 00000000..afbb5f92
 +use crate::folder_view::FolderView;
 +use crate::settings::{self, IconThemePref, Settings};
 +use crate::theme::{self, Palette};
++use crate::qamra::text::{own, para};
 +
 +const TILE_PX: u32 = 96;
 +
@@ -76086,9 +76098,6 @@ index 00000000..afbb5f92
 +        ));
 +        let later = [("lk-qamra", tr("قمرة", "Qamra")), ("lk-simple", tr("بسيطة", "Simple")), ("lk-3d", tr("ملونة 3D", "Colour 3D"))]
 +            .map(|(id, name)| self.choice_card(id, name, soon, None, false, true, p, cx, |_, _, _| {}));
-+        // (the setup shows first what can be chosen now)
-+        let (first, last) = if self.bare { (Vec::new(), Vec::from(later)) } else { (Vec::from(later), Vec::new()) };
-+        cards = cards.children(first);
 +        for which in pack::ALL {
 +            let art = self.small.get(which.folder()).map(|i| img_of(i, 36.));
 +            let id = match which {
@@ -76110,7 +76119,8 @@ index 00000000..afbb5f92
 +            cx,
 +            move |v, _, cx| v.go(if has { Part::Saved } else { Part::Give }, cx),
 +        ));
-+        cards = cards.children(last);
++        // (what can be chosen now comes first)
++        cards = cards.children(later);
 +        let link = button("lk-more", tr("اللغة والألوان والحركة", "Language, mode and motion"), Look::Link, true, p).on_click(|_, _, cx| {
 +            crate::settings_view::open_page(crate::settings_view::Page::Appearance, cx);
 +            crate::workspace::show_settings(cx);
@@ -76137,7 +76147,7 @@ index 00000000..afbb5f92
 +                    .border_1()
 +                    .border_color(p.accent)
 +                    .child(Icon::new(L::Check).size(px(18.)).text_color(p.accent))
-+                    .child(div().flex_1().text_sm().child(text))
++                    .child(div().flex_1().text_sm().child(para(text)))
 +                    .child(button("lk-undo", tr("ارجع للأصل", "Go back"), Look::Link, true, p).on_click(cx.listener(|v, _, w, cx| v.restore(w, cx))))
 +            }))
 +    }
@@ -76155,7 +76165,7 @@ index 00000000..afbb5f92
 +                        .rounded(theme::RADIUS_SM)
 +                        .bg(p.hover)
 +                        .child(picture(all.get(i).and_then(Option::as_ref), 48., p))
-+                        .child(div().text_xs().text_color(p.text_secondary).child(shown_name(i))),
++                        .child(div().text_xs().text_color(p.text_secondary).child(own(shown_name(i)))),
 +                );
 +            }
 +            v_flex()
@@ -76167,7 +76177,7 @@ index 00000000..afbb5f92
 +                .bg(p.card_bg)
 +                .border_1()
 +                .border_color(p.border)
-+                .child(div().text_sm().font_weight(FontWeight::SEMIBOLD).child(label))
++                .child(div().text_sm().font_weight(FontWeight::SEMIBOLD).child(para(label)))
 +                .child(out)
 +        };
 +        let free = !self.busy;
@@ -76204,7 +76214,7 @@ index 00000000..afbb5f92
 +            .cursor_pointer()
 +            .tab_index(0)
 +            .child(check(self.draft.rights, p))
-+            .child(div().text_sm().child(tr("من حقي أستخدم اللوجو ده", "I have the right to use this logo")))
++            .child(div().text_sm().child(para(tr("من حقي أستخدم اللوجو ده", "I have the right to use this logo"))))
 +            .on_click(cx.listener(|v, _, _, cx| {
 +                v.draft.rights = !v.draft.rights;
 +                cx.notify();
@@ -76233,8 +76243,8 @@ index 00000000..afbb5f92
 +            .border_color(p.border)
 +            .bg(p.card_bg)
 +            .child(Icon::new(L::Upload).size(px(24.)).text_color(p.text_secondary))
-+            .child(div().text_sm().font_weight(FontWeight::MEDIUM).child(tr("اسحب ملف هنا", "Drop a file here")))
-+            .child(div().text_xs().text_color(p.text_secondary).child(tr("لوجو SVG أو PNG، أو مستند PDF أو Word أو PowerPoint.", "SVG or PNG logo, or a PDF, Word or PowerPoint document.")))
++            .child(div().text_sm().font_weight(FontWeight::MEDIUM).child(para(tr("اسحب ملف هنا", "Drop a file here"))))
++            .child(div().text_xs().text_color(p.text_secondary).child(para(tr("لوجو SVG أو PNG، أو مستند PDF أو Word أو PowerPoint.", "SVG or PNG logo, or a PDF, Word or PowerPoint document."))))
 +            .child(button("lk-file", tr("اختار ملف", "Choose a file"), Look::Plain, true, p).on_click(cx.listener(|_, _, w, cx| ask_open(false, w, cx))));
 +        v_flex()
 +            .gap_4()
@@ -76247,13 +76257,13 @@ index 00000000..afbb5f92
 +            .child(
 +                v_flex()
 +                    .gap_2()
-+                    .child(div().text_sm().font_weight(FontWeight::MEDIUM).child(tr("أو اكتب ألوانك", "Or type your colours")))
++                    .child(div().text_sm().font_weight(FontWeight::MEDIUM).child(para(tr("أو اكتب ألوانك", "Or type your colours"))))
 +                    .child(crate::prompt::text_box(&self.typed, false, None, if !empty && !some { p.danger } else { p.border }, p))
-+                    .child(div().text_xs().text_color(p.text_secondary).child(if !empty && !some {
++                    .child(div().text_xs().text_color(p.text_secondary).child(para(if !empty && !some {
 +                        tr("ملقيناش لون في اللي كتبته.", "We found no colour in what you typed.")
 +                    } else {
 +                        tr("زي \u{2066}#1F6B4A\u{2069}، أو RGB أو CMYK، أو وصف زي: كحلي ودهبي", "For example #1F6B4A, or RGB or CMYK, or words like: navy and gold")
-+                    })),
++                    }))),
 +            )
 +            .child(row().child(button("lk-ready", tr("اختار من لوحات جاهزة", "Pick a ready palette"), Look::Link, true, p).on_click(cx.listener(|v, _, _, cx| v.go(Part::Palettes, cx)))))
 +            .child(self.rights(p, cx))
@@ -76296,9 +76306,9 @@ index 00000000..afbb5f92
 +                    .border_1()
 +                    .border_color(p.border)
 +                    .child(div().w_full().h(px(56.)).rounded(theme::RADIUS_SM).border_1().border_color(p.border).when_some(c, |d, c| d.bg(hsla(c))))
-+                    .child(div().text_sm().font_weight(FontWeight::MEDIUM).child(name))
++                    .child(div().text_sm().font_weight(FontWeight::MEDIUM).child(para(name)))
 +                    .child(crate::prompt::text_box(&self.codes[i], false, None, if c.is_none() { p.danger } else { p.border }, p))
-+                    .children(self.draft.sources.map(|s| div().text_xs().text_color(p.text_secondary).child(source_text(s[i])))),
++                    .children(self.draft.sources.map(|s| div().text_xs().text_color(p.text_secondary).child(para(source_text(s[i]))))),
 +            );
 +        }
 +        let missing = self.missing(cx);
@@ -76310,7 +76320,7 @@ index 00000000..afbb5f92
 +            .child(
 +                v_flex()
 +                    .gap_2()
-+                    .child(div().text_sm().font_weight(FontWeight::MEDIUM).child(tr("اسم الثيم", "Theme name")))
++                    .child(div().text_sm().font_weight(FontWeight::MEDIUM).child(para(tr("اسم الثيم", "Theme name"))))
 +                    .child(crate::prompt::text_box(&self.name, false, None, p.border, p)),
 +            )
 +            .child(colors)
@@ -76412,9 +76422,9 @@ index 00000000..afbb5f92
 +            .bg(hsla(t.window))
 +            .border_1()
 +            .border_color(hsla(t.line))
-+            .child(div().text_sm().font_weight(FontWeight::SEMIBOLD).text_color(hsla(t.text)).child(name))
++            .child(div().text_sm().font_weight(FontWeight::SEMIBOLD).text_color(hsla(t.text)).child(para(name)))
 +            .child(h_flex().w_full().gap_3().p_3().rounded(theme::RADIUS_SM).bg(hsla(t.surface)).children((0..4).map(|i| picture(self.icons.get(i).and_then(Option::as_ref), 48., p))))
-+            .child(div().text_sm().text_color(hsla(t.text2)).child(tr("كلام عادي على خلفية الثيم", "Normal text on the theme's background")))
++            .child(div().text_sm().text_color(hsla(t.text2)).child(para(tr("كلام عادي على خلفية الثيم", "Normal text on the theme's background"))))
 +            .child(
 +                h_flex().child(
 +                    div()
@@ -76424,7 +76434,7 @@ index 00000000..afbb5f92
 +                        .bg(hsla(t.accent))
 +                        .text_sm()
 +                        .text_color(hsla(t.on_accent))
-+                        .child(tr("زرار بلون الشركة", "Button in your colour")),
++                        .child(para(tr("زرار بلون الشركة", "Button in your colour"))),
 +                ),
 +            )
 +    }
@@ -76435,7 +76445,7 @@ index 00000000..afbb5f92
 +        let good = brand::all_readable(&t);
 +        let missing = self.missing(cx);
 +        let ok = missing.is_none() && !self.busy;
-+        let fixes: Vec<Div> = t.fixes.iter().map(|f| div().text_xs().text_color(p.text_secondary).child(fix_text(f))).collect();
++        let fixes: Vec<Div> = t.fixes.iter().map(|f| div().text_xs().text_color(p.text_secondary).child(para(fix_text(f)))).collect();
 +        v_flex()
 +            .gap_4()
 +            .child(head(tr("كده هيبقى شكل قمرة", "This is how Qamra will look"), tr("مفيش حاجة اتحفظت لسه.", "Nothing is saved yet."), p))
@@ -76457,7 +76467,7 @@ index 00000000..afbb5f92
 +                                .flex_1()
 +                                .min_w_0()
 +                                .gap_1()
-+                                .child(div().text_sm().font_weight(FontWeight::MEDIUM).child(tr("الكلام مقروء على كل الألوان", "Text is readable on every colour")))
++                                .child(div().text_sm().font_weight(FontWeight::MEDIUM).child(para(tr("الكلام مقروء على كل الألوان", "Text is readable on every colour"))))
 +                                .children(fixes),
 +                        )
 +                        .child(super::cleaning::parts::badge(tr("تمام", "Good"), false, p)),
@@ -76607,7 +76617,7 @@ index 00000000..afbb5f92
 +            Part::Theme => self.theme_page(&p, cx),
 +            Part::Saved => self.saved(&p, cx),
 +        };
-+        let note = self.note.clone().map(|n| div().text_sm().text_color(p.text).px_4().py_3().rounded(theme::RADIUS_SM).bg(p.card_bg).border_1().border_color(p.border).child(n));
++        let note = self.note.clone().map(|n| div().text_sm().text_color(p.text).px_4().py_3().rounded(theme::RADIUS_SM).bg(p.card_bg).border_1().border_color(p.border).child(para(n)));
 +        let over = p.selection;
 +        let inner = v_flex().children(note).child(inner);
 +        // (the setup's own window scrolls)
@@ -76908,10 +76918,10 @@ index 00000000..1253b237
 +}
 diff --git a/crates/rf-app/src/qamra/mod.rs b/crates/rf-app/src/qamra/mod.rs
 new file mode 100644
-index 00000000..7e0d7443
+index 00000000..ce004a90
 --- /dev/null
 +++ b/crates/rf-app/src/qamra/mod.rs
-@@ -0,0 +1,88 @@
+@@ -0,0 +1,90 @@
 +//! The pages Qamra adds to the files window (`Location::Qamra`). Each lives in a module of its own beside this one.
 +
 +mod apps;
@@ -76921,6 +76931,7 @@ index 00000000..7e0d7443
 +mod look;
 +mod setup;
 +mod steps;
++pub(crate) mod text;
 +mod typing;
 +mod unlock;
 +pub mod window;
@@ -76941,6 +76952,7 @@ index 00000000..7e0d7443
 +
 +use crate::folder_view::FolderView;
 +use crate::theme::Palette;
++use self::text::para;
 +
 +/// The sidebar's, the tab's and the menu's icon of a page.
 +pub fn icon(page: Page) -> L {
@@ -76996,16 +77008,16 @@ index 00000000..7e0d7443
 +        let p = Palette::for_window(window);
 +        div().size_full().flex().flex_col().items_center().justify_center().gap_2().p_4()
 +            .child(Icon::new(icon(self.0)).size(px(32.)).text_color(p.text_tertiary))
-+            .child(div().text_base().font_weight(FontWeight::SEMIBOLD).text_color(p.text).child(self.0.title()))
-+            .child(div().text_sm().text_color(p.text_secondary).child(tr("الميزة دي لسه بتتبني، ومش شغالة في نسخة التجربة دي.", "This feature is still being built. It does not work in this test version.")))
++            .child(div().text_base().font_weight(FontWeight::SEMIBOLD).text_color(p.text).child(para(self.0.title())))
++            .child(div().text_sm().text_color(p.text_secondary).child(para(tr("الميزة دي لسه بتتبني، ومش شغالة في نسخة التجربة دي.", "This feature is still being built. It does not work in this test version."))))
 +    }
 +}
 diff --git a/crates/rf-app/src/qamra/setup.rs b/crates/rf-app/src/qamra/setup.rs
 new file mode 100644
-index 00000000..71eea1c3
+index 00000000..a2417480
 --- /dev/null
 +++ b/crates/rf-app/src/qamra/setup.rs
-@@ -0,0 +1,704 @@
+@@ -0,0 +1,705 @@
 +//! The welcome and setup (SC-01 to SC-07), in a window of its own, once on the first start and again from Settings. Every step can be
 +//! skipped, and going through without choosing anything changes nothing. The icons and the company theme are the look page's own
 +//! ([`super::look`]), linking an account is the assistant's ([`super::assistant`]).
@@ -77026,6 +77038,7 @@ index 00000000..71eea1c3
 +use crate::i18n::Lang;
 +use crate::settings::{self, Settings, ThemePref};
 +use crate::theme::Palette;
++use crate::qamra::text::{Para, para};
 +
 +/// There once the setup has been shown.
 +fn seen_file() -> Option<PathBuf> {
@@ -77300,18 +77313,18 @@ index 00000000..71eea1c3
 +                        .text_sm()
 +                        .when(mark == Mark::Now, |d| d.font_weight(FontWeight::MEDIUM))
 +                        .text_color(if mark == Mark::Now { p.text } else { p.text_secondary })
-+                        .child(label),
++                        .child(para(label)),
 +                ),
 +            );
 +        }
 +        row
 +    }
 +
-+    fn heading(a: impl Into<SharedString>, b: impl Into<SharedString>, p: &Palette) -> Div {
++    fn heading(a: impl Into<Para>, b: impl Into<Para>, p: &Palette) -> Div {
 +        v_flex()
 +            .gap_2()
-+            .child(div().text_size(px(30.)).line_height(px(40.)).font_weight(FontWeight::SEMIBOLD).text_color(p.text).child(a.into()))
-+            .child(div().text_base().text_color(p.text_secondary).child(b.into()))
++            .child(div().text_size(px(30.)).line_height(px(40.)).font_weight(FontWeight::SEMIBOLD).text_color(p.text).child(para(a)))
++            .child(div().text_base().text_color(p.text_secondary).child(para(b)))
 +    }
 +
 +    /// A card of which one is chosen.
@@ -77532,7 +77545,7 @@ index 00000000..71eea1c3
 +                        .cursor_pointer()
 +                        .tab_index(0)
 +                        .child(check(adult, p))
-+                        .child(div().text_sm().child(tr("عندي 18 سنة أو أكتر", "I am 18 or older")))
++                        .child(div().text_sm().child(para(tr("عندي 18 سنة أو أكتر", "I am 18 or older"))))
 +                        .on_click(cx.listener(move |v, _, _, cx| {
 +                            if let Some((a, _)) = &v.assistant {
 +                                a.clone().update(cx, |a, cx| a.set_adult(!adult, cx));
@@ -77610,8 +77623,8 @@ index 00000000..71eea1c3
 +                    .border_1()
 +                    .border_color(p.border)
 +                    .child(Icon::new(icon).size(px(24.)).text_color(p.accent))
-+                    .child(div().text_base().font_weight(FontWeight::SEMIBOLD).text_color(p.text).child(name))
-+                    .child(div().flex_1().text_sm().text_color(p.text_secondary).child(about))
++                    .child(div().text_base().font_weight(FontWeight::SEMIBOLD).text_color(p.text).child(para(name)))
++                    .child(div().flex_1().text_sm().text_color(p.text_secondary).child(para(about)))
 +                    .child(h_flex().child(button(id, label, Look::Plain, true, p).on_click(cx.listener(move |v, _, w, cx| v.first_task(page, w, cx))))),
 +            );
 +        }
@@ -77712,10 +77725,10 @@ index 00000000..71eea1c3
 +}
 diff --git a/crates/rf-app/src/qamra/steps.rs b/crates/rf-app/src/qamra/steps.rs
 new file mode 100644
-index 00000000..5fa98c3d
+index 00000000..fc759886
 --- /dev/null
 +++ b/crates/rf-app/src/qamra/steps.rs
-@@ -0,0 +1,477 @@
+@@ -0,0 +1,478 @@
 +//! The step recorder's page (SC-72 to SC-74): start, review, export. The recording and the files are in `qamra-capture`; the bar that
 +//! stays on top while it records is in `bar`.
 +
@@ -77739,6 +77752,7 @@ index 00000000..5fa98c3d
 +use crate::folder_view::{FolderEvent, FolderView};
 +use crate::prompt;
 +use crate::theme::Palette;
++use crate::qamra::text::{own, para};
 +use bar::Rec;
 +use review::ReviewView;
 +
@@ -78035,8 +78049,8 @@ index 00000000..5fa98c3d
 +                    .cursor_pointer()
 +                    .tab_index(0)
 +                    .child(check(chosen, p))
-+                    .child(div().flex_1().text_sm().child(a.name.clone()))
-+                    .child(div().text_xs().text_color(p.text_secondary).child(a.exe.clone()))
++                    .child(div().flex_1().text_sm().child(own(a.name.clone())))
++                    .child(div().text_xs().text_color(p.text_secondary).child(own(a.exe.clone())))
 +                    .on_click(cx.listener(move |v, _, _, cx| {
 +                        let app = app.clone();
 +                        v.change_ignored(
@@ -78061,7 +78075,7 @@ index 00000000..5fa98c3d
 +                    .border_color(p.border)
 +                    .rounded(crate::theme::RADIUS_SM)
 +                    .children(rows)
-+                    .when(empty, |d| d.child(div().p_4().text_sm().text_color(p.text_secondary).child(tr("مفيش برامج مفتوحة دلوقتي.", "No other apps are open now."))))
++                    .when(empty, |d| d.child(div().p_4().text_sm().text_color(p.text_secondary).child(para(tr("مفيش برامج مفتوحة دلوقتي.", "No other apps are open now.")))))
 +                    .into_any_element(),
 +            );
 +        }
@@ -78134,7 +78148,7 @@ index 00000000..5fa98c3d
 +                    super::window::go(&v.folder, FolderEvent::OpenInFrontTab(Location::Qamra(Page::Editor)), cx);
 +                }),
 +            ))
-+            .children(self.note.clone().map(|n| card(p).child(Icon::new(L::Info).size(px(16.)).text_color(p.text_secondary)).child(div().flex_1().text_sm().child(n))))
++            .children(self.note.clone().map(|n| card(p).child(Icon::new(L::Info).size(px(16.)).text_color(p.text_secondary)).child(div().flex_1().text_sm().child(para(n)))))
 +            .children(self.list.iter().find(|s| s.recovered).map(|s| self.recovered(s, p, cx)))
 +            .child(head(tr("اعملها مرة، وخد الدليل", "Do it once, get the guide"), tr("كل ضغطة بتتحول لخطوة بلقطة ووصف.", "Each click becomes a step with a picture and a description."), p))
 +            .child(
@@ -78195,10 +78209,10 @@ index 00000000..5fa98c3d
 +}
 diff --git a/crates/rf-app/src/qamra/steps/bar.rs b/crates/rf-app/src/qamra/steps/bar.rs
 new file mode 100644
-index 00000000..09c8dbfb
+index 00000000..14d12041
 --- /dev/null
 +++ b/crates/rf-app/src/qamra/steps/bar.rs
-@@ -0,0 +1,247 @@
+@@ -0,0 +1,248 @@
 +//! The recording that runs now and its bar: a small window above everything that says so, counts, pauses and ends. The recording belongs
 +//! to the program, not to the page: the page's tab can be closed and the bar stays.
 +
@@ -78215,6 +78229,7 @@ index 00000000..09c8dbfb
 +use super::super::cleaning::parts::{Look, button};
 +use super::counted;
 +use crate::theme::Palette;
++use crate::qamra::text::para;
 +
 +/// What the page watches.
 +#[derive(Default)]
@@ -78435,7 +78450,7 @@ index 00000000..09c8dbfb
 +            }))
 +            .on_mouse_up(MouseButton::Left, cx.listener(|v, _, _, _| v.held = None))
 +            .child(Icon::new(if paused { L::Pause } else { L::CircleDot }).size(px(18.)).text_color(ink))
-+            .child(v_flex().flex_1().min_w_0().child(div().text_sm().font_weight(FontWeight::SEMIBOLD).truncate().child(a)).child(div().text_xs().text_color(p.text_secondary).truncate().child(b)))
++            .child(v_flex().flex_1().min_w_0().child(div().text_sm().font_weight(FontWeight::SEMIBOLD).truncate().child(para(a))).child(div().text_xs().text_color(p.text_secondary).truncate().child(para(b))))
 +            .children(running.then(|| {
 +                let label = if paused { tr("كمّل", "Resume") } else { tr("وقّف مؤقتًا", "Pause") };
 +                button("rec-pause", label, Look::Plain, true, &p).on_click(cx.listener(move |_, _, _, cx| {
@@ -78448,10 +78463,10 @@ index 00000000..09c8dbfb
 +}
 diff --git a/crates/rf-app/src/qamra/steps/review.rs b/crates/rf-app/src/qamra/steps/review.rs
 new file mode 100644
-index 00000000..51b692bd
+index 00000000..85e06cd5
 --- /dev/null
 +++ b/crates/rf-app/src/qamra/steps/review.rs
-@@ -0,0 +1,843 @@
+@@ -0,0 +1,844 @@
 +//! The review of a recording (SC-73) and its export (SC-74). Every change is saved at once; the words and the pictures' marks are what
 +//! changes, the pictures as they were taken stay in the recording's folder until the review is left.
 +
@@ -78482,6 +78497,7 @@ index 00000000..51b692bd
 +use crate::fluent_menu::{self, Item, Menu, MenuIcon};
 +use crate::prompt;
 +use crate::theme::{self, Palette};
++use crate::qamra::text::para;
 +
 +/// The thumbnail's width on the screen.
 +const THUMB: f32 = 125.;
@@ -78989,11 +79005,11 @@ index 00000000..51b692bd
 +            .text_sm()
 +            .text_color(p.accent)
 +            .child(Icon::new(super::super::back_icon()).size(px(16.)).text_color(p.accent))
-+            .child(label)
++            .child(para(label))
 +    }
 +
 +    fn told(&self, p: &Palette) -> Option<Div> {
-+        self.note.clone().map(|n| card(p).child(Icon::new(L::CircleAlert).size(px(16.)).text_color(p.danger)).child(div().flex_1().text_sm().child(n)))
++        self.note.clone().map(|n| card(p).child(Icon::new(L::CircleAlert).size(px(16.)).text_color(p.danger)).child(div().flex_1().text_sm().child(para(n))))
 +    }
 +
 +    fn step_card(&self, i: usize, s: &Step, p: &Palette, cx: &mut Context<Self>) -> Stateful<Div> {
@@ -79004,7 +79020,7 @@ index 00000000..51b692bd
 +            (Some(_), Some((_, Some(i)))) => gpui_kit::img(ImageSource::Render(i.clone())).size_full().object_fit(ObjectFit::Contain).into_any_element(),
 +            (Some(_), Some((_, None))) => Icon::new(L::ImageOff).size(px(18.)).text_color(p.danger).into_any_element(),
 +            (Some(_), None) => Icon::new(L::Image).size(px(18.)).text_color(p.text_tertiary).into_any_element(),
-+            (None, _) => div().px_2().text_xs().text_center().text_color(p.text_secondary).child(tr("من غير صورة", "No picture")).into_any_element(),
++            (None, _) => div().px_2().text_xs().text_center().text_color(p.text_secondary).child(para(tr("من غير صورة", "No picture"))).into_any_element(),
 +        };
 +        let why = s.no_picture.filter(|_| s.shot.is_none()).map(|w| match w {
 +            NoPicture::Unsure => tr("ما أخدناش لقطة: ما قدرناش نتأكد إن مفيش باسورد ظاهر.", "No picture was taken: we could not be sure that no password was showing."),
@@ -79064,9 +79080,9 @@ index 00000000..51b692bd
 +                    .flex_1()
 +                    .min_w_0()
 +                    .gap_1()
-+                    .child(div().text_sm().font_weight(FontWeight::SEMIBOLD).child(s.title.clone()))
-+                    .when(!s.detail.is_empty(), |d| d.child(div().text_sm().text_color(p.text_secondary).child(s.detail.clone())))
-+                    .children(why.map(|w| div().text_xs().text_color(p.text_secondary).child(w))),
++                    .child(div().text_sm().font_weight(FontWeight::SEMIBOLD).child(para(s.title.clone())))
++                    .when(!s.detail.is_empty(), |d| d.child(div().text_sm().text_color(p.text_secondary).child(para(s.detail.clone()))))
++                    .children(why.map(|w| div().text_xs().text_color(p.text_secondary).child(para(w)))),
 +            )
 +            .child(
 +                div()
@@ -79091,7 +79107,7 @@ index 00000000..51b692bd
 +        let steps = &self.review.session().steps;
 +        let back = self.back_link("rv-back", tr("ارجع لمسجّل الخطوات", "Back to the step recorder"), p).on_click(cx.listener(|v, _, _, cx| v.leave(cx)));
 +        let said = self.said.clone().map(|s| {
-+            card(p).child(Icon::new(L::Check).size(px(16.)).text_color(p.accent)).child(div().flex_1().text_sm().child(s)).child(button("rv-undo", tr("تراجع", "Undo"), Look::Link, true, p).on_click(cx.listener(|v, _, _, cx| v.undo(cx))))
++            card(p).child(Icon::new(L::Check).size(px(16.)).text_color(p.accent)).child(div().flex_1().text_sm().child(para(s))).child(button("rv-undo", tr("تراجع", "Undo"), Look::Link, true, p).on_click(cx.listener(|v, _, _, cx| v.undo(cx))))
 +        });
 +        if steps.is_empty() {
 +            return v_flex()
@@ -79142,7 +79158,7 @@ index 00000000..51b692bd
 +    }
 +
 +    fn field(label: &'static str, input: impl IntoElement) -> Div {
-+        v_flex().gap_1().child(div().text_sm().child(label)).child(input)
++        v_flex().gap_1().child(div().text_sm().child(para(label))).child(input)
 +    }
 +
 +    fn edit_page(&self, e: &Edit, p: &Palette, cx: &mut Context<Self>) -> Div {
@@ -79295,12 +79311,279 @@ index 00000000..51b692bd
 +        div().id("review").size_full().text_color(p.text).when(list, |d| d.on_action(cx.listener(|v, _: &Undo, _, cx| v.undo(cx)))).child(inner)
 +    }
 +}
+diff --git a/crates/rf-app/src/qamra/text.rs b/crates/rf-app/src/qamra/text.rs
+new file mode 100644
+index 00000000..bd857b0f
+--- /dev/null
++++ b/crates/rf-app/src/qamra/text.rs
+@@ -0,0 +1,261 @@
++//! The texts of Qamra's pages: `.child(para(..))` in place of `.child(..)` with a string.
++//!
++//! WHY: the toolkit wraps a line by walking its letters from the left, so the first row of an Arabic text that wraps got its last
++//! words. And it takes a line's side from its first letter, so an Arabic sentence that starts with "Windows" was laid out left to
++//! right. Here such a text is cut into rows in reading order (`rtl_markdown::cut_rows`), and in an Arabic interface each row starts
++//! from the right. A text without an Arabic letter, and one that stays on one line (a table's cell, cut with "…"), is drawn by the
++//! toolkit. A screen reader gets the whole text either way.
++
++use std::cell::{Cell, RefCell};
++use std::collections::HashMap;
++use std::hash::{Hash as _, Hasher as _};
++use std::ops::Range;
++use std::rc::Rc;
++
++use gpui_kit::*;
++use rf_core::qamra::arabic;
++use rf_core::qamra::text::{from_right, has_rtl, line_at, row_from_right};
++
++use crate::look::viewers::rtl_markdown::cut_rows;
++
++/// A text that wraps in reading order and, in an Arabic interface, starts from the right whatever its first letter is.
++pub fn para(text: impl Into<Para>) -> Para {
++    text.into()
++}
++
++/// The name of a file or a program: its own first letter says which side it starts from, as in the files list.
++pub fn own(text: impl Into<SharedString>) -> Para {
++    Para { own: true, ..Para::new(text.into()) }
++}
++
++pub struct Para {
++    id: ElementId,
++    text: SharedString,
++    own: bool,
++}
++
++impl Para {
++    fn new(text: SharedString) -> Self {
++        Para { id: ElementId::NamedInteger("qamra-text".into(), number(&text)), text, own: false }
++    }
++}
++
++impl From<SharedString> for Para {
++    fn from(text: SharedString) -> Self {
++        Self::new(text)
++    }
++}
++
++impl From<String> for Para {
++    fn from(text: String) -> Self {
++        Self::new(text.into())
++    }
++}
++
++impl From<&'static str> for Para {
++    fn from(text: &'static str) -> Self {
++        Self::new(text.into())
++    }
++}
++
++// How many times each text was asked for in this frame. A screen reader's tree refuses two nodes with one id, and the same words
++// can stand in every row of a table. One interface thread.
++thread_local! {
++    static ASKED: RefCell<HashMap<u64, u32>> = RefCell::new(HashMap::new());
++    static CLEARING: Cell<bool> = const { Cell::new(false) };
++}
++
++/// The number of a text among the texts of this frame, the same from frame to frame.
++fn number(text: &str) -> u64 {
++    let hash = |turn: u32| {
++        let mut h = std::hash::DefaultHasher::new();
++        (text, turn).hash(&mut h);
++        h.finish()
++    };
++    let turn = ASKED.with_borrow_mut(|asked| {
++        let turn = asked.entry(hash(0)).or_default();
++        *turn += 1;
++        *turn
++    });
++    hash(turn)
++}
++
++/// The text's rows, cut for a width.
++#[derive(Default)]
++pub struct Laid {
++    width: Option<Pixels>,
++    rows: Vec<ShapedLine>,
++}
++
++impl Laid {
++    fn widest(&self) -> Pixels {
++        self.rows.iter().map(|r| r.width()).fold(px(0.), Pixels::max)
++    }
++
++    /// Whether these rows can stand in a box `width` wide: they were cut for it, or for the room its size was worked out from.
++    fn fits(&self, width: Pixels) -> bool {
++        !self.rows.is_empty() && (self.width == Some(width) || (self.widest() <= width + px(1.) && (self.rows.len() == 1 || self.width.is_some_and(|w| w <= width + px(1.)))))
++    }
++}
++
++/// How the text is shaped where it stands.
++#[derive(Clone)]
++pub struct Shaping {
++    text: SharedString,
++    right: bool,
++    run: TextRun,
++    font_size: Pixels,
++    line_height: Pixels,
++}
++
++impl Shaping {
++    fn shape(&self, piece: String, window: &Window) -> ShapedLine {
++        let run = TextRun { len: piece.len(), ..self.run.clone() };
++        window.text_system().shape_line(piece.into(), self.font_size, &[run], None)
++    }
++
++    fn lay(&self, width: Option<Pixels>, window: &Window) -> Laid {
++        let row = |r: Range<usize>| {
++            let (line, piece) = (line_at(&self.text, r.start), &self.text[r]);
++            self.shape(if self.right { row_from_right(line, piece).into_owned() } else { piece.to_owned() }, window)
++        };
++        // (half a pixel more: a size worked out from the text comes back rounded)
++        let max = width.map_or(f32::MAX, |w| f32::from(w) + 0.5);
++        let mut rows = Vec::new();
++        let mut at = 0;
++        for line in self.text.split('\n') {
++            let whole = row(at..at + line.len());
++            if f32::from(whole.width()) <= max {
++                rows.push(whole);
++            } else {
++                let cut = cut_rows(line, max, |r| f32::from(self.shape(line[r].to_owned(), window).width()));
++                rows.extend(cut.into_iter().map(|r| row(at + r.start..at + r.end)));
++            }
++            at += line.len() + 1;
++        }
++        Laid { width, rows }
++    }
++}
++
++pub enum Drawn {
++    /// By the toolkit.
++    Plain(SharedString, <SharedString as Element>::RequestLayoutState),
++    Rows(Rc<RefCell<Laid>>, Box<Shaping>),
++}
++
++impl Element for Para {
++    type RequestLayoutState = Drawn;
++    type PrepaintState = ();
++
++    fn id(&self) -> Option<ElementId> {
++        Some(self.id.clone())
++    }
++
++    fn source_location(&self) -> Option<&'static std::panic::Location<'static>> {
++        None
++    }
++
++    fn a11y_role(&self) -> Option<Role> {
++        Some(Role::Label)
++    }
++
++    fn write_a11y_info(&self, node: &mut accesskit::Node) {
++        node.set_value(self.text.to_string());
++    }
++
++    fn request_layout(&mut self, _: Option<&GlobalElementId>, inspector: Option<&InspectorElementId>, window: &mut Window, cx: &mut App) -> (LayoutId, Drawn) {
++        if !CLEARING.replace(true) {
++            // once this frame is drawn
++            cx.defer(|_| {
++                ASKED.with_borrow_mut(HashMap::clear);
++                CLEARING.set(false);
++            });
++        }
++        let style = window.text_style();
++        let right = arabic() && !self.own;
++        let one_line = style.white_space == WhiteSpace::Nowrap || style.text_overflow.is_some() || style.line_clamp.is_some();
++        if one_line || !has_rtl(&self.text) {
++            let mut text: SharedString = if right { from_right(&self.text).into_owned().into() } else { self.text.clone() };
++            let (id, layout) = text.request_layout(None, inspector, window, cx);
++            return (id, Drawn::Plain(text, layout));
++        }
++        let font_size = style.font_size.to_pixels(window.rem_size());
++        let line_height = window.pixel_snap(style.line_height.to_pixels(font_size.into(), window.rem_size()));
++        let shaping = Shaping { text: self.text.clone(), right, run: style.to_run(0), font_size, line_height };
++        let laid = Rc::new(RefCell::new(Laid::default()));
++        let id = window.request_measured_layout(Style::default(), {
++            let (laid, shaping) = (laid.clone(), shaping.clone());
++            move |known, available, window, _| {
++                let width = known.width.or(match available.width {
++                    AvailableSpace::Definite(w) => Some(w),
++                    _ => None,
++                });
++                let mut laid = laid.borrow_mut();
++                if laid.rows.is_empty() || laid.width != width {
++                    *laid = shaping.lay(width, window);
++                }
++                size(known.width.unwrap_or_else(|| laid.widest().ceil()), line_height * laid.rows.len() as f32)
++            }
++        });
++        (id, Drawn::Rows(laid, Box::new(shaping)))
++    }
++
++    fn prepaint(&mut self, _: Option<&GlobalElementId>, inspector: Option<&InspectorElementId>, bounds: Bounds<Pixels>, drawn: &mut Drawn, window: &mut Window, cx: &mut App) {
++        match drawn {
++            Drawn::Plain(text, layout) => text.prepaint(None, inspector, bounds, layout, window, cx),
++            Drawn::Rows(laid, shaping) => {
++                // (the layout may have asked last about another width than the one it gave)
++                if !laid.borrow().fits(bounds.size.width) {
++                    let l = shaping.lay(Some(bounds.size.width), window);
++                    *laid.borrow_mut() = l;
++                }
++            }
++        }
++    }
++
++    fn paint(&mut self, _: Option<&GlobalElementId>, inspector: Option<&InspectorElementId>, bounds: Bounds<Pixels>, drawn: &mut Drawn, _: &mut (), window: &mut Window, cx: &mut App) {
++        match drawn {
++            Drawn::Plain(text, layout) => text.paint(None, inspector, bounds, layout, &mut (), window, cx),
++            Drawn::Rows(laid, shaping) => {
++                let align = window.text_style().text_align;
++                let align = if window.is_layout_rtl() { mirrored_text_align(align) } else { align };
++                for (i, row) in laid.borrow().rows.iter().enumerate() {
++                    let origin = point(bounds.left(), bounds.top() + shaping.line_height * i as f32);
++                    let _ = row.paint(origin, shaping.line_height, align, Some(bounds.size.width), window, cx);
++                }
++            }
++        }
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    /// One unit per letter, so that the rows can be counted by hand.
++    fn rows(text: &str, max: f32) -> Vec<String> {
++        cut_rows(text, max, |r| text[r].chars().count() as f32).into_iter().map(|r| row_from_right(line_at(text, r.start), &text[r]).into_owned()).collect()
++    }
++
++    #[test]
++    fn the_first_row_has_the_first_words() {
++        let t = "النافذة دي هتنزل تحت، وهيفضل شريط صغير ظاهر";
++        assert_eq!(rows(t, 21.), ["النافذة دي هتنزل تحت،", "وهيفضل شريط صغير ظاهر"]);
++    }
++
++    #[test]
++    fn a_row_that_is_only_latin_still_starts_from_the_right() {
++        let t = "Windows هو اللي بيمسحها. افتح Windows Settings.";
++        assert_eq!(rows(t, 24.), ["\u{200F}Windows هو اللي بيمسحها.", "افتح Windows Settings."]);
++        assert_eq!(rows("افتح Windows Settings.", 17.), ["افتح Windows", "\u{200F}Settings."]);
++    }
++
++    #[test]
++    fn the_same_words_twice_in_a_frame_get_two_numbers() {
++        ASKED.with_borrow_mut(HashMap::clear);
++        let first = [number("جزء من Windows"), number("جزء من Windows")];
++        assert_ne!(first[0], first[1]);
++        ASKED.with_borrow_mut(HashMap::clear);
++        assert_eq!(first, [number("جزء من Windows"), number("جزء من Windows")]);
++    }
++}
 diff --git a/crates/rf-app/src/qamra/typing.rs b/crates/rf-app/src/qamra/typing.rs
 new file mode 100644
-index 00000000..46e7d7f5
+index 00000000..cbdf8af7
 --- /dev/null
 +++ b/crates/rf-app/src/qamra/typing.rs
-@@ -0,0 +1,728 @@
+@@ -0,0 +1,729 @@
 +//! Fixing text typed with the wrong keyboard layout (SC-95), and the message above the program (SC-96, `toast`). The work itself is
 +//! `qamra_typing`. Nothing of it runs until the user turns it on, and the text is never kept, written or logged.
 +
@@ -79326,6 +79609,7 @@ index 00000000..46e7d7f5
 +use crate::keymap_editor::pretty;
 +use crate::settings_view::switch;
 +use crate::theme::{self, Palette};
++use crate::qamra::text::{own, para};
 +
 +// ------------------------------------------------------------ the choices
 +
@@ -79646,7 +79930,7 @@ index 00000000..46e7d7f5
 +                    .border_color(p.accent)
 +                    .text_sm()
 +                    .text_color(p.text)
-+                    .child(tr("اضغط الاختصار الجديد", "Press the new shortcut"))
++                    .child(para(tr("اضغط الاختصار الجديد", "Press the new shortcut")))
 +                    .into_any_element(),
 +                None => chip(pretty(keys), p).into_any_element(),
 +            })
@@ -79660,7 +79944,7 @@ index 00000000..46e7d7f5
 +        let refused = self.refused.filter(|(l, _)| *l == layout).map(|(_, t)| t.to_string());
 +        let same = layout.and_then(|id| prefs().same_keys(id)).and_then(|id| self.get(id)).map(|l| tr("نفس اختصار: {x}.", "The same shortcut as: {x}.").replace("{x}", &into_language(l)));
 +        let held = || self.problems.iter().find(|(a, _)| *a == action).and_then(|(_, p)| *p).filter(|_| prefs().enabled).map(|k| problem_text(k).to_string());
-+        refused.or(same).or_else(held).map(|t| div().text_xs().text_color(p.danger).child(t))
++        refused.or(same).or_else(held).map(|t| div().text_xs().text_color(p.danger).child(para(t)))
 +    }
 +
 +    // -------------------------------------------------------- the parts
@@ -79735,7 +80019,7 @@ index 00000000..46e7d7f5
 +                "Windows clipboard history (Win+V) is on. Some apps only hand over text by copying it, so text you select in them may appear in that history.",
 +            ));
 +        }
-+        out.children(notes.into_iter().map(|n| div().text_xs().text_color(p.text_secondary).child(n)))
++        out.children(notes.into_iter().map(|n| div().text_xs().text_color(p.text_secondary).child(para(n))))
 +    }
 +
 +    fn trial_box(&self, a: &Layout, b: &Layout, p: &Palette, cx: &mut Context<Self>) -> Div {
@@ -79749,7 +80033,7 @@ index 00000000..46e7d7f5
 +            .bg(p.card_bg)
 +            .border_1()
 +            .border_color(p.border)
-+            .child(div().text_sm().font_weight(FontWeight::MEDIUM).child(tr("جرّب هنا", "Try it here")))
++            .child(div().text_sm().font_weight(FontWeight::MEDIUM).child(para(tr("جرّب هنا", "Try it here"))))
 +            .child(crate::prompt::text_box(&self.trial, false, None, p.border, p));
 +        if !text.trim().is_empty() {
 +            let (from, to) = if layout::typed_on_first(&text, a, b, None) { (a, b) } else { (b, a) };
@@ -79759,7 +80043,7 @@ index 00000000..46e7d7f5
 +            } else {
 +                out = out
 +                    .child(sub(tr("كتبتها والكيبورد {x}", "Typed with the keyboard on {x}").replace("{x}", &language(from)), p))
-+                    .child(div().text_size(px(20.)).font_weight(FontWeight::BOLD).child(fixed))
++                    .child(div().text_size(px(20.)).font_weight(FontWeight::BOLD).child(own(fixed)))
 +                    .child(sub(tr("النتيجة: نفس الزراير بالـ{x}", "Result: the same keys in {x}").replace("{x}", &language(to)), p));
 +            }
 +        }
@@ -79783,7 +80067,7 @@ index 00000000..46e7d7f5
 +            .text_sm()
 +            .text_color(p.accent)
 +            .child(Icon::new(super::back_icon()).size(px(16.)).text_color(p.accent))
-+            .child(tr("ارجع للغة الكتابة", "Back to typing language"))
++            .child(para(tr("ارجع للغة الكتابة", "Back to typing language")))
 +            .on_click(cx.listener(|v, _, _, cx| v.go(Part::Main, cx)))
 +    }
 +
@@ -79924,7 +80208,7 @@ index 00000000..46e7d7f5
 +                let exe = e.exe.clone();
 +                card(p)
 +                    .child(Icon::new(L::AppWindow).size(px(18.)).text_color(p.text_secondary))
-+                    .child(words(e.name.clone(), format!("{} · {}", tr("إنت ضفته", "You added it"), e.exe), p))
++                    .child(words(own(e.name.clone()), format!("{} · {}", tr("إنت ضفته", "You added it"), e.exe), p))
 +                    .child(button(("ty-ex-del", i), tr("شيله من القايمة", "Remove from list"), Look::Plain, true, p).on_click(cx.listener(move |v, _, _, cx| {
 +                        let exe = exe.clone();
 +                        v.change(move |p| p.excluded.retain(|e| e.exe != exe), cx)
@@ -80025,16 +80309,16 @@ index 00000000..46e7d7f5
 +            Part::Languages => self.languages(&p, cx),
 +            Part::Excluded => self.excluded(&p, cx),
 +        };
-+        let unsaved = self.unsaved.then(|| div().text_sm().text_color(p.danger).child(tr("مقدرناش نحفظ الاختيارات. هتفضل لحد ما تقفل قمرة.", "Your choices could not be saved. They last until you close Qamra.")));
++        let unsaved = self.unsaved.then(|| div().text_sm().text_color(p.danger).child(para(tr("مقدرناش نحفظ الاختيارات. هتفضل لحد ما تقفل قمرة.", "Your choices could not be saved. They last until you close Qamra."))));
 +        page("typing-page", &p, v_flex().children(unsaved).child(inner))
 +    }
 +}
 diff --git a/crates/rf-app/src/qamra/typing/toast.rs b/crates/rf-app/src/qamra/typing/toast.rs
 new file mode 100644
-index 00000000..9b2f2e5e
+index 00000000..77ffd2a3
 --- /dev/null
 +++ b/crates/rf-app/src/qamra/typing/toast.rs
-@@ -0,0 +1,222 @@
+@@ -0,0 +1,223 @@
 +//! The message above the program after a press of the shortcut (SC-96): what happened, and the way back. It never takes the keyboard
 +//! from the program in front. It says nothing of the text itself.
 +
@@ -80052,6 +80336,7 @@ index 00000000..9b2f2e5e
 +use super::prefs;
 +use crate::keymap_editor::pretty;
 +use crate::theme::Palette;
++use crate::qamra::text::para;
 +
 +const WIDTH: f32 = 480.;
 +const HEIGHT: f32 = 62.;
@@ -80229,8 +80514,8 @@ index 00000000..9b2f2e5e
 +                    .flex_1()
 +                    .min_w_0()
 +                    .gap(px(2.))
-+                    .child(div().text_sm().font_weight(FontWeight::MEDIUM).child(m.text.clone()))
-+                    .children(m.under.clone().map(|u| div().text_xs().text_color(p.text_secondary).child(u))),
++                    .child(div().text_sm().font_weight(FontWeight::MEDIUM).child(para(m.text.clone())))
++                    .children(m.under.clone().map(|u| div().text_xs().text_color(p.text_secondary).child(para(u)))),
 +            )
 +            .when_some(m.press, |d, what| {
 +                d.child(
@@ -80247,10 +80532,10 @@ index 00000000..9b2f2e5e
 +                        .text_sm()
 +                        .font_weight(FontWeight::SEMIBOLD)
 +                        .text_color(p.accent)
-+                        .child(match what {
++                        .child(para(match what {
 +                            Press::Undo => tr("تراجع", "Undo"),
 +                            Press::HowToFix => tr("شوف الحل", "How to fix"),
-+                        })
++                        }))
 +                        .on_click(move |_, _, cx| cx.defer(move |cx| press(what, cx))),
 +                )
 +            })
@@ -80259,10 +80544,10 @@ index 00000000..9b2f2e5e
 +}
 diff --git a/crates/rf-app/src/qamra/unlock.rs b/crates/rf-app/src/qamra/unlock.rs
 new file mode 100644
-index 00000000..9b100914
+index 00000000..22899d59
 --- /dev/null
 +++ b/crates/rf-app/src/qamra/unlock.rs
-@@ -0,0 +1,693 @@
+@@ -0,0 +1,694 @@
 +//! Freeing a file (SC-50): which programs hold it, asking them to close, ending one only after a question that names what is lost,
 +//! and as the last way out Windows deleting the file at the next restart. What Windows itself holds is never closed. Which program
 +//! may be closed and which file may be deleted is decided in `qamra_clean::lock`.
@@ -80289,6 +80574,7 @@ index 00000000..9b100914
 +use rf_core::Location;
 +use crate::prompt::{self, Kind};
 +use crate::theme::{self, Palette};
++use crate::qamra::text::{own, para};
 +
 +/// How long a program is given to close (it may be asking to save).
 +const PATIENCE: Duration = Duration::from_secs(20);
@@ -80775,7 +81061,7 @@ index 00000000..9b100914
 +        let id = |s: &str| SharedString::from(format!("un-{s}-{pid}"));
 +        let mut c = card(p)
 +            .child(Icon::new(if h.standing == Standing::Closable { L::AppWindow } else { L::Shield }).size(px(20.)).text_color(p.text_secondary))
-+            .child(words(shown(&h.facts.name), what, p))
++            .child(words(own(shown(&h.facts.name)), what, p))
 +            .child(badge(state, bad, p));
 +        if h.standing == Standing::Closable {
 +            let free = !self.busy;
@@ -80826,7 +81112,7 @@ index 00000000..9b100914
 +        let mut out = v_flex()
 +            .gap_4()
 +            .child(head(fill(head_text, &[("{name}", &name)]), line, p))
-+            .child(sub(shown(&parent_of(&t.path)), p));
++            .child(sub(own(shown(&parent_of(&t.path))), p));
 +        if h.partial {
 +            out = out.child(sub(tr("الفولدر كبير، فالقايمة ممكن تكون ناقصة.", "The folder is large, so this list may not be complete."), p));
 +        }
@@ -80915,7 +81201,7 @@ index 00000000..9b100914
 +                        cx.notify();
 +                    })))
 +                    .child(words(
-+                        shown(&name_of(path)),
++                        own(shown(&name_of(path))),
 +                        format!("{} · {}", tr("هيتمسح نهائي، من غير ما يعدّي على السلة", "Will be deleted permanently, not through the trash"), shown(&parent_of(path))),
 +                        p,
 +                    ))
@@ -80944,7 +81230,7 @@ index 00000000..9b100914
 +            (State::Deleted(bin), Some(t)) => self.deleted(t, bin.clone(), &p, cx),
 +            _ => self.empty(&p, cx),
 +        };
-+        let note = self.note.clone().map(|n| card(&p).child(Icon::new(L::Info).size(px(16.)).text_color(p.text_secondary)).child(div().flex_1().text_sm().child(n)));
++        let note = self.note.clone().map(|n| card(&p).child(Icon::new(L::Info).size(px(16.)).text_color(p.text_secondary)).child(div().flex_1().text_sm().child(para(n))));
 +        let over = p.selection;
 +        let inner = v_flex().children(note).child(top).child(h_flex().w_full().h(px(1.)).bg(p.divider)).child(self.pending_list(&p, cx));
 +        page("unlock-page", &p, inner)
@@ -80958,10 +81244,10 @@ index 00000000..9b100914
 +}
 diff --git a/crates/rf-app/src/qamra/window.rs b/crates/rf-app/src/qamra/window.rs
 new file mode 100644
-index 00000000..dab8e629
+index 00000000..8518e86b
 --- /dev/null
 +++ b/crates/rf-app/src/qamra/window.rs
-@@ -0,0 +1,159 @@
+@@ -0,0 +1,160 @@
 +//! Qamra's tools in windows of their own: one window per tool, titled "قمرة - <tool>" (owner, 2026-12-23). The window stays when the
 +//! files window closes. What a tool shows in a folder opens in the files window that is there, or in a new one.
 +
@@ -80974,6 +81260,7 @@ index 00000000..dab8e629
 +
 +use crate::folder_view::{FolderEvent, FolderView};
 +use crate::theme::{self, Palette};
++use crate::qamra::text::para;
 +
 +/// "قمرة - البرامج", on the taskbar, in Alt+Tab and in the window's own bar.
 +pub fn title(name: &str) -> String {
@@ -81104,7 +81391,7 @@ index 00000000..dab8e629
 +                        .text_xs()
 +                        .text_color(p.text_secondary)
 +                        .child(Icon::new(self.kind.icon()).size(px(14.)).text_color(p.accent))
-+                        .child(title),
++                        .child(para(title)),
 +                ),
 +            )
 +            .child(div().flex_1().min_h_0().child(self.view.clone()))
@@ -81721,16 +82008,17 @@ index ab55bed3..89712efa 100644
  pub mod tr;
 diff --git a/crates/rf-core/src/qamra.rs b/crates/rf-core/src/qamra.rs
 new file mode 100644
-index 00000000..b6adabdc
+index 00000000..98228adb
 --- /dev/null
 +++ b/crates/rf-core/src/qamra.rs
-@@ -0,0 +1,92 @@
+@@ -0,0 +1,93 @@
 +//! Qamra's own pages and the language of their texts.
 +//!
 +//! The pages Qamra adds are opened as places (`Location::Qamra`), so they get tabs, Back and Forward and a saved session like the
 +//! others. Their texts are written where they are used, in Arabic and English ([`tr`]): every other language gets the English one.
 +
 +pub mod setup;
++pub mod text;
 +
 +use std::sync::atomic::{AtomicBool, Ordering};
 +
@@ -82076,6 +82364,103 @@ index 00000000..353430fc
 +        assert_eq!(Looked { windows: windows(19044), ..Looked::default() }.verdict(), Verdict::TooOld);
 +        assert_eq!(windows(19045), Said::Good);
 +        assert_eq!(windows(0), Said::Unknown);
++    }
++}
+diff --git a/crates/rf-core/src/qamra/text.rs b/crates/rf-core/src/qamra/text.rs
+new file mode 100644
+index 00000000..2877cc1f
+--- /dev/null
++++ b/crates/rf-core/src/qamra/text.rs
+@@ -0,0 +1,91 @@
++//! Which side a line of Qamra's own texts starts from.
++//!
++//! Windows' text layout takes a line's direction from its first letter, and ignores the isolate marks. So an Arabic sentence that
++//! starts with a Latin name ("Windows هو اللي بيمسحها.") was laid out left to right: the name at its left end and the full stop
++//! at its right one. A right-to-left mark before it is a first letter that says otherwise.
++
++use std::borrow::Cow;
++
++/// The right-to-left mark: no width, and a letter of a right-to-left script to the layout.
++pub const RLM: char = '\u{200F}';
++
++/// Whether a character has a direction, and if so whether it is right to left. Digits, marks, spaces and punctuation have none.
++fn strong(c: char) -> Option<bool> {
++    match c {
++        RLM => Some(true),
++        '\u{200E}' => Some(false),
++        // the digits, the vowel signs and the punctuation of the Arabic block take the direction around them
++        '\u{0600}'..='\u{0607}' | '\u{060C}' | '\u{0610}'..='\u{061A}' | '\u{064B}'..='\u{066C}' | '\u{0670}' | '\u{06D6}'..='\u{06DC}' | '\u{06F0}'..='\u{06F9}' => None,
++        '\u{0590}'..='\u{08FF}' | '\u{FB1D}'..='\u{FDFF}' | '\u{FE70}'..='\u{FEFC}' => Some(true),
++        c if c.is_alphabetic() => Some(false),
++        _ => None,
++    }
++}
++
++/// Whether the text has a letter of a right-to-left script.
++pub fn has_rtl(text: &str) -> bool {
++    text.chars().any(|c| strong(c) == Some(true))
++}
++
++/// One line of text that starts from the right: a text with an Arabic letter gets the mark if its first letter is a Latin one.
++/// A line without any (a path, a program's name) stays as it is.
++pub fn from_right(line: &str) -> Cow<'_, str> {
++    if has_rtl(line) && line.chars().find_map(strong) == Some(false) { Cow::Owned(format!("{RLM}{line}")) } else { Cow::Borrowed(line) }
++}
++
++/// The line of `text` (between line breaks) that the byte `at` is in.
++pub fn line_at(text: &str, at: usize) -> &str {
++    let start = text[..at].rfind('\n').map_or(0, |i| i + 1);
++    let end = text[at..].find('\n').map_or(text.len(), |i| at + i);
++    &text[start..end]
++}
++
++/// One row of a wrapped line: `row` is a piece of `line`. The row takes the direction of the whole line, whatever letters it has.
++pub fn row_from_right<'a>(line: &str, row: &'a str) -> Cow<'a, str> {
++    if has_rtl(line) && row.chars().find_map(strong) != Some(true) { Cow::Owned(format!("{RLM}{row}")) } else { Cow::Borrowed(row) }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn an_arabic_sentence_that_starts_with_a_latin_name_starts_from_the_right() {
++        for s in ["Windows هو اللي بيمسحها من الإعدادات.", "Igor Pavlov، من غير توقيع", "7-Zip برنامج ضغط", "(Claude) مش متثبت"] {
++            assert_eq!(from_right(s), format!("\u{200F}{s}"));
++        }
++    }
++
++    #[test]
++    fn what_reads_right_already_is_left_alone() {
++        for s in ["بواقي تحديثات Windows", "328 م.ب", "، من غير توقيع", "\u{200F}ChatGPT أو Claude", "«Chrome» قفله الأول", ""] {
++            assert_eq!(from_right(s), s.replace("«Chrome» قفله الأول", "\u{200F}«Chrome» قفله الأول"));
++        }
++    }
++
++    #[test]
++    fn a_text_without_arabic_stays_left_to_right() {
++        for s in ["C:\\Users\\Public\\Documents", "7-Zip 26.06 (x64)", "12/14/2026", "50%", "Microsoft® Corporation", "٣٥٠", "Ctrl + ،"] {
++            assert_eq!(from_right(s), s);
++            assert_eq!(row_from_right(s, s), s);
++        }
++    }
++
++    #[test]
++    fn every_row_takes_the_side_of_its_line() {
++        let line = "نزّل البرنامج من Microsoft Store. وبعدين افتحه";
++        assert_eq!(row_from_right(line, "Microsoft Store."), "\u{200F}Microsoft Store.");
++        assert_eq!(row_from_right(line, "42."), "\u{200F}42.");
++        assert_eq!(row_from_right(line, "وبعدين افتحه"), "وبعدين افتحه");
++    }
++
++    #[test]
++    fn a_text_of_several_lines_is_judged_line_by_line() {
++        let t = "المكان:\nC:\\Temp\n\nWindows شغال";
++        assert_eq!(line_at(t, 0), "المكان:");
++        assert_eq!(line_at(t, t.find('T').unwrap()), "C:\\Temp");
++        assert_eq!(line_at(t, t.find("\n\n").unwrap() + 1), "");
++        assert_eq!(line_at(t, t.len()), "Windows شغال");
++        assert_eq!(line_at("", 0), "");
 +    }
 +}
 diff --git a/crates/rf-settings/src/lib.rs b/crates/rf-settings/src/lib.rs
