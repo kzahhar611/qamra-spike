@@ -86,6 +86,7 @@ function Titles { Get-Process rustyfiles, argus -ErrorAction SilentlyContinue | 
   $root = [System.Windows.Automation.AutomationElement]::RootElement
   @($root.FindAll('Children', [System.Windows.Automation.Condition]::TrueCondition) | ForEach-Object { $_.Current.Name } | Where-Object { $_ -match 'قمرة|Qamra' }) -join ' | ' }
 $pages = [ordered]@{ apps = 'البرامج'; cleaning = 'تنظيف المساحة'; unlock = 'فك ملف مقفول'; editor = 'محرر اللقطات'; steps = 'تسجيل الخطوات'; typing = 'تصحيح لغة الكتابة'; look = 'الأيقونات والثيمات' }
+$rows = @{ cleaning = 484; apps = 516; unlock = 580; editor = 644; steps = 677; typing = 708; look = 740 }
 foreach ($mode in 'light', 'dark') {
   Set-Mode $mode
   $p = Start-Process "$here\rustyfiles.exe" -ArgumentList "`"$files`"" -PassThru -RedirectStandardError "$Shots\tools-$mode.log"
@@ -94,7 +95,8 @@ foreach ($mode in 'light', 'dark') {
   [System.Windows.Forms.SendKeys]::SendWait('%{F4}'); Start-Sleep 1
   foreach ($page in $pages.Keys) {
     Click-Named $p $tools; Start-Sleep 2
-    Click-Named $p $pages[$page]; Start-Sleep 6; Shot "page-$page-$mode"
+    # (the menu's rows have no accessible names: they are clicked where they are drawn on this machine's 1024x768 screen)
+    [U]::Click(830, $rows[$page]); Start-Sleep 6; Shot "page-$page-$mode"
     "$page ${mode}: running $(-not $p.HasExited), windows: $(Titles)"
     [System.Windows.Forms.SendKeys]::SendWait('%{F4}'); Start-Sleep 1
   }
@@ -106,9 +108,22 @@ Set-Mode 'light'
 $p = Start-Process "$here\rustyfiles.exe" -ArgumentList "`"$files`"" -PassThru -RedirectStandardError "$Shots\setup.log"
 Start-Sleep 10; Shot 'setup-1'; "setup: $(Titles)"
 for ($i = 2; $i -le 6; $i++) {
-  foreach ($next in 'كمّل', 'كمّل من غير مساعد') { $e = Find-Now $p $next; if ($e) { break } }
-  if (-not $e) { "setup step ${i}: no button to go on"; break }
-  $r = $e.Current.BoundingRectangle; [U]::Click([int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2))
+  $e = Find-Now $p 'كمّل'
+  if ($e) { $r = $e.Current.BoundingRectangle; [U]::Click([int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2)) } else { [U]::Click(960, 666) }
   Start-Sleep 5; Shot "setup-$i"
 }
 if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
+# advanced search, the update notice and About
+$env:QAMRA_SETUP = '0'
+'budget 2026: total 1250' | Set-Content "$files\Projects\budget.txt"
+$p = Start-Process "$here\rustyfiles.exe" -ArgumentList "`"$files`"" -PassThru -RedirectStandardError "$Shots\search.log"
+Start-Sleep 9; [System.Windows.Forms.SendKeys]::SendWait('^f'); Start-Sleep 1
+[System.Windows.Forms.SendKeys]::SendWait('budget{ENTER}'); Start-Sleep 5; Shot 'search-name'
+Click-Named $p 'جوه الملفات'; Start-Sleep 6; Shot 'search-inside'
+if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
+$env:RUSTYFILES_FAKE_UPDATE = '1'
+$p = Start-Process "$here\rustyfiles.exe" -ArgumentList 'rustyfiles:settings' -PassThru -RedirectStandardError "$Shots\about.log"
+Start-Sleep 12; Shot 'update-notice'
+Click-Named $p 'حول'; Start-Sleep 3; Shot 'about'
+if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
+$env:RUSTYFILES_FAKE_UPDATE = $null
