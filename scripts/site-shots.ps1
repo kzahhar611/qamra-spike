@@ -5,6 +5,8 @@ New-Item -ItemType Directory -Force $Out | Out-Null; $Out = (Resolve-Path $Out).
 try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { "resolution: $_" }
 Start-Sleep 3; "screen: $([System.Windows.Forms.SystemInformation]::PrimaryMonitorSize)"
 $env:QAMRA_SETUP = '0'
+# (the typing page needs two keyboard languages)
+$languages = New-WinUserLanguageList 'en-US'; $languages.Add('ar-EG'); Set-WinUserLanguageList $languages -Force
 Start-Process $Setup -ArgumentList '/S', '/LANG=1025' -Wait
 $app = "$env:LOCALAPPDATA\Programs\Qomra"; $rusty = "$env:APPDATA\Qomra\settings.toml"; $argus = "$env:APPDATA\app.qomra.taskmanager\settings.json"
 Add-Type @"
@@ -24,7 +26,7 @@ function Demo($lang) {
   $d = if ($lang -eq 'ar') { 'C:\قمرة\المشاريع' } else { 'C:\Qomra\Projects' }
   if (Test-Path $d) { return $d }
   $folders = if ($lang -eq 'ar') { 'الأرشيف', 'ملفات الهوية', 'فواتير 2026', 'الموقع' } else { 'Archive', 'Brand files', 'Invoices 2026', 'Website' }
-  foreach ($f in $folders) { New-Item -ItemType Directory -Force "$d\$f" | Out-Null }
+  $k = 0; foreach ($f in $folders) { $k++; (New-Item -ItemType Directory -Force "$d\$f").LastWriteTime = (Get-Date).AddHours(-19 * $k * $k) }
   $names = if ($lang -eq 'ar') { 'ميزانية الربع الأخير.xlsx', 'عرض المبيعات.pptx', 'صورة الفريق.jpg', 'خطة الإطلاق.docx' } else { 'Q4 budget.xlsx', 'Sales deck.pptx', 'Team photo.jpg', 'Launch plan.docx' }
   $i = 0
   foreach ($n in $names + @('cover-art.psd', 'launch-trailer.mp4', 'pitch-deck.pdf', 'roadmap.md', 'fonts.zip')) {
@@ -46,11 +48,12 @@ function Snap($process, $name, $w, $h) {
   if ($handle -eq [IntPtr]::Zero) { "NO WINDOW: $name"; return }
   [void][W]::ShowWindow($handle, 1); [void][W]::MoveWindow($handle, 60, 20, $w, $h, $true); [void][W]::SetForegroundWindow($handle); [void][W]::SetCursorPos(1915, 1000); Start-Sleep 6
   $r = New-Object W+R; [void][W]::DwmGetWindowAttribute($handle, 9, [ref]$r, 16)
+  if ($r.Ri - $r.L -lt 50 -or $r.B - $r.T -lt 50) { "NO SIZE: $name"; return }
   $i = New-Object System.Drawing.Bitmap ($r.Ri - $r.L), ($r.B - $r.T); $g = [System.Drawing.Graphics]::FromImage($i)
   $g.CopyFromScreen($r.L, $r.T, 0, 0, $i.Size); $i.Save("$Out\$name.png"); "$name $($i.Width)x$($i.Height)"; $g.Dispose(); $i.Dispose()
 }
 function End-All { Get-Process rustyfiles, rustyfiles-shellguard, argus -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 1 }
-$pages = 'cleaning', 'apps', 'unlock', 'assistant', 'look', 'typing', 'editor', 'steps', 'support'
+$pages = 'cleaning', 'apps', 'unlock', 'assistant', 'look', 'typing', 'editor', 'support'
 foreach ($lang in 'ar', 'en') { $d = Demo $lang; foreach ($mode in 'light', 'dark') {
   End-All; Configure $lang $mode
   Start-Process "$app\rustyfiles.exe" -ArgumentList "`"$d`""; Snap 'rustyfiles' "files-$lang-$mode" 1500 860
