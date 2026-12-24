@@ -109199,7 +109199,7 @@ index ef3880e3..a65dfcd3 100644
                      }
                      x = x.max(ax + EDGE);
 diff --git a/crates/rf-app/src/folder_view.rs b/crates/rf-app/src/folder_view.rs
-index 21d08b8e..df420cab 100644
+index 21d08b8e..896556ee 100644
 --- a/crates/rf-app/src/folder_view.rs
 +++ b/crates/rf-app/src/folder_view.rs
 @@ -1470,6 +1470,8 @@ enum Msg {
@@ -109427,7 +109427,17 @@ index 21d08b8e..df420cab 100644
      /// Whether the folder shows the List layout filled column by column (Settings: `list_columns_first`; issue 170: "an optional
      /// Explorer-style List view that fills each column from top to bottom before starting the next column to the right").
      fn column_list(&self, cx: &App) -> bool {
-@@ -8018,7 +8082,7 @@ impl FolderView {
+@@ -6933,6 +6997,9 @@ impl FolderView {
+                     h_flex()
+                         .flex_1()
+                         .min_w_0()
++                        // (a name that is split reads from the left, also in a right-to-left window, which would put the extension before
++                        // it: turned back, and kept at the icon's side)
++                        .when(!ext.is_empty() && gpui_kit::layout_rtl(), |d| d.flex_row_reverse().justify_end())
+                         .text_size(list_text)
+                         .whitespace_nowrap()
+                         .when(dim, |d| d.opacity(0.6))
+@@ -8018,7 +8085,7 @@ impl FolderView {
          // Settings → "tc_keys", Total Commander's keys: Space marks or unmarks the item under the cursor (it stays), * marks all or
          // none, F3 is the preview (Space's, upstream). The list has the keyboard here, so a text box never gets these; a name being
          // typed ahead keeps its Space.
@@ -109436,7 +109446,7 @@ index 21d08b8e..df420cab 100644
          if tc_list && self.renaming.is_none() && !m.control && !m.alt && !m.platform {
              let typing = !self.typeahead.0.is_empty() && now.duration_since(self.typeahead.1) <= std::time::Duration::from_millis(900);
              let star = ev.keystroke.key_char.as_deref() == Some("*");
-@@ -8181,6 +8245,25 @@ impl FolderView {
+@@ -8181,6 +8248,25 @@ impl FolderView {
          self.visible.iter().filter(|ei| self.selected.contains(ei)).filter_map(|&ei| self.path_of(ei).map(|p| (p, self.entries[ei as usize].is_dir()))).collect()
      }
  
@@ -109462,7 +109472,7 @@ index 21d08b8e..df420cab 100644
      pub fn item_count(&self) -> usize {
          self.visible.len()
      }
-@@ -8769,7 +8852,7 @@ impl FolderView {
+@@ -8769,7 +8855,7 @@ impl FolderView {
          let handle = match self.location() {
              // (the What's new page scrolls with the same handle: only the shown page's tab draws it)
              Location::Settings | Location::WhatsNew => self.settings_scroll.clone(),
@@ -109471,7 +109481,7 @@ index 21d08b8e..df420cab 100644
              _ if self.view_mode == ViewMode::Columns => return,
              _ => self.scroll.0.borrow().base_handle.clone(),
          };
-@@ -10439,6 +10522,9 @@ impl FolderView {
+@@ -10439,6 +10525,9 @@ impl FolderView {
                              Self::name_target(d, vi, ei, true, hover_select, hand, cx)
                          } else { d.into_any_element() }))
                          .child(name_el)
@@ -109481,7 +109491,7 @@ index 21d08b8e..df420cab 100644
                          // encrypted: an archive member that needs a password, or an EFS file
                          .children((e.attrs & rf_core::attrs::ENCRYPTED != 0).then(|| Icon::new(L::Lock).size(px(12.)).flex_shrink_0().text_color(p.text_secondary)))
                          .children(tag_dots)
-@@ -10533,7 +10619,11 @@ impl FolderView {
+@@ -10533,7 +10622,11 @@ impl FolderView {
                          .overflow_hidden()
                          .text_ellipsis()
                          .child(Self::held_text(
@@ -109494,7 +109504,7 @@ index 21d08b8e..df420cab 100644
                              cx,
                          ))
                          .into_any_element(),
-@@ -10631,8 +10721,13 @@ impl FolderView {
+@@ -10631,8 +10724,13 @@ impl FolderView {
              empty_state(p, L::LoaderCircle, text, "").into_any_element()
          } else if shown == 0 && !self.loading {
              // (a search that found nothing is no empty folder)
@@ -109508,7 +109518,7 @@ index 21d08b8e..df420cab 100644
          } else if self.view_mode == ViewMode::Columns {
              self.render_columns(p, cx)
          } else if self.column_list(cx) {
-@@ -12354,6 +12449,26 @@ enum HomeMove {
+@@ -12354,6 +12452,26 @@ enum HomeMove {
      PageDown,
  }
  
@@ -109535,7 +109545,7 @@ index 21d08b8e..df420cab 100644
  /// Where Home, End, Page Up and Page Down go on Home, and the arrows (`home_step`): the first tile; the last; a page of `rows` rows up
  /// or down, by the same rule as the arrow key (the column kept where the row has it), stopping on the last or first row.
  fn home_jump(groups: &[(usize, usize)], at: Option<(usize, usize)>, step: HomeMove, rows: usize) -> Option<(usize, usize)> {
-@@ -13214,7 +13329,7 @@ fn static_column(
+@@ -13214,7 +13332,7 @@ fn static_column(
                                  None => crate::settings::loading_icon(icons::icon_for(cat), px(16.), theme::kind_color(cat, pal.dark), is_dir),
                              })
                              .child(div().flex_1().min_w_0().overflow_hidden().text_ellipsis().whitespace_nowrap().child(crate::rtl::display_text(&shown_name(e, ext))))
@@ -109544,7 +109554,7 @@ index 21d08b8e..df420cab 100644
                              // the press is the row's: the list's background under the columns took it as a click on nothing and
                              // cleared the selection, which took this column away before the button came up, and the click was lost
                              // (issue 57: "If I click on one of the folders in the second column, it disappears")
-@@ -13435,8 +13550,8 @@ fn empty_state(p: &Palette, icon: L, title: String, sub: &'static str) -> impl I
+@@ -13435,8 +13553,8 @@ fn empty_state(p: &Palette, icon: L, title: String, sub: &'static str) -> impl I
          .justify_center()
          .gap_2()
          .child(Icon::new(icon).size(px(40.)).text_color(p.text_tertiary))
@@ -109555,7 +109565,7 @@ index 21d08b8e..df420cab 100644
  }
  
  /// Inline rename: how far the edit box reaches left and right of the name (its border plus
-@@ -13655,6 +13770,25 @@ impl Render for FolderView {
+@@ -13655,6 +13773,25 @@ impl Render for FolderView {
                  };
                  self.wrap_nav_anim(div().size_full().child(dv).into_any_element(), true)
              }
@@ -109581,7 +109591,7 @@ index 21d08b8e..df420cab 100644
              Location::WhatsNew => {
                  // (no slide of the tab's content on top: the page enters by itself, a stagger of its parts)
                  crate::whats_new::render(&p, cx, &self.settings_scroll)
-@@ -13714,9 +13848,9 @@ impl Render for FolderView {
+@@ -13714,9 +13851,9 @@ impl Render for FolderView {
                  match this.view_mode {
                  _ if this.renaming.is_some() => {}
                  _ if matches!(this.location(), Location::Home) => {
@@ -109593,7 +109603,7 @@ index 21d08b8e..df420cab 100644
                  ViewMode::Columns => this.up(cx),
                  ViewMode::Details => {}
              }
-@@ -13729,9 +13863,9 @@ impl Render for FolderView {
+@@ -13729,9 +13866,9 @@ impl Render for FolderView {
                  match this.view_mode {
                  _ if this.renaming.is_some() => {}
                  _ if matches!(this.location(), Location::Home) => {
@@ -109605,7 +109615,7 @@ index 21d08b8e..df420cab 100644
                  ViewMode::Columns => {
                      if let Some(ei) = this.cursor_entry().filter(|&ei| this.entries[ei as usize].is_dir()) {
                          this.open_entry(ei, cx);
-@@ -13743,13 +13877,13 @@ impl Render for FolderView {
+@@ -13743,13 +13880,13 @@ impl Render for FolderView {
              .on_action(cx.listener(|this, _: &ExtendLeft, _, cx| {
                  if this.bin_key_move(-1, true, cx) {
                  } else if this.renaming.is_none() && this.view_mode == ViewMode::Grid {
@@ -109621,7 +109631,7 @@ index 21d08b8e..df420cab 100644
                  }
              }))
              .on_action(cx.listener(|this, _: &PageDown, _, cx| {
-@@ -15012,7 +15146,7 @@ mod tagged_hit_tests {
+@@ -15012,7 +15149,7 @@ mod tagged_hit_tests {
  /// Name-index hits to rows: each path is looked up (size, dates, attributes) on 8 threads, 2 000
  /// at a time, and sent in order; paths gone since they were indexed are left out. Returns how
  /// many were sent.
@@ -109630,7 +109640,7 @@ index 21d08b8e..df420cab 100644
      #[cfg(windows)]
      use std::os::windows::fs::MetadataExt;
      let ms = |t: std::io::Result<std::time::SystemTime>| t.ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map_or(0, |d| d.as_millis() as i64);
-@@ -15037,7 +15171,7 @@ fn send_index_hits(paths: &[PathBuf], tx: &mpsc::UnboundedSender<Msg>, cancel: &
+@@ -15037,7 +15174,7 @@ fn send_index_hits(paths: &[PathBuf], tx: &mpsc::UnboundedSender<Msg>, cancel: &
              let handles: Vec<_> = batch.chunks(per).map(|c| s.spawn(move || c.iter().filter_map(row).collect::<Vec<_>>())).collect();
              handles.into_iter().map(|h| h.join().unwrap_or_default()).collect()
          });
@@ -111051,9 +111061,18 @@ index 41fc2591..0f38d141 100644
              std::thread::spawn(move || s.save());
              // The pages the last window's folder, pictures and image cache filled stay in the working set until Windows is short of
 diff --git a/crates/rf-app/src/layout_panel.rs b/crates/rf-app/src/layout_panel.rs
-index a8a4e7cf..d6425000 100644
+index a8a4e7cf..d6f2c0ff 100644
 --- a/crates/rf-app/src/layout_panel.rs
 +++ b/crates/rf-app/src/layout_panel.rs
+@@ -37,7 +37,7 @@ fn divider(p: &Palette) -> Div {
+     div().mt_2().h(px(1.)).w_full().bg(p.divider)
+ }
+ 
+-fn render(v: &Entity<FolderView>, owner: AnyWindowHandle, dual: Rc<Cell<bool>>, shelf: Rc<Cell<bool>>, p: &Palette, _window: &mut Window, cx: &mut App) -> AnyElement {
++fn render(v: &Entity<FolderView>, owner: AnyWindowHandle, dual: Rc<Cell<bool>>, shelf: Rc<Cell<bool>>, p: &Palette, window: &mut Window, cx: &mut App) -> AnyElement {
+     let (mode, style, size, hidden, compared, subfolders) = {
+         let r = v.read(cx);
+         (r.view_mode, r.grid_style, r.layout_size(), r.filter.show_hidden, r.is_compared(), r.compare_subfolders())
 @@ -101,10 +101,29 @@ fn render(v: &Entity<FolderView>, owner: AnyWindowHandle, dual: Rc<Cell<bool>>,
                  }),
          );
@@ -111061,6 +111080,7 @@ index a8a4e7cf..d6425000 100644
 +    // (the slider has the keyboard after a click on it, as the ones in Settings: the arrows, Home, End and Page Up / Down)
 +    let focus = crate::settings_view::hg_focus(cx, SIZE_SLIDER_ID);
 +    let (f_down, w_key) = (focus.clone(), weak.clone());
++    let focused = enabled && focus.is_focused(window);
      let slider = div()
 +        .id("lt-size")
 +        .key_context(crate::actions::SLIDER_CTX)
@@ -111070,7 +111090,6 @@ index a8a4e7cf..d6425000 100644
 +        .rounded(px(12.))
 +        .when(enabled, |d| {
 +            d.track_focus(&focus)
-+                .focus(|s| s.shadow(vec![BoxShadow { color: p.accent, offset: point(px(0.), px(0.)), blur_radius: px(0.), spread_radius: px(1.), inset: false }]))
 +                .on_mouse_down(MouseButton::Left, move |_, window, cx| window.focus(&f_down, cx))
 +                .capture_key_down(move |ev: &KeyDownEvent, window, cx| {
 +                    let k = &ev.keystroke;
@@ -111093,7 +111112,16 @@ index a8a4e7cf..d6425000 100644
                  .size(px(KNOB_D))
                  .rounded_full()
                  .bg(p.card_bg)
-@@ -144,7 +163,8 @@ fn render(v: &Entity<FolderView>, owner: AnyWindowHandle, dual: Rc<Cell<bool>>,
+@@ -129,6 +148,8 @@ fn render(v: &Entity<FolderView>, owner: AnyWindowHandle, dual: Rc<Cell<bool>>,
+                 .border_color(p.border)
+                 .child(div().m(px(4.)).size(px(8.)).rounded_full().bg(track_color)),
+         )
++        // (a ring around it, laid over so that nothing moves)
++        .when(focused, |d| d.child(div().absolute().top(px(-1.)).bottom(px(-1.)).left(px(-1.)).right(px(-1.)).rounded(px(13.)).border_1().border_color(p.accent)))
+         .child(stop_row);
+     let size_icons = div()
+         .relative()
+@@ -144,7 +165,8 @@ fn render(v: &Entity<FolderView>, owner: AnyWindowHandle, dual: Rc<Cell<bool>>,
              div()
                  .id(("lt-size-icon", i))
                  .absolute()
@@ -111103,7 +111131,7 @@ index a8a4e7cf..d6425000 100644
                  .top(px((MAX_ICON_SIZE - icon_size) / 2.))
                  .text_color(if stop_selected(i, cur, enabled) {
                      p.accent
-@@ -280,6 +300,8 @@ fn render(v: &Entity<FolderView>, owner: AnyWindowHandle, dual: Rc<Cell<bool>>,
+@@ -280,6 +302,8 @@ fn render(v: &Entity<FolderView>, owner: AnyWindowHandle, dual: Rc<Cell<bool>>,
  
  const SLIDER_TRACK_W: f32 = WIDTH - 32.;
  const KNOB_D: f32 = 18.;
@@ -111394,7 +111422,7 @@ index a13347cf..7ca032e9 100644
      fn the_slider_track_is_a_wash_that_follows_the_theme() {
          assert_eq!(slider_track_fill(true), white(0.16));
 diff --git a/crates/rf-app/src/look/app.rs b/crates/rf-app/src/look/app.rs
-index 923e84be..cf9937d5 100644
+index 923e84be..dfc31f4a 100644
 --- a/crates/rf-app/src/look/app.rs
 +++ b/crates/rf-app/src/look/app.rs
 @@ -152,9 +152,10 @@ fn handle(msg: Msg, cx: &mut App) {
@@ -111403,7 +111431,7 @@ index 923e84be..cf9937d5 100644
              let settings = crate::settings::Settings::load();
 -            let explorer_theme_changed = cx.global::<crate::settings::Settings>().windows_file_explorer_theme != settings.windows_file_explorer_theme;
 +            let had = cx.global::<crate::settings::Settings>();
-+            let look_changed = had.windows_file_explorer_theme != settings.windows_file_explorer_theme || had.theme != settings.theme;
++            let look_changed = had.windows_file_explorer_theme != settings.windows_file_explorer_theme || had.theme != settings.theme || had.language != settings.language;
              cx.set_global(settings);
 -            if explorer_theme_changed {
 +            if look_changed {
@@ -127214,7 +127242,7 @@ index 444ed392..40a7bd00 100644
      } else {
          format!("{free} {free_word} / {total}")
 diff --git a/crates/rf-app/src/settings.rs b/crates/rf-app/src/settings.rs
-index d24c724b..37a6a833 100644
+index d24c724b..c22e35bf 100644
 --- a/crates/rf-app/src/settings.rs
 +++ b/crates/rf-app/src/settings.rs
 @@ -40,7 +40,7 @@ impl SettingsExt for Settings {
@@ -127226,16 +127254,17 @@ index d24c724b..37a6a833 100644
          crate::background::sync_tray(self.run_in_background, self.hide_tray_icon);
          crate::background::sync_explorer_catch(self.catch_explorer_windows);
          crate::cursor_blur::sync(self);
-@@ -275,6 +275,8 @@ pub fn update(cx: &mut App, f: impl FnOnce(&mut Settings)) {
+@@ -275,6 +275,9 @@ pub fn update(cx: &mut App, f: impl FnOnce(&mut Settings)) {
      let s = cx.global::<Settings>().clone();
      // (DirectLook reads both from the file: the explorer theme, and background/tray settings for whether it shows its own tray icon)
      let directlook_reload = s.windows_file_explorer_theme != explorer_theme_before
 +        // (an open preview kept the old light or dark look until the program was started again)
 +        || s.theme != old.theme
++        || s.language != old.language
          || s.run_in_background != old.run_in_background
          || s.hide_tray_icon != old.hide_tray_icon;
      // the dialog DLL reads its per-app list from a file of its own (issue 371)
-@@ -1234,7 +1236,7 @@ fn sync_name_index(on: bool, excluded: &[String], hard_drives: bool, drives: &[S
+@@ -1234,7 +1237,7 @@ fn sync_name_index(on: bool, excluded: &[String], hard_drives: bool, drives: &[S
          // a copy with its own settings folder (tests, portable) keeps its index there too
          let dir = match std::env::var_os("RUSTYFILES_CONFIG_DIR").map(std::path::PathBuf::from).or_else(rf_win::portable::data_dir) {
              Some(cfg) => cfg.join("index"),
