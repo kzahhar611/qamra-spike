@@ -75,6 +75,16 @@ Mine | Where-Object Name -eq 'rustyfiles' | Stop-Process -Force; Back 'Explorer 
 Mine | Stop-Process -Force
 Dock 'update'; Check 'update over a running Qomra ends well' ((Run $Setup '/S') -eq 0); Back 'update'; Check 'update: the old programs ended' ((Mine).Count -eq 0)
 Check 'update: the settings stay' ((Get-Content $s -Raw) -match 'dock_enabled = true'); Theirs 'update'
+# a file held for a moment (an antivirus reading it) only delays an update; one held for good stops it before anything is replaced
+function Hold($seconds) { Start-Job { param($f, $s) $h = [IO.File]::Open($f, 'Open', 'Read', 'Read'); 'held'; Start-Sleep $s; $h.Close() } -ArgumentList "$app\argus.exe", $seconds }
+$guard = "$app\rustyfiles-shellguard.exe"; $size = (Get-Item $guard).Length
+function Mark { [IO.File]::AppendAllText($guard, 'old') }
+Mark; $j = Hold 8; Until 20 { Receive-Job $j -Keep } | Out-Null
+Check 'update: a file held for a moment only delays it' ((Run $Setup '/S') -eq 0 -and (Get-Item $guard).Length -eq $size); $j | Remove-Job -Force
+Mark; $j = Hold 300; Until 20 { Receive-Job $j -Keep } | Out-Null
+Check 'update: a file that stays held stops it, and says so' ((Run $Setup '/S') -eq 2)
+Check 'update: a stopped update replaced nothing' ((Get-Item $guard).Length -eq $size + 3); $j | Remove-Job -Force
+Check 'update: the next try ends well' ((Run $Setup '/S') -eq 0 -and (Get-Item $guard).Length -eq $size)
 # started through the Start menu, with nothing set in the environment: the task manager beside it is found
 Dock 'uninstall'; Start-Process "$app\argus.exe"; Start-Sleep 8; Check 'the task manager runs from the installed folder' (@(Mine | Where-Object Name -eq 'argus').Count -ge 1); Shot 'install-tasks'
 Run "$app\uninstall.exe" '/S' | Out-Null
