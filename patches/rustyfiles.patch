@@ -122070,10 +122070,10 @@ index 00000000..74452a83
 +}
 diff --git a/crates/rf-app/src/qamra/setup.rs b/crates/rf-app/src/qamra/setup.rs
 new file mode 100644
-index 00000000..a254646c
+index 00000000..48202e4c
 --- /dev/null
 +++ b/crates/rf-app/src/qamra/setup.rs
-@@ -0,0 +1,744 @@
+@@ -0,0 +1,739 @@
 +//! The welcome and setup (SC-01 to SC-07), in a window of its own, once on the first start and again from Settings. Every step can be
 +//! skipped, and going through without choosing anything changes nothing. The icons and the company theme are the look page's own
 +//! ([`super::look`]), linking an account is the assistant's ([`super::assistant`]).
@@ -122177,11 +122177,6 @@ index 00000000..a254646c
 +            log::warn!("setup: {page} did not open: {e}");
 +        }
 +    });
-+}
-+
-+/// Whether the other program Qomra is made of is where `qamra_tasks` starts it from.
-+fn task_manager_there() -> bool {
-+    std::env::var_os("QAMRA_TASK_MANAGER").filter(|v| !v.is_empty()).is_some_and(|p| PathBuf::from(p).is_file())
 +}
 +
 +/// Windows' build and the free bytes of the disk that holds Qomra's data.
@@ -122295,7 +122290,7 @@ index 00000000..a254646c
 +        let asked = self.asked;
 +        self.looked = Looked::default();
 +        cx.spawn(async move |this, cx| {
-+            let ((build, free), there) = cx.background_executor().spawn(async { (of_windows(), task_manager_there()) }).await;
++            let ((build, free), there) = cx.background_executor().spawn(async { (of_windows(), crate::qamra_tasks::program().is_some()) }).await;
 +            let go_on = this.update(cx, |v: &mut SetupView, cx| {
 +                if v.asked == asked {
 +                    v.looked.windows = setup::windows(build);
@@ -127065,10 +127060,10 @@ index 00000000..fa99ab01
 +}
 diff --git a/crates/rf-app/src/qamra_tasks.rs b/crates/rf-app/src/qamra_tasks.rs
 new file mode 100644
-index 00000000..cccf80bc
+index 00000000..756623b9
 --- /dev/null
 +++ b/crates/rf-app/src/qamra_tasks.rs
-@@ -0,0 +1,36 @@
+@@ -0,0 +1,64 @@
 +//! Opens the task manager, a program of its own beside this one.
 +//!
 +//! `QAMRA_TASK_MANAGER` and `QAMRA_TASK_MANAGER_ARGS` name another one and its arguments, separated by spaces (tests). A second start brings the
@@ -127085,11 +127080,20 @@ index 00000000..cccf80bc
 +    }
 +}
 +
-+/// Starts the program named in the environment, or Windows' Task Manager when there is none or it does not start.
-+pub fn open() {
++/// The task manager's program: the one named in the environment, or the one beside this program. The setup's check of the PC asks here
++/// too: it looked at the environment alone once, and told everyone with an installed copy that the task manager was missing.
++pub fn program() -> Option<PathBuf> {
 +    let named = std::env::var_os("QAMRA_TASK_MANAGER").filter(|v| !v.is_empty()).map(PathBuf::from);
-+    let program = named.or_else(|| Some(std::env::current_exe().ok()?.with_file_name("argus.exe")).filter(|p| p.is_file()));
-+    let Some(program) = program else {
++    find(named, std::env::current_exe().ok())
++}
++
++fn find(named: Option<PathBuf>, this_program: Option<PathBuf>) -> Option<PathBuf> {
++    named.or_else(|| Some(this_program?.with_file_name("argus.exe"))).filter(|p| p.is_file())
++}
++
++/// Starts [`program`], or Windows' Task Manager when there is none or it does not start.
++pub fn open() {
++    let Some(program) = program() else {
 +        log::warn!("qamra: the task manager is not there, opening Windows' Task Manager");
 +        return crate::dock::actions::open_task_manager_using(false);
 +    };
@@ -127103,6 +127107,25 @@ index 00000000..cccf80bc
 +    if let Err(e) = start.spawn() {
 +        log::warn!("qamra: cannot start {}: {e}", program.display());
 +        crate::dock::actions::open_task_manager_using(false);
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::find;
++
++    #[test]
++    fn an_installed_copy_finds_the_task_manager_beside_it() {
++        let dir = std::env::temp_dir().join(format!("qamra-tasks-{}", std::process::id()));
++        std::fs::create_dir_all(&dir).unwrap();
++        let (me, beside, named) = (dir.join("rustyfiles.exe"), dir.join("argus.exe"), dir.join("another.exe"));
++        assert_eq!(find(None, Some(me.clone())), None, "not there");
++        std::fs::write(&beside, "").unwrap();
++        assert_eq!(find(None, Some(me.clone())), Some(beside.clone()), "with nothing in the environment");
++        assert_eq!(find(Some(named.clone()), Some(me.clone())), None, "a named one that is gone is not replaced in a test");
++        std::fs::write(&named, "").unwrap();
++        assert_eq!(find(Some(named.clone()), Some(me)), Some(named));
++        std::fs::remove_dir_all(&dir).unwrap();
 +    }
 +}
 diff --git a/crates/rf-app/src/quick_search.rs b/crates/rf-app/src/quick_search.rs
