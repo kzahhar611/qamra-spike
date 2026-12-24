@@ -106109,6 +106109,24 @@ index 53c1ada0..2019ec70 100644
  /// The proxy the user's own traffic goes through, if there is one. ureq reads only the environment on its own (issue 1477: with
  /// a global proxy on, the add-on list still ended in "timeout: connect", because that proxy lives in Windows' settings). The
  /// environment still comes first (ALL_PROXY, HTTPS_PROXY, HTTP_PROXY; a SOCKS5 URL passes as it is), as ureq would take it, so
+diff --git a/crates/rf-app/src/admin_helper.rs b/crates/rf-app/src/admin_helper.rs
+index e7d39b87..df1e9ebd 100644
+--- a/crates/rf-app/src/admin_helper.rs
++++ b/crates/rf-app/src/admin_helper.rs
+@@ -14,7 +14,12 @@ use crate::t;
+ /// Whether the switch is shown in Settings: not before a feature uses the helper (an on switch that unlocks nothing would only
+ /// ask for administrator rights for nothing). Debug builds show it all the same, for trying the set-up itself. True since Disk usage
+ /// reads a hard disk's file table through the helper (#1155).
+-pub const OFFERED: bool = true;
++///
++/// Qomra: only where the helper program lies beside this one. A build without it would ask for something that cannot be set up.
++pub fn offered() -> bool {
++    static BESIDE: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
++    *BESIDE.get_or_init(|| std::env::current_exe().is_ok_and(|e| e.with_file_name(rf_elevate::EXE_NAME).is_file()))
++}
+ 
+ /// Whether the helper's task is there for this user.
+ pub static ON: AtomicBool = AtomicBool::new(false);
 diff --git a/crates/rf-app/src/background.rs b/crates/rf-app/src/background.rs
 index cfd88037..222f6736 100644
 --- a/crates/rf-app/src/background.rs
@@ -106157,6 +106175,381 @@ index cfd88037..222f6736 100644
  #[cfg(test)]
  mod tests {
      use super::{explorer_catch_allowed, should_activate_main_services_at_start, tray_icon_visible};
+diff --git a/crates/rf-app/src/bench.rs b/crates/rf-app/src/bench.rs
+index d99d2873..3ac1b926 100644
+--- a/crates/rf-app/src/bench.rs
++++ b/crates/rf-app/src/bench.rs
+@@ -51,6 +51,9 @@ pub struct Plan {
+     pub open: Vec<OpenTest>,
+     pub copy: bool,
+     pub engines: bool,
++    /// For figures to publish (see `qamra::speed_cli`): every comparison three times, however long it takes, and in turns, so that
++    /// neither side always goes first.
++    pub thorough: bool,
+ }
+ 
+ /// One app's runs of one open test.
+@@ -145,10 +148,10 @@ pub enum Progress {
+     Step { i: usize, n: usize, label: String },
+ }
+ 
+-/// `%LOCALAPPDATA%/rustyfiles/bench`: local, never the roaming settings folder (a roaming
++/// `%LOCALAPPDATA%/Qomra/bench`: local, never the roaming settings folder (a roaming
+ /// profile would carry 100 000 test files around).
+ pub fn bench_dir() -> PathBuf {
+-    std::env::var_os("LOCALAPPDATA").map_or_else(std::env::temp_dir, PathBuf::from).join("rustyfiles").join("bench")
++    std::env::var_os("LOCALAPPDATA").map_or_else(std::env::temp_dir, PathBuf::from).join(rf_win::ours::HOME).join("bench")
+ }
+ 
+ /// rustyfiles kept running in the background between its runs, as it is for everyone who has that setting on (the default of a new
+@@ -410,11 +413,19 @@ fn our_move(items: &[PathBuf], dest: &Path) -> anyhow::Result<Vec<PathBuf>> {
+     Ok(Vec::new())
+ }
+ 
++/// The two sides of a comparison, the other way round when `second_first`.
++fn in_turn<T>(second_first: bool, mut pair: [T; 2]) -> [T; 2] {
++    if second_first {
++        pair.reverse();
++    }
++    pair
++}
++
+ /// [`versus`] for an operation that uses up what it works on (a delete, a move): each run first makes its items in a folder of its
+ /// own with `prepare` (not timed), then times the operation on them; whatever the operation returns (the bin's entries) is removed
+ /// afterwards, not timed either.
+ fn versus_prepared(
+-    runs: usize,
++    (runs, thorough): (usize, bool),
+     scratch: &Path,
+     prepare: &dyn Fn(&Path) -> anyhow::Result<Vec<PathBuf>>,
+     ours: &dyn Fn(&[PathBuf], &Path) -> anyhow::Result<Vec<PathBuf>>,
+@@ -427,7 +438,7 @@ fn versus_prepared(
+         if cancel.load(Ordering::Relaxed) {
+             break;
+         }
+-        for (which, f) in [(0, ours), (1, windows)] {
++        for (which, f) in in_turn(thorough && r % 2 == 1, [(0, ours), (1, windows)]) {
+             let dir = scratch.join(format!("run {r} {which}"));
+             let _ = std::fs::remove_dir_all(&dir);
+             let items = match std::fs::create_dir_all(&dir).map_err(anyhow::Error::from).and_then(|_| prepare(&dir)) {
+@@ -450,21 +461,21 @@ fn versus_prepared(
+             }
+             let _ = std::fs::remove_dir_all(&dir);
+         }
+-        if a.iter().chain(&b).any(|&ms| ms > 8000.0) {
++        if !thorough && a.iter().chain(&b).any(|&ms| ms > 8000.0) {
+             break;
+         }
+     }
+     Versus { ours_ms: median(a), windows_ms: median(b), ours_cpu_ms: median(ac), windows_cpu_ms: median(bc), ours_mb: median(am), windows_mb: median(bm), ..Default::default() }
+ }
+ 
+-fn versus(runs: usize, scratch: &Path, ours: &dyn Fn(&Path) -> anyhow::Result<()>, windows: &dyn Fn(&Path) -> anyhow::Result<()>, cancel: &AtomicBool) -> Versus {
++fn versus((runs, thorough): (usize, bool), scratch: &Path, ours: &dyn Fn(&Path) -> anyhow::Result<()>, windows: &dyn Fn(&Path) -> anyhow::Result<()>, cancel: &AtomicBool) -> Versus {
+     let (mut a, mut b) = (Vec::new(), Vec::new());
+     let (mut ac, mut bc, mut am, mut bm) = (Vec::new(), Vec::new(), Vec::new(), Vec::new());
+     for r in 0..runs {
+         if cancel.load(Ordering::Relaxed) {
+             break;
+         }
+-        for (which, f) in [(0, ours), (1, windows)] {
++        for (which, f) in in_turn(thorough && r % 2 == 1, [(0, ours), (1, windows)]) {
+             let dest = scratch.join(format!("run {r} {which}"));
+             let _ = std::fs::remove_dir_all(&dest);
+             if std::fs::create_dir_all(&dest).is_err() {
+@@ -482,7 +493,7 @@ fn versus(runs: usize, scratch: &Path, ours: &dyn Fn(&Path) -> anyhow::Result<()
+         }
+         // a side that takes this long is measured once (Windows' ZIP and small-file copy run
+         // for half a minute each)
+-        if a.iter().chain(&b).any(|&ms| ms > 8000.0) {
++        if !thorough && a.iter().chain(&b).any(|&ms| ms > 8000.0) {
+             break;
+         }
+     }
+@@ -658,6 +669,7 @@ pub fn run(plan: &Plan, progress: &dyn Fn(Progress), cancel: &AtomicBool) -> any
+         }
+     }
+ 
++    let rounds = if plan.thorough { (3, true) } else { (2, false) };
+     let mut engines = Engines::default();
+     let scratch = root.join("scratch");
+     let _ = std::fs::remove_dir_all(&scratch);
+@@ -665,13 +677,13 @@ pub fn run(plan: &Plan, progress: &dyn Fn(Progress), cancel: &AtomicBool) -> any
+     if let (true, Some((small, big))) = (copy_ok, &copy_src) {
+         step("copy: 10 000 small files".into());
+         let s = [small.clone()];
+-        let mut v = versus(2, &scratch, &|d| our_copy(&s, d), &|d| rf_win::bench::shell_copy_quiet(&s, d), cancel);
++        let mut v = versus(rounds, &scratch, &|d| our_copy(&s, d), &|d| rf_win::bench::shell_copy_quiet(&s, d), cancel);
+         v.files = 10_000;
+         v.bytes = 10_000 * 4096;
+         engines.copy_small = Some(v);
+         step("copy: one 1 GB file".into());
+         let b = [big.clone()];
+-        let mut v = versus(2, &scratch, &|d| our_copy(&b, d), &|d| rf_win::bench::shell_copy_quiet(&b, d), cancel);
++        let mut v = versus(rounds, &scratch, &|d| our_copy(&b, d), &|d| rf_win::bench::shell_copy_quiet(&b, d), cancel);
+         v.files = 1;
+         v.bytes = 1 << 30;
+         engines.copy_big = Some(v);
+@@ -687,7 +699,7 @@ pub fn run(plan: &Plan, progress: &dyn Fn(Progress), cancel: &AtomicBool) -> any
+             // Windows: copying out of the compressed folder (what Explorer's Extract does)
+             let inner = zip.join(OpenTest::Files10k.folder());
+             let mut v = versus(
+-                2,
++                rounds,
+                 &scratch,
+                 &|d| rf_archive::extract(&zip, d, &mut |_| {}, &|| false).map(|_| ()).map_err(|e| anyhow::anyhow!("{e}")),
+                 &|d| rf_win::bench::shell_copy_quiet(std::slice::from_ref(&inner), d),
+@@ -713,13 +725,13 @@ pub fn run(plan: &Plan, progress: &dyn Fn(Progress), cancel: &AtomicBool) -> any
+             Ok(vec![d.join(small.file_name().unwrap_or_default())])
+         };
+         step("Recycle Bin: a folder of 10 000 files".into());
+-        let mut v = versus_prepared(2, &scratch, &folder, &|items, _| our_recycle(items), &|items, _| {
++        let mut v = versus_prepared(rounds, &scratch, &folder, &|items, _| our_recycle(items), &|items, _| {
+             rf_win::bench::shell_delete_quiet(items, true).map(|pairs| bin_leftovers(&pairs))
+         }, cancel);
+         v.files = 10_000;
+         engines.recycle = Some(v);
+         step("delete for good: a folder of 10 000 files".into());
+-        let mut v = versus_prepared(2, &scratch, &folder, &|items, _| our_delete(items), &|items, _| {
++        let mut v = versus_prepared(rounds, &scratch, &folder, &|items, _| our_delete(items), &|items, _| {
+             rf_win::bench::shell_delete_quiet(items, false).map(|_| Vec::new())
+         }, cancel);
+         v.files = 10_000;
+@@ -739,7 +751,7 @@ pub fn run(plan: &Plan, progress: &dyn Fn(Progress), cancel: &AtomicBool) -> any
+             std::fs::create_dir_all(d.join("to"))?;
+             Ok(v)
+         };
+-        let mut v = versus_prepared(2, &scratch, &files, &|items, d| our_move(items, &d.join("to")), &|items, d| {
++        let mut v = versus_prepared(rounds, &scratch, &files, &|items, d| our_move(items, &d.join("to")), &|items, d| {
+             rf_win::bench::shell_move_quiet(items, &d.join("to")).map(|_| Vec::new())
+         }, cancel);
+         v.files = 10_000;
+@@ -806,7 +818,7 @@ mod tests {
+         let scratch = root.join("scratch");
+         std::fs::create_dir_all(&scratch).unwrap();
+         let s = [src.clone()];
+-        let v = versus(1, &scratch, &|d| our_copy(&s, d), &|d| rf_win::bench::shell_copy_quiet(&s, d), &AtomicBool::new(false));
++        let v = versus((1, false), &scratch, &|d| our_copy(&s, d), &|d| rf_win::bench::shell_copy_quiet(&s, d), &AtomicBool::new(false));
+         assert!(v.ours_ms.is_some() && v.windows_ms.is_some(), "{v:?}");
+         assert!(v.ours_cpu_ms.is_some_and(|c| c >= 0.0) && v.windows_cpu_ms.is_some_and(|c| c > 0.0), "{v:?}");
+         assert!(v.ours_mb.is_some_and(|m| m >= 0.0) && v.windows_mb.is_some_and(|m| m >= 0.0), "{v:?}");
+@@ -859,7 +871,7 @@ mod files_live {
+         let Some(files) = rf_win::bench::detect().into_iter().find(|a| a.kind == rf_win::bench::AppKind::Files) else { return };
+         let path = super::FilesSession::settings_path().unwrap();
+         let before = super::FilesSession::read(&path).unwrap();
+-        let plan = super::Plan { apps: vec![files], open: vec![super::OpenTest::Files1k], copy: false, engines: false };
++        let plan = super::Plan { apps: vec![files], open: vec![super::OpenTest::Files1k], copy: false, engines: false, thorough: false };
+         let r = super::run(&plan, &|_| {}, &std::sync::atomic::AtomicBool::new(false)).unwrap();
+         eprintln!("{:?}", r.open[0].apps[0].median().map(|m| (m.settled_ms, m.shared)));
+         std::thread::sleep(std::time::Duration::from_secs(17));
+@@ -904,7 +916,7 @@ directlook_enabled = false
+         let mut apps = vec![fresh, warm];
+         apps.extend(rf_win::bench::detect().into_iter().filter(|a| matches!(a.kind, AppKind::Explorer | AppKind::Files)));
+         let names = ["rustyfiles, from scratch", "rustyfiles, already running", "File Explorer", "Files"];
+-        let plan = super::Plan { apps, open: vec![super::OpenTest::Files100k], copy: false, engines: false };
++        let plan = super::Plan { apps, open: vec![super::OpenTest::Files100k], copy: false, engines: false, thorough: false };
+         let r = super::run(&plan, &|_| {}, &std::sync::atomic::AtomicBool::new(false)).unwrap();
+         for (name, a) in names.iter().zip(&r.open[0].apps) {
+             let runs: Vec<String> = a.runs.iter().map(|x| format!("{:.0}{}{}", x.settled_ms, if x.shared { "*" } else { "" }, if x.timed_out { "!" } else { "" })).collect();
+@@ -1174,7 +1186,7 @@ mod live_all {
+         // (`run` saves its results as the speed test's last ones: those of Settings › Speed test are kept and put back)
+         let last = super::bench_dir().join("results.json");
+         let kept = std::fs::read(&last).ok();
+-        let plan = super::Plan { apps: vec![ours], open: Vec::new(), copy: true, engines: true };
++        let plan = super::Plan { apps: vec![ours], open: Vec::new(), copy: true, engines: true, thorough: false };
+         let r = super::run(&plan, &|_| {}, &cancel).unwrap();
+         match kept {
+             Some(b) => {
+diff --git a/crates/rf-app/src/bench_view.rs b/crates/rf-app/src/bench_view.rs
+index 693b7147..7e2a09ab 100644
+--- a/crates/rf-app/src/bench_view.rs
++++ b/crates/rf-app/src/bench_view.rs
+@@ -19,8 +19,8 @@ use crate::settings::{self, Settings};
+ use crate::t;
+ use crate::theme::{self, Palette};
+ 
+-const SITE: &str = "https://rustyfiles.com";
+-const REPO: &str = "https://github.com/gelenmedya/rustyfiles";
++const SITE: &str = "https://qomraos.app";
++const REPO: &str = crate::installer::REPO;
+ /// One dot of the race track stands for this long.
+ const DOT_MS: f64 = 20.0;
+ 
+@@ -134,7 +134,7 @@ fn ours_like(o: &OpenResults, shared: bool) -> Option<f64> {
+ 
+ fn app_label(k: AppKind) -> &'static str {
+     match k {
+-        AppKind::Rustyfiles => "rustyfiles",
++        AppKind::Rustyfiles => "Qomra",
+         AppKind::Explorer => t!("Dosya Gezgini"),
+         AppKind::Files => "Files",
+         AppKind::FilePilot => "File Pilot",
+@@ -174,7 +174,7 @@ fn start(cx: &mut App) {
+     }
+     let mut apps = vec![crate::bench::rustyfiles_app(), crate::bench::rustyfiles_warm_app()];
+     apps.extend(st.detected.iter().filter(|a| !st.off.contains(&a.kind)).cloned());
+-    let plan = crate::bench::Plan { apps, open: OpenTest::ALL.to_vec(), copy: true, engines: true };
++    let plan = crate::bench::Plan { apps, open: OpenTest::ALL.to_vec(), copy: true, engines: true, thorough: false };
+     let shared = Arc::new(Mutex::new(Shared::default()));
+     let cancel = Arc::new(AtomicBool::new(false));
+     st.running = Some((shared.clone(), cancel.clone()));
+@@ -398,43 +398,14 @@ pub(crate) fn share_payload(r: &Results) -> serde_json::Value {
+     out
+ }
+ 
+-/// rustyfiles.com/r/… for these results.
+-pub(crate) fn share_link(r: &Results) -> String {
+-    let json = serde_json::to_vec(&share_payload(r)).unwrap_or_default();
+-    format!("{SITE}/r/{}", b64url(&json))
++/// The page of the site about speed. The original sent the result to its own site, which kept it and answered with a short link: Qomra
++/// sends nothing, the numbers are in the text and the card.
++pub(crate) fn share_link(_: &Results) -> String {
++    format!("{SITE}/before-after")
+ }
+ 
+-/// A short link from the site (rustyfiles.com/r/<8 characters>: the result is stored there), or
+-/// the long one carrying the result itself when the site can't be reached (offline, an error,
+-/// no answer in 5 s). Blocking: call it off the UI thread. Asked once per result.
+ pub(crate) fn short_link(r: &Results) -> String {
+-    static CACHE: std::sync::Mutex<Option<(i64, String)>> = std::sync::Mutex::new(None);
+-    if let Some((when, url)) = CACHE.lock().unwrap_or_else(|e| e.into_inner()).as_ref() {
+-        if *when == r.when {
+-            return url.clone();
+-        }
+-    }
+-    let body = serde_json::to_vec(&share_payload(r)).unwrap_or_default();
+-    let agent: ureq::Agent = ureq::Agent::config_builder().timeout_global(Some(std::time::Duration::from_secs(5))).http_status_as_error(false).build().into();
+-    let prefix = format!("{SITE}/r/");
+-    let got = agent
+-        .post(format!("{SITE}/api/r"))
+-        .header("User-Agent", format!("rustyfiles/{}", crate::installer::version()))
+-        .content_type("application/json")
+-        .send(&body[..])
+-        .ok()
+-        .filter(|resp| resp.status() == 200)
+-        .and_then(|mut resp| resp.body_mut().read_to_string().ok())
+-        .and_then(|text| serde_json::from_str::<serde_json::Value>(&text).ok())
+-        .and_then(|v| v["url"].as_str().map(str::to_string))
+-        .filter(|url| url.starts_with(&prefix) && url.len() <= prefix.len() + 16);
+-    match got {
+-        Some(url) => {
+-            *CACHE.lock().unwrap_or_else(|e| e.into_inner()) = Some((r.when, url.clone()));
+-            url
+-        }
+-        None => share_link(r),
+-    }
++    share_link(r)
+ }
+ 
+ /// Runs `f` with the results and their link (short when the site gives one), the request made
+@@ -450,7 +421,7 @@ fn with_link(cx: &mut App, f: impl FnOnce(&Results, &str, &mut App) + 'static) {
+ }
+ 
+ fn summary_text(r: &Results, link: &str) -> String {
+-    let mut lines = vec![format!("rustyfiles · {}", machine_line(&r.machine))];
++    let mut lines = vec![format!("Qomra · {}", machine_line(&r.machine))];
+     for o in &r.open {
+         if !matches!(o.test, OpenTest::Files100k | OpenTest::Start) {
+             continue;
+@@ -469,7 +440,7 @@ fn summary_text(r: &Results, link: &str) -> String {
+     let any_shared = r.open.iter().filter(|o| matches!(o.test, OpenTest::Files100k | OpenTest::Start)).any(|o| o.apps.iter().any(|a| a.median().is_some_and(|m| m.shared)));
+     if let Some(v) = &r.engines.copy_small {
+         if let (Some(a), Some(b)) = (v.ours_ms, v.windows_ms) {
+-            lines.push(format!("{}: rustyfiles {} · Windows {}", t!("10.000 küçük dosya kopyalama"), ms(a), ms(b)));
++            lines.push(format!("{}: Qomra {} · Windows {}", t!("10.000 küçük dosya kopyalama"), ms(a), ms(b)));
+         }
+     }
+     if any_shared {
+@@ -648,7 +619,7 @@ fn card_svg(r: &Results) -> String {
+         if let Some(v) = v
+             && let (Some(a), Some(b)) = (v.ours_ms, v.windows_ms)
+         {
+-            cells.push(Cell { big: times(b, a), word: t!("daha hızlı"), what: what.to_string(), times: format!("rustyfiles {} · Windows {}", ms(a), ms(b)) });
++            cells.push(Cell { big: times(b, a), word: t!("daha hızlı"), what: what.to_string(), times: format!("Qomra {} · Windows {}", ms(a), ms(b)) });
+         }
+     }
+     // the memory with that folder open, when it is less than File Explorer's (Task Manager's figure)
+@@ -699,7 +670,7 @@ fn card_svg(r: &Results) -> String {
+     // the footer
+     let shared_note = if keep.iter().any(|x| x.2) { format!(" · * {}", t!("uygulama zaten çalışıyordu (sıfırdan açılış değil)")) } else { String::new() };
+     s.push_str(&format!(
+-        r##"<text x="{m}" y="{}" {HEAD} font-size="20" fill="{EMBER}">rustyfiles.com</text><text x="{}" y="{}" {BODY} font-size="14" fill="{FAINT}" text-anchor="end">{}{}</text></svg>"##,
++        r##"<text x="{m}" y="{}" {HEAD} font-size="20" fill="{EMBER}">qomraos.app</text><text x="{}" y="{}" {BODY} font-size="14" fill="{FAINT}" text-anchor="end">{}{}</text></svg>"##,
+         h - 34.0,
+         w - m,
+         h - 34.0,
+@@ -777,7 +748,7 @@ fn save_picture(cx: &mut App) {
+     std::thread::spawn(move || {
+         let Ok(pic) = rf_win::bench::render_card(&svg, 1.0, crate::brand::FONTS) else { return };
+         let dir = rf_win::known::KnownFolder::Downloads.path().unwrap_or_else(std::env::temp_dir);
+-        let path = rf_win::fileops::unique_name(&dir, "rustyfiles speed test", ".png");
++        let path = rf_win::fileops::unique_name(&dir, "Qomra speed test", ".png");
+         if std::fs::write(&path, &pic.png).is_ok() {
+             let _ = rf_win::shell::open(&path);
+         }
+@@ -824,7 +795,7 @@ pub fn page(p: &Palette, cx: &mut App) -> Vec<AnyElement> {
+ 
+     // intro: what it does, on which machine, with which apps
+     let machine = st.machine.as_ref().map(machine_line).unwrap_or_default();
+-    let mut chips = h_flex().gap_2().flex_wrap().child(chip(p, "bench-app-rf", "rustyfiles", true, true, |_| {}));
++    let mut chips = h_flex().gap_2().flex_wrap().child(chip(p, "bench-app-rf", "Qomra", true, true, |_| {}));
+     let installed: Vec<AppKind> = st.detected.iter().map(|a| a.kind).collect();
+     for kind in [AppKind::Explorer, AppKind::Files, AppKind::FilePilot, AppKind::Arke, AppKind::ExplorerPlusPlus, AppKind::DoubleCommander, AppKind::Sigma] {
+         let here = installed.contains(&kind);
+@@ -1105,7 +1076,7 @@ fn engines_card(p: &Palette, r: &Results) -> Option<AnyElement> {
+         let mb = |m: f64| format!("+{m:.0} MB");
+         let mut parts = Vec::new();
+         if let Some(c) = ours.0 {
+-            let mut s = format!("{}: rustyfiles {}", t!("işlemci süresi"), ms(c));
++            let mut s = format!("{}: Qomra {}", t!("işlemci süresi"), ms(c));
+             if let Some((Some(tc), _, name)) = theirs {
+                 s.push_str(&format!(" · {name} {}", ms(tc)));
+             }
+@@ -1125,7 +1096,7 @@ fn engines_card(p: &Palette, r: &Results) -> Option<AnyElement> {
+         let usage = cost((v.ours_cpu_ms, v.ours_mb), Some((v.windows_cpu_ms, v.windows_mb, windows_name)));
+         let (Some(a), Some(b)) = (v.ours_ms, v.windows_ms) else {
+             if let Some(a) = v.ours_ms {
+-                rows.push((label.to_string(), format!("rustyfiles {}", ms(a)), String::new(), usage));
++                rows.push((label.to_string(), format!("Qomra {}", ms(a)), String::new(), usage));
+             }
+             return;
+         };
+@@ -1137,7 +1108,7 @@ fn engines_card(p: &Palette, r: &Results) -> Option<AnyElement> {
+         } else {
+             t!("{x} daha yavaş").replace("{x}", &times(a, b))
+         };
+-        rows.push((label.to_string(), format!("rustyfiles {} · {windows_name} {}", ms(a), ms(b)), verdict, usage));
++        rows.push((label.to_string(), format!("Qomra {} · {windows_name} {}", ms(a), ms(b)), verdict, usage));
+     };
+     versus(t!("Kopyalama: 10.000 küçük dosya"), &e.copy_small, "Windows");
+     versus(t!("Kopyalama: 1 GB'lık tek dosya"), &e.copy_big, "Windows");
+@@ -1278,7 +1249,7 @@ mod tests {
+         let last = crate::bench::bench_dir().join("results.json");
+         let kept = std::fs::read(&last).ok();
+         let warm = crate::bench::rustyfiles_warm_app();
+-        let plan = crate::bench::Plan { apps: vec![crate::bench::rustyfiles_app(), warm.clone()], open: vec![crate::bench::OpenTest::Files10k], copy: false, engines: false };
++        let plan = crate::bench::Plan { apps: vec![crate::bench::rustyfiles_app(), warm.clone()], open: vec![crate::bench::OpenTest::Files10k], copy: false, engines: false, thorough: false };
+         let r = crate::bench::run(&plan, &|_| {}, &std::sync::atomic::AtomicBool::new(false)).unwrap();
+         match kept {
+             Some(b) => std::fs::write(&last, b).unwrap(),
+@@ -1313,7 +1284,7 @@ mod tests {
+         let kept = std::fs::read(&last).ok();
+         let mut apps = vec![crate::bench::rustyfiles_app(), crate::bench::rustyfiles_warm_app()];
+         apps.extend(rf_win::bench::detect().into_iter().filter(|a| matches!(a.kind, AppKind::Explorer | AppKind::Arke)));
+-        let plan = crate::bench::Plan { apps, open: vec![crate::bench::OpenTest::Files100k], copy: false, engines: false };
++        let plan = crate::bench::Plan { apps, open: vec![crate::bench::OpenTest::Files100k], copy: false, engines: false, thorough: false };
+         let r = crate::bench::run(&plan, &|_| {}, &std::sync::atomic::AtomicBool::new(false)).unwrap();
+         match kept {
+             Some(b) => std::fs::write(&last, b).unwrap(),
+@@ -1375,7 +1346,7 @@ mod tests {
+         assert_eq!(v["v"], 1);
+         assert!(v["pc"]["cpu"].is_string() && v["open"].is_array());
+         let link = super::share_link(&r);
+-        assert!(link.starts_with("https://rustyfiles.com/r/") && link.len() < 2900, "{link}");
++        assert!(link == "https://qomraos.app/before-after", "{link}");
+     }
+ 
+     #[test]
 diff --git a/crates/rf-app/src/ctx_menu.rs b/crates/rf-app/src/ctx_menu.rs
 index 78f2a733..4fd74b3a 100644
 --- a/crates/rf-app/src/ctx_menu.rs
@@ -108060,7 +108453,7 @@ index 41fc2591..0f38d141 100644
              std::thread::spawn(move || s.save());
              // The pages the last window's folder, pictures and image cache filled stay in the working set until Windows is short of
 diff --git a/crates/rf-app/src/lib.rs b/crates/rf-app/src/lib.rs
-index 5ea7f3a2..3eadba98 100644
+index 5ea7f3a2..b1985c06 100644
 --- a/crates/rf-app/src/lib.rs
 +++ b/crates/rf-app/src/lib.rs
 @@ -69,6 +69,8 @@ mod disk_dupes;
@@ -108081,6 +108474,15 @@ index 5ea7f3a2..3eadba98 100644
      // nothing of ours registered and no copies kept: nothing to follow, and no folder is made (issue 657: the portable copy made
      // %LocalAppData%\rustyfiles at every start)
      if mode == DialogReg::Follow && !root.exists() && !reg::any_ours(reg::CLASSES) {
+@@ -455,7 +457,7 @@ mod dialog_copy_tests {
+ fn store_leaves_something() -> bool {
+     let helper = std::env::var_os("ProgramW6432")
+         .or_else(|| std::env::var_os("ProgramFiles"))
+-        .is_some_and(|pf| std::path::Path::new(&pf).join(r"rustyfiles-helper\rustyfiles-elevated.exe").exists());
++        .is_some_and(|pf| std::path::Path::new(&pf).join(r"Qomra-helper\rustyfiles-elevated.exe").exists());
+     let autohide = crate::settings::path().and_then(|p| p.parent().map(|d| d.join(rf_win::taskbar_autohide::NOTE_FILE))).is_some_and(|n| n.exists());
+     rf_win::default_fm::is_enabled(rf_win::default_fm::CLASSES)
+         || rf_win::dialog_reg::any_ours(rf_win::dialog_reg::CLASSES)
 @@ -683,6 +685,7 @@ fn open_main_window_handle(
          Ok((handle, ws)) => {
              // (the first main window after an update opens the "What's new" tab; a window of a picker or a side process never comes here)
@@ -108113,7 +108515,20 @@ index 5ea7f3a2..3eadba98 100644
      start_mark("main");
      shell::timing::mark("main");
      wait_for_the_old_one();
-@@ -1464,7 +1484,7 @@ pub fn main() {
+@@ -1211,6 +1231,12 @@ pub fn main() {
+         let rest: Vec<String> = std::env::args().skip(2).collect();
+         std::process::exit(convert_cli::run(&rest));
+     }
++    // `--speed-test <results.json>`: the speed test for a script, no window of its own (see qamra::speed_cli)
++    #[cfg(windows)]
++    if std::env::args().nth(1).as_deref() == Some(qamra::speed_cli::ARG) {
++        let rest: Vec<_> = std::env::args_os().skip(2).collect();
++        std::process::exit(qamra::speed_cli::run(&rest));
++    }
+     if std::env::args().nth(1).as_deref() == Some(convert_cli::HEIF_WORKER_ARG) {
+         let rest: Vec<_> = std::env::args_os().skip(2).collect();
+         std::process::exit(convert_cli::run_heif_worker(&rest));
+@@ -1464,7 +1490,7 @@ pub fn main() {
      // (nor from the switcher preview, a try-out of one window: it re-points nothing in the registry, config directory or not)
      // (nor from a portable copy while the installed one is there: those registrations are the installed copy's, discussion 1208)
      let portable_beside_installed = rf_win::portable::data_dir().is_some()
@@ -108122,7 +108537,7 @@ index 5ea7f3a2..3eadba98 100644
      let registers = pick.is_none() && !dock && !switcher_preview && std::env::var_os("RUSTYFILES_CONFIG_DIR").is_none() && !portable_beside_installed;
      let _ = std::thread::Builder::new().name("rf-start-checks".into()).spawn(move || {
          // copies opened/copied out of archives days ago, and drops from archivers a transfer never finished with
-@@ -1834,7 +1854,6 @@ pub fn main() {
+@@ -1834,7 +1860,6 @@ pub fn main() {
              state_api::apply(on, cx);
          }
          // updates from GitHub Releases (installed copies only)
@@ -108130,7 +108545,7 @@ index 5ea7f3a2..3eadba98 100644
          installer::spawn_checks(cx, |cx| cx.refresh_windows());
          // add-on updates: looked for in the background, offered in the status bar (or installed, when the user wants that)
          if !bar_preview {
-@@ -1908,6 +1927,13 @@ pub fn main() {
+@@ -1908,6 +1933,13 @@ pub fn main() {
          last_window::start_gpu_log();
          quick_search::init(cx);
          usb_hotkey::init(cx);
@@ -108145,7 +108560,7 @@ index 5ea7f3a2..3eadba98 100644
          // that cut running copies in half and makes background mode impossible. We decide.
          cx.set_quit_mode(gpui_kit::QuitMode::Explicit);
 diff --git a/crates/rf-app/src/linux_stubs.rs b/crates/rf-app/src/linux_stubs.rs
-index 3d58a7ee..31f89e6d 100644
+index 3d58a7ee..2035fbe9 100644
 --- a/crates/rf-app/src/linux_stubs.rs
 +++ b/crates/rf-app/src/linux_stubs.rs
 @@ -349,42 +349,43 @@ pub mod update_splash {
@@ -108215,6 +108630,17 @@ index 3d58a7ee..31f89e6d 100644
      pub fn count_start(_cx: &mut App) {}
      pub fn count_window_from_none(_cx: &mut App) {}
      pub fn ask_first_start(_cx: &mut App) {}
+@@ -423,7 +424,9 @@ pub mod admin_helper {
+     use std::sync::atomic::AtomicBool;
+     use gpui_kit::{App, SharedString};
+ 
+-    pub const OFFERED: bool = false;
++    pub fn offered() -> bool {
++        false
++    }
+     pub static ON: AtomicBool = AtomicBool::new(false);
+     pub static WOULD_HELP: AtomicBool = AtomicBool::new(false);
+     pub static OUTDATED: AtomicBool = AtomicBool::new(false);
 diff --git a/crates/rf-app/src/picker.rs b/crates/rf-app/src/picker.rs
 index 2ddedf77..d9a748e3 100644
 --- a/crates/rf-app/src/picker.rs
@@ -117670,10 +118096,10 @@ index 00000000..1cf6a364
 +}
 diff --git a/crates/rf-app/src/qamra/mod.rs b/crates/rf-app/src/qamra/mod.rs
 new file mode 100644
-index 00000000..e4dd12df
+index 00000000..1065b6be
 --- /dev/null
 +++ b/crates/rf-app/src/qamra/mod.rs
-@@ -0,0 +1,113 @@
+@@ -0,0 +1,115 @@
 +//! The pages Qomra adds to the files window (`Location::Qomra`). Each lives in a module of its own beside this one.
 +
 +pub(crate) mod about;
@@ -117686,6 +118112,8 @@ index 00000000..e4dd12df
 +pub(crate) mod search;
 +mod routine;
 +mod setup;
++#[cfg(windows)]
++pub mod speed_cli;
 +mod steps;
 +mod support;
 +pub(crate) mod text;
@@ -119550,6 +119978,87 @@ index 00000000..a254646c
 +            .child(column().pt(px(36.)).pb(px(28.)).child(self.line(&p, cx)))
 +            .child(div().id("su-body").flex_1().min_h_0().w_full().overflow_y_scroll().track_scroll(&self.scroll).child(column().pb_6().child(inner)))
 +            .child(column().pt_4().pb(px(32.)).child(self.actions(&p, cx)))
++    }
++}
+diff --git a/crates/rf-app/src/qamra/speed_cli.rs b/crates/rf-app/src/qamra/speed_cli.rs
+new file mode 100644
+index 00000000..086ad2ab
+--- /dev/null
++++ b/crates/rf-app/src/qamra/speed_cli.rs
+@@ -0,0 +1,75 @@
++//! `rustyfiles.exe --speed-test <results.json>`: the speed test of Settings from a script, with every comparison three times, and the
++//! task manager against Windows' own. The figures on the site come from this, so anyone can run the same thing on their PC.
++//! Opens and closes windows for some minutes; its test files are under [`crate::bench::bench_dir`] and are removed at the end.
++
++use std::path::{Path, PathBuf};
++use std::sync::atomic::AtomicBool;
++use std::time::Duration;
++
++use rf_win::bench::{App, AppKind, OpenResult};
++
++pub const ARG: &str = "--speed-test";
++
++#[derive(serde::Serialize)]
++struct Side {
++    exe: String,
++    runs: Vec<OpenResult>,
++    error: Option<String>,
++}
++
++#[derive(serde::Serialize)]
++struct Report {
++    results: crate::bench::Results,
++    task_manager: Side,
++    windows_task_manager: Side,
++}
++
++/// Each start is a cold one: the process of the run before is ended first. (Sigma's rules fit a task manager: the window is found by
++/// its process, not by a folder's name.) One uncounted start each, then five in turns.
++fn task_managers(ours: PathBuf) -> (Side, Side) {
++    let system = std::env::var_os("SystemRoot").map_or_else(|| PathBuf::from(r"C:\Windows"), PathBuf::from);
++    let mut sides = [ours, system.join(r"System32\Taskmgr.exe")].map(|exe| (App { kind: AppKind::Sigma, exe, env: Vec::new() }, Side { exe: String::new(), runs: Vec::new(), error: None }));
++    for round in 0..=5 {
++        for (app, side) in &mut sides {
++            side.exe = app.exe.file_name().unwrap_or_default().to_string_lossy().into_owned();
++            if side.error.is_some() {
++                continue;
++            }
++            match rf_win::bench::measure_launch(app, std::ffi::OsStr::new(""), "", Duration::from_millis(500), Duration::from_secs(30), &AtomicBool::new(false)) {
++                Ok(r) => {
++                    std::thread::sleep(Duration::from_millis(700));
++                    rf_win::bench::end_process(r.pid, &app.exe);
++                    if round > 0 {
++                        side.runs.push(r);
++                    }
++                }
++                Err(e) => side.error = Some(format!("{e:#}")),
++            }
++            std::thread::sleep(Duration::from_millis(1000));
++        }
++    }
++    let [a, b] = sides;
++    (a.1, b.1)
++}
++
++fn write(out: &Path) -> anyhow::Result<()> {
++    use crate::bench::{OpenTest, Plan, rustyfiles_app, rustyfiles_warm_app};
++    let mut apps = vec![rustyfiles_app(), rustyfiles_warm_app()];
++    apps.extend(rf_win::bench::detect().into_iter().filter(|a| a.kind == AppKind::Explorer));
++    let plan = Plan { apps, open: vec![OpenTest::Files1k, OpenTest::Files10k, OpenTest::Files100k], copy: true, engines: true, thorough: true };
++    let results = crate::bench::run(&plan, &|p| log::info!("speed test: {p:?}"), &AtomicBool::new(false))?;
++    let (task_manager, windows_task_manager) = task_managers(std::env::current_exe()?.with_file_name("argus.exe"));
++    std::fs::write(out, serde_json::to_vec_pretty(&Report { results, task_manager, windows_task_manager })?)?;
++    Ok(())
++}
++
++pub fn run(args: &[std::ffi::OsString]) -> i32 {
++    let Some(out) = args.first().map(PathBuf::from) else { return 2 };
++    match write(&out) {
++        Ok(()) => 0,
++        Err(e) => {
++            let _ = std::fs::write(&out, serde_json::json!({ "error": format!("{e:#}") }).to_string());
++            1
++        }
 +    }
 +}
 diff --git a/crates/rf-app/src/qamra/steps.rs b/crates/rf-app/src/qamra/steps.rs
@@ -123720,7 +124229,7 @@ index d24c724b..030120ad 100644
          // RUSTYFILES_INDEX_ROOTS="E:\;F:\" picks the roots (testing)
          let roots = match std::env::var("RUSTYFILES_INDEX_ROOTS") {
 diff --git a/crates/rf-app/src/settings_view.rs b/crates/rf-app/src/settings_view.rs
-index 113fff81..fce080c4 100644
+index 113fff81..f188948a 100644
 --- a/crates/rf-app/src/settings_view.rs
 +++ b/crates/rf-app/src/settings_view.rs
 @@ -245,6 +245,10 @@ fn selectable(id: String, text: &str) -> AnyElement {
@@ -123768,6 +124277,18 @@ index 113fff81..fce080c4 100644
          ))
          .into_any_element()
  }
+@@ -6838,9 +6851,9 @@ fn advanced(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
+     ]);
+     // The one switch for the jobs that need administrator rights (off by default; crate::admin_helper): Windows asks once when it is
+     // turned on, and again when it is turned off (the helper and its task are removed then). Shown once a feature uses it
+-    // (`admin_helper::OFFERED`), or in a debug build, or when it is on already.
++    // (`admin_helper::offered`), or in a debug build, or when it is on already.
+     part_at(out.len(), Sub::Admin);
+-    if crate::admin_helper::OFFERED || cfg!(debug_assertions) || crate::admin_helper::ON.load(std::sync::atomic::Ordering::Relaxed) {
++    if crate::admin_helper::offered() || cfg!(debug_assertions) || crate::admin_helper::ON.load(std::sync::atomic::Ordering::Relaxed) {
+         let on = crate::admin_helper::ON.load(std::sync::atomic::Ordering::Relaxed);
+         let busy = crate::admin_helper::busy();
+         let mut row = div().child(card(
 @@ -7097,370 +7110,48 @@ fn open_url(url: &'static str) {
      });
  }
@@ -124565,6 +125086,19 @@ index 884cfdb8..e0263700 100644
  /// FIFO gate used when Settings › Copy › "Queue copy and move jobs one at a time" is enabled (issue 4717).
  struct TransferQueue {
      state: std::sync::Mutex<std::collections::VecDeque<u64>>,
+diff --git a/crates/rf-app/src/suggest.rs b/crates/rf-app/src/suggest.rs
+index f392da97..4821c9c2 100644
+--- a/crates/rf-app/src/suggest.rs
++++ b/crates/rf-app/src/suggest.rs
+@@ -322,7 +322,7 @@ impl Item {
+         }
+         match self {
+             Item::Dialogs => n.has_dialog_dll || n.dialogs,
+-            Item::Admin => crate::admin_helper::OFFERED || n.admin,
++            Item::Admin => crate::admin_helper::offered() || n.admin,
+             _ => true,
+         }
+     }
 diff --git a/crates/rf-app/src/update_splash.rs b/crates/rf-app/src/update_splash.rs
 index 671365ca..ac989786 100644
 --- a/crates/rf-app/src/update_splash.rs
@@ -125972,6 +126506,87 @@ index 7937c003..c64b8c14 100644
  }
  
  pub const WINDOWS_APPS_FILE: &str = "dialog-windows-apps.txt";
+diff --git a/crates/rf-elevate/src/lib.rs b/crates/rf-elevate/src/lib.rs
+index 4dea4eb6..0b39720e 100644
+--- a/crates/rf-elevate/src/lib.rs
++++ b/crates/rf-elevate/src/lib.rs
+@@ -42,7 +42,10 @@ pub const HELPER_VERSION: u32 = 9;
+ pub const EXE_NAME: &str = "rustyfiles-elevated.exe";
+ 
+ /// The folder in Program Files that holds the copy the task runs.
+-pub const INSTALL_DIR_NAME: &str = "rustyfiles-helper";
++///
++/// Folder, task and pipe carry Qomra's own name: under the names of the program this one comes from, Qomra found the helper that
++/// program had left on a PC, started it with administrator rights at its own first start, and offered to replace it (2026-12-24).
++pub const INSTALL_DIR_NAME: &str = "Qomra-helper";
+ 
+ /// How long the helper waits for the next request before it exits (it is started again by the next request).
+ pub const IDLE_EXIT_MS: u64 = 60_000;
+@@ -56,13 +59,14 @@ pub mod exit {
+ }
+ 
+ /// The scheduled task's name: one per user (another user of the machine turns the switch on for themselves).
++pub const TASK_PREFIX: &str = "Qomra helper ";
+ pub fn task_name(sid: &str) -> String {
+-    format!("rustyfiles helper {sid}")
++    format!("{TASK_PREFIX}{sid}")
+ }
+ 
+ /// The pipe the helper listens on, one per user.
+ pub fn pipe_name(sid: &str) -> String {
+-    format!(r"\\.\pipe\rustyfiles-elevated-{sid}")
++    format!(r"\\.\pipe\qomra-elevated-{sid}")
+ }
+ 
+ /// A user's security identifier as Windows writes it (`S-1-5-21-…`): only these characters may go into the task's definition, its
+@@ -97,7 +101,7 @@ pub fn task_xml(sid: &str, exe: &str) -> String {
+         r#"<?xml version="1.0" encoding="UTF-16"?>
+ <Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
+   <RegistrationInfo>
+-    <Description>rustyfiles: does the jobs that need administrator rights when the app asks for one (Settings, Advanced). Turning the switch off there removes this task.</Description>
++    <Description>Qomra: does the jobs that need administrator rights when the app asks for one (Settings, Advanced). Turning the switch off there removes this task.</Description>
+   </RegistrationInfo>
+   <Principals>
+     <Principal id="Author">
+@@ -538,10 +542,10 @@ mod tests {
+ 
+     #[test]
+     fn the_task_runs_the_program_files_copy_with_serve_for_that_user_only() {
+-        let x = task_xml(SID, r"C:\Program Files\rustyfiles-helper\rustyfiles-elevated.exe");
++        let x = task_xml(SID, r"C:\Program Files\Qomra-helper\rustyfiles-elevated.exe");
+         assert!(x.contains(&format!("<UserId>{SID}</UserId>")));
+         assert!(x.contains("<RunLevel>HighestAvailable</RunLevel>"));
+-        assert!(x.contains(r"<Command>C:\Program Files\rustyfiles-helper\rustyfiles-elevated.exe</Command>"));
++        assert!(x.contains(r"<Command>C:\Program Files\Qomra-helper\rustyfiles-elevated.exe</Command>"));
+         assert!(x.contains("<Arguments>serve</Arguments>"));
+         assert!(!x.contains("<Triggers>"), "only started by the app");
+         // a path can't break out of the XML
+diff --git a/crates/rf-elevate/src/win.rs b/crates/rf-elevate/src/win.rs
+index 34aef478..ad27b31b 100644
+--- a/crates/rf-elevate/src/win.rs
++++ b/crates/rf-elevate/src/win.rs
+@@ -200,7 +200,7 @@ fn other_tasks_left() -> bool {
+     (1..=n).any(|i| {
+         unsafe { tasks.get_Item(&VARIANT::from(i)) }
+             .and_then(|t| unsafe { t.Name() })
+-            .is_ok_and(|name| name.to_string().starts_with("rustyfiles helper "))
++            .is_ok_and(|name| name.to_string().starts_with(crate::TASK_PREFIX))
+     })
+ }
+ 
+diff --git a/crates/rf-launcher/src/open.rs b/crates/rf-launcher/src/open.rs
+index 41eb7882..f78af68c 100644
+--- a/crates/rf-launcher/src/open.rs
++++ b/crates/rf-launcher/src/open.rs
+@@ -250,7 +250,7 @@ fn addons_away(local: &Path) {
+ 
+ fn helper_away() {
+     let Some(pf) = std::env::var_os("ProgramW6432").or_else(|| std::env::var_os("ProgramFiles")) else { return };
+-    let helper = PathBuf::from(pf).join(r"rustyfiles-helper\rustyfiles-elevated.exe");
++    let helper = PathBuf::from(pf).join(r"Qomra-helper\rustyfiles-elevated.exe");
+     let Some(sid) = user_sid().filter(|_| helper.exists()) else { return };
+     use windows::Win32::UI::Shell::ShellExecuteW;
+     use windows::Win32::UI::WindowsAndMessaging::SW_HIDE;
 diff --git a/crates/rf-settings/src/lib.rs b/crates/rf-settings/src/lib.rs
 index 0e8d0056..9ce29fde 100644
 --- a/crates/rf-settings/src/lib.rs
@@ -126363,6 +126978,19 @@ index 75a977e6..7590a422 100644
          std::fs::create_dir_all(&dir).unwrap();
          let exe = dir.join("rustyfiles.exe");
          let other = dir.join("notepad.exe");
+diff --git a/crates/rf-win/src/bench.rs b/crates/rf-win/src/bench.rs
+index c9ecd2c7..fe5f1941 100644
+--- a/crates/rf-win/src/bench.rs
++++ b/crates/rf-win/src/bench.rs
+@@ -500,7 +500,7 @@ pub fn measure_launch(app: &App, arg: &std::ffi::OsStr, title: &str, quiet: Dura
+     if text.contains('&') {
+         use std::os::windows::process::CommandExt;
+         cmd.raw_arg(format!("\"{text}\""));
+-    } else {
++    } else if !text.is_empty() {
+         cmd.arg(arg);
+     }
+     for (k, v) in &app.env {
 diff --git a/crates/rf-win/src/cliphist/listener.rs b/crates/rf-win/src/cliphist/listener.rs
 index 1a54ee65..b052f2ee 100644
 --- a/crates/rf-win/src/cliphist/listener.rs

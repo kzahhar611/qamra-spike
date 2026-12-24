@@ -41,6 +41,10 @@ $theirs = [ordered]@{ "$c\Folder\shell\open\command" = "`"$old`" `"%1`""; "$c\CL
 foreach ($k in $theirs.Keys) { New-Item -Force $k | Out-Null; Set-ItemProperty $k '(default)' $theirs[$k] }
 if (-not (Test-Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run')) { New-Item 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' | Out-Null }
 Set-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' 'rustyfiles' "`"$old`" --background"
+# the helper with administrator rights that the original leaves behind, also after it is removed: a task that says when it runs
+$sid = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value; $ran = "$env:PUBLIC\helper-ran.txt"
+New-Item -ItemType Directory -Force "$env:ProgramFiles\rustyfiles-helper" | Out-Null; Copy-Item $old "$env:ProgramFiles\rustyfiles-helper\rustyfiles-elevated.exe"
+Register-ScheduledTask -TaskName "rustyfiles helper $sid" -Action (New-ScheduledTaskAction -Execute 'cmd.exe' -Argument "/c echo ran > `"$ran`"") -RunLevel Highest -Force | Out-Null
 $other = Start-Process $old -ArgumentList '-t', '127.0.0.1' -PassThru -WindowStyle Hidden
 function Theirs($how) { $same = -not $other.HasExited -and (Get-Content "$env:APPDATA\rustyfiles\settings.toml") -eq 'theirs' -and (Get-Content "$env:APPDATA\dev.argus.taskmanager\settings.json") -eq 'theirs' -and (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run').rustyfiles
   foreach ($k in $theirs.Keys) { if ((Get-ItemProperty $k -ErrorAction SilentlyContinue).'(default)' -ne $theirs[$k]) { "  changed: $k"; $same = $false } }
@@ -81,5 +85,9 @@ Check 'uninstall: nothing in Run, classes or tasks' (-not (Get-ItemProperty 'HKC
 Check 'uninstall: the settings stay unless asked' (Test-Path $s); Theirs 'uninstall'; Shot 'install-removed'
 Run $Setup '/S' | Out-Null; Run "$app\uninstall.exe" '/S /DELETESETTINGS' | Out-Null
 Check 'uninstall with settings: nothing left' (Until 60 { -not (Test-Path $app) -and -not (Test-Path $data) -and -not (Test-Path "$env:APPDATA\app.qomra.taskmanager") })
+Check 'the original''s administrator helper was never started, and is still there' (-not (Test-Path $ran) -and (Get-ScheduledTask "rustyfiles helper $sid" -ErrorAction SilentlyContinue))
+Check 'Qomra set up no administrator helper of its own' (-not (Get-ScheduledTask 'Qomra helper*' -ErrorAction SilentlyContinue) -and -not (Test-Path "$env:ProgramFiles\Qomra-helper"))
+# (the trap itself works: started by hand, it leaves its mark)
+Start-ScheduledTask "rustyfiles helper $sid"; Check 'the trap works' (Until 20 { Test-Path $ran })
 $other.Kill(); Copy-Item "$env:APPDATA\Qomra\*.log" $Shots -ErrorAction SilentlyContinue
 if ($bad.Count) { "`n$($bad.Count) FAILED"; exit 1 }; "`nall passed"

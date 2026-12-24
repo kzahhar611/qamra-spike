@@ -32,6 +32,14 @@ VIAddVersionKey /LANG=0 "ProductVersion" "${VERSION}"
 !define MUI_ICON "${ICON}"
 !define MUI_UNICON "${ICON}"
 !define MUI_ABORTWARNING
+; the pictures of Figma SL-07; Pictures puts in the ones of the language and of the screen's scale
+!define MUI_WELCOMEFINISHPAGE_BITMAP "${ART}/side-en-100.bmp"
+!define MUI_HEADERIMAGE
+!define MUI_HEADERIMAGE_RIGHT
+!define MUI_HEADERIMAGE_BITMAP "${ART}/head-en-100.bmp"
+!define MUI_HEADERIMAGE_UNBITMAP "${ART}/head-en-100.bmp"
+!define MUI_CUSTOMFUNCTION_GUIINIT Pictures
+!define MUI_CUSTOMFUNCTION_UNGUIINIT un.Pictures
 !define MUI_LANGDLL_ALLLANGUAGES
 !define MUI_WELCOMEPAGE_TITLE "$(welcome)"
 !define MUI_WELCOMEPAGE_TEXT "$(about)"
@@ -68,6 +76,37 @@ LangString taskbar ${LANG_ARABIC} "قمرة - رجّع شريط المهام"
 LangString taskbar ${LANG_ENGLISH} "Qomra - Bring the taskbar back"
 
 Var Settings
+
+!macro PICTURES_OF LANG SCALE
+  File "/oname=$PLUGINSDIR\modern-header.bmp" "${ART}/head-${LANG}-${SCALE}.bmp"
+  File "/oname=$PLUGINSDIR\modern-wizard.bmp" "${ART}/side-${LANG}-${SCALE}.bmp"
+!macroend
+!macro PICTURES LANG
+  ${If} $0 >= 168
+    !insertmacro PICTURES_OF ${LANG} 200
+  ${ElseIf} $0 >= 132
+    !insertmacro PICTURES_OF ${LANG} 150
+  ${ElseIf} $0 >= 108
+    !insertmacro PICTURES_OF ${LANG} 125
+  ${Else}
+    !insertmacro PICTURES_OF ${LANG} 100
+  ${EndIf}
+!macroend
+!macro PICTURES_FUNCTION UN
+Function ${UN}Pictures
+  InitPluginsDir
+  SetOverwrite on
+  System::Call 'user32::GetDpiForSystem() i .r0'
+  ${If} $LANGUAGE = ${LANG_ARABIC}
+    !insertmacro PICTURES ar
+  ${Else}
+    !insertmacro PICTURES en
+  ${EndIf}
+  SetBrandingImage /IMGID=1046 /RESIZETOFIT "$PLUGINSDIR\modern-header.bmp"
+FunctionEnd
+!macroend
+!insertmacro PICTURES_FUNCTION ""
+!insertmacro PICTURES_FUNCTION "un."
 
 Function .onInit
   ${IfNot} ${RunningX64}
