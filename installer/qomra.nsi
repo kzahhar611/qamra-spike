@@ -56,10 +56,20 @@ VIAddVersionKey /LANG=0 "ProductVersion" "${VERSION}"
 !insertmacro MUI_LANGUAGE "Arabic"
 !insertmacro MUI_LANGUAGE "English"
 
+; (-DTRIAL marks a test build)
+!ifdef TRIAL
+  !define TRIAL_AR "$\r$\n$\r$\nدي نسخة تجريبية."
+  !define TRIAL_EN "$\r$\n$\r$\nThis is a trial version."
+!else
+  !define TRIAL_AR ""
+  !define TRIAL_EN ""
+!endif
+LangString stays ${LANG_ARABIC} "مدير المهام مركّب خدمة في Windows، وما اتشالتش. وافق على طلب صلاحيات المسؤول وجرّب تاني."
+LangString stays ${LANG_ENGLISH} "The task manager's Windows service was not removed. Allow the administrator request and try again."
 LangString welcome ${LANG_ARABIC} "أهلًا بيك في قمرة"
 LangString welcome ${LANG_ENGLISH} "Welcome to Qomra"
-LangString about ${LANG_ARABIC} "هنثبّت مدير الملفات ومدير المهام وكل أدوات قمرة لحسابك على الجهاز ده.$\r$\n$\r$\nمش محتاجة صلاحيات مسؤول، ومش هتغيّر أيقونات Windows ولا الثيم ولا البرامج الافتراضية. ولو قمرة مفتوحة هنقفلها ونحدّثها.$\r$\n$\r$\nدي نسخة تجريبية."
-LangString about ${LANG_ENGLISH} "This installs the file manager, the task manager and every Qomra tool for your account on this PC.$\r$\n$\r$\nIt needs no administrator rights, and changes no Windows icons, theme or default apps. If Qomra is open, it is closed and updated.$\r$\n$\r$\nThis is a trial version."
+LangString about ${LANG_ARABIC} "هنثبّت مدير الملفات ومدير المهام وكل أدوات قمرة لحسابك على الجهاز ده.$\r$\n$\r$\nمش محتاجة صلاحيات مسؤول، ومش هتغيّر أيقونات Windows ولا الثيم ولا البرامج الافتراضية. ولو قمرة مفتوحة هنقفلها ونحدّثها.${TRIAL_AR}"
+LangString about ${LANG_ENGLISH} "This installs the file manager, the task manager and every Qomra tool for your account on this PC.$\r$\n$\r$\nIt needs no administrator rights, and changes no Windows icons, theme or default apps. If Qomra is open, it is closed and updated.${TRIAL_EN}"
 LangString done ${LANG_ARABIC} "قمرة جاهزة"
 LangString done ${LANG_ENGLISH} "Qomra is ready"
 LangString doneText ${LANG_ARABIC} "هتلاقيها في قايمة Start باسم Qomra. وبتتشال في أي وقت من إعدادات Windows."
@@ -220,6 +230,17 @@ FunctionEnd
 
 Section "Uninstall"
   SetShellVarContext current
+  ; the task manager's service, its place as Windows' Task Manager and its start with Windows go first: only its program can undo them
+  ${If} ${FileExists} "$INSTDIR\argus.exe"
+    ClearErrors
+    ExecWait '"$INSTDIR\argus.exe" --qomra-uninstall' $0
+    ${If} ${Errors}
+    ${OrIf} $0 != 0
+      MessageBox MB_OK|MB_ICONSTOP "$(stays)" /SD IDOK
+      SetErrorLevel 2
+      Abort
+    ${EndIf}
+  ${EndIf}
   ; the programs end, Windows' taskbar comes back, and what Qomra registered or limited in Windows is undone
   ExecWait '"$INSTDIR\rustyfiles.exe" --veloapp-uninstall ${VERSION}'
   Delete "$SMPROGRAMS\Qomra.lnk"

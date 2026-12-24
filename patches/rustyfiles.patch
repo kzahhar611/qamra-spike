@@ -22717,6 +22717,1122 @@ index 00000000..d70c2f04
 @@ -0,0 +1 @@
 +<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="gR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FCF3D8"/><stop offset=".5" stop-color="#F1DDB0"/><stop offset="1" stop-color="#B98F4C"/></linearGradient></defs><path d="M62 118 Q128 98 194 118 Q208 172 176 232 Q174 240 164 240 L92 240 Q82 240 80 232 Q48 172 62 118Z" fill="url(#gR)"/><path d="M58 140 Q128 160 198 140 L200 164 Q128 184 57 164Z" fill="#23489F"/><path d="M58 139 Q128 159 198 139 M57 165 Q128 185 200 165" fill="none" stroke="#E3A72B" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><rect x="98" y="190" width="9" height="34" rx="3" fill="#2B1B10"/><rect x="123" y="193" width="9" height="34" rx="3" fill="#2B1B10"/><rect x="148" y="190" width="9" height="34" rx="3" fill="#2B1B10"/><path d="M84 112 Q80 74 92 58 L84 8 Q86 2 92 8 L118 40 L138 40 L164 8 Q170 2 172 8 L164 58 Q176 74 172 112 Q128 126 84 112Z" fill="#2B1B10"/><path d="M84 112 Q80 74 92 58 L84 8 Q86 2 92 8 L118 40 L138 40 L164 8 Q170 2 172 8 L164 58 Q176 74 172 112" fill="none" stroke="#E3A72B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M92 24 L108 46 L97 54Z" fill="#C2452D"/><path d="M164 24 L148 46 L159 54Z" fill="#C2452D"/><path d="M108 70 Q128 62 148 70 L140 108 Q128 116 116 108Z" fill="#4A3222"/><path d="M94 72 L114 78 L98 84Z" fill="#F9D77E"/><path d="M162 72 L142 78 L158 84Z" fill="#F9D77E"/><path d="M119 100 Q128 95 137 100 L128 109Z" fill="#E3A72B"/><path d="M80 114 Q128 130 176 114" fill="none" stroke="#E3A72B" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>
 \ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/qomra/24/devices/drive-harddisk.svg b/crates/qamra-look/assets/icons/qomra/24/devices/drive-harddisk.svg
+new file mode 100644
+index 00000000..c94201c1
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/qomra/24/devices/drive-harddisk.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="i" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#36586b"/><stop offset="1" stop-color="#1d3543"/></linearGradient></defs><rect x="16" y="62" width="224" height="132" rx="22" fill="url(#i)"/><rect x="16" y="150" width="224" height="44" rx="22" fill="#13232c"/><g transform="translate(78 108) scale(0.78)"><g transform="translate(0 0) scale(1)"><path d="M13 30.4A33 33 0 1 1 30.4 13" fill="none" stroke="#fffdf8" stroke-width="14"/><path d="M0 0 L38 38" fill="none" stroke="#f2a33a" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></g></g><circle cx="210" cy="172" r="9" fill="#f2a33a"/></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/qomra/24/devices/drive-removable-media.svg b/crates/qamra-look/assets/icons/qomra/24/devices/drive-removable-media.svg
+new file mode 100644
+index 00000000..09918a49
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/qomra/24/devices/drive-removable-media.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2a33a"/><stop offset="1" stop-color="#d47f17"/></linearGradient></defs><rect x="92" y="14" width="72" height="66" rx="8" fill="#c6ced2"/><rect x="108" y="34" width="14" height="18" rx="3" fill="#13232c"/><rect x="134" y="34" width="14" height="18" rx="3" fill="#13232c"/><rect x="70" y="70" width="116" height="172" rx="24" fill="url(#a)"/><g transform="translate(128 150) scale(0.98)"><g transform="translate(0 0) scale(1)"><path d="M13 30.4A33 33 0 1 1 30.4 13" fill="none" stroke="#13232c" stroke-width="14"/><path d="M0 0 L38 38" fill="none" stroke="#fffdf8" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></g></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/qomra/24/mimetypes/application-pdf.svg b/crates/qamra-look/assets/icons/qomra/24/mimetypes/application-pdf.svg
+new file mode 100644
+index 00000000..09aa624c
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/qomra/24/mimetypes/application-pdf.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf8"/><stop offset="1" stop-color="#ece5d6"/></linearGradient></defs><path d="M46 38 Q46 16 68 16 H152 L212 76 V218 Q212 240 190 240 H68 Q46 240 46 218Z" fill="url(#p)"/><path d="M152 16 H68 Q46 16 46 38 V218 Q46 240 68 240 H190 Q212 240 212 218 V76Z" fill="none" stroke="#a99f8b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M152 16 L212 76 H168 Q152 76 152 60Z" fill="#a93226"/><g transform="translate(129 150) scale(1.2)"><path d="M-46 34 V-14 H-34 Q-19 -14 -19 1 Q-19 15 -34 15 H-46 M-6 -14 V34 H2 Q18 34 18 10 Q18 -14 2 -14Z M32 34 V-14 H50 M32 11 H46" fill="none" stroke="#a93226" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/qomra/24/mimetypes/application-x-executable.svg b/crates/qamra-look/assets/icons/qomra/24/mimetypes/application-x-executable.svg
+new file mode 100644
+index 00000000..38dd582b
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/qomra/24/mimetypes/application-x-executable.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="i" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#36586b"/><stop offset="1" stop-color="#1d3543"/></linearGradient></defs><rect x="16" y="28" width="224" height="200" rx="24" fill="url(#i)"/><rect x="30" y="76" width="196" height="138" rx="12" fill="#fffdf8"/><circle cx="50" cy="52" r="8" fill="#f2a33a"/><circle cx="76" cy="52" r="8" fill="#e6dfcf"/><g transform="translate(128 145) scale(1.2)"><g transform="translate(0 0) scale(1)"><path d="M13 30.4A33 33 0 1 1 30.4 13" fill="none" stroke="#13232c" stroke-width="14"/><path d="M0 0 L38 38" fill="none" stroke="#c96f0a" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></g></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/qomra/24/mimetypes/audio-x-generic.svg b/crates/qamra-look/assets/icons/qomra/24/mimetypes/audio-x-generic.svg
+new file mode 100644
+index 00000000..ae2c0066
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/qomra/24/mimetypes/audio-x-generic.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf8"/><stop offset="1" stop-color="#ece5d6"/></linearGradient></defs><path d="M46 38 Q46 16 68 16 H152 L212 76 V218 Q212 240 190 240 H68 Q46 240 46 218Z" fill="url(#p)"/><path d="M152 16 H68 Q46 16 46 38 V218 Q46 240 68 240 H190 Q212 240 212 218 V76Z" fill="none" stroke="#a99f8b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M152 16 L212 76 H168 Q152 76 152 60Z" fill="#6a4aa0"/><g transform="translate(129 150) scale(1.2)"><g transform="translate(0 8) scale(1)"><path d="M-14 24 V-28 L24 -36 V16" fill="none" stroke="#6a4aa0" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="-25" cy="25" rx="14" ry="11" fill="#6a4aa0"/><ellipse cx="13" cy="17" rx="14" ry="11" fill="#6a4aa0"/></g></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/qomra/24/mimetypes/image-x-generic.svg b/crates/qamra-look/assets/icons/qomra/24/mimetypes/image-x-generic.svg
+new file mode 100644
+index 00000000..bddb1142
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/qomra/24/mimetypes/image-x-generic.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf8"/><stop offset="1" stop-color="#ece5d6"/></linearGradient></defs><path d="M46 38 Q46 16 68 16 H152 L212 76 V218 Q212 240 190 240 H68 Q46 240 46 218Z" fill="url(#p)"/><path d="M152 16 H68 Q46 16 46 38 V218 Q46 240 68 240 H190 Q212 240 212 218 V76Z" fill="none" stroke="#a99f8b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M152 16 L212 76 H168 Q152 76 152 60Z" fill="#2b647a"/><g transform="translate(129 150) scale(1.2)"><g transform="translate(0 8) scale(1)"><rect x="-42" y="-34" width="84" height="68" rx="12" fill="#2b647a"/><circle cx="-19" cy="-13" r="9" fill="#fffdf8"/><path d="M-34 26 L-9 -2 L8 14 L17 5 L36 26Z" fill="#fffdf8"/></g></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/qomra/24/mimetypes/package-x-generic.svg b/crates/qamra-look/assets/icons/qomra/24/mimetypes/package-x-generic.svg
+new file mode 100644
+index 00000000..479508e7
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/qomra/24/mimetypes/package-x-generic.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2a33a"/><stop offset="1" stop-color="#d47f17"/></linearGradient><linearGradient id="i" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#36586b"/><stop offset="1" stop-color="#1d3543"/></linearGradient></defs><rect x="30" y="84" width="196" height="148" rx="18" fill="url(#a)"/><rect x="18" y="38" width="220" height="56" rx="16" fill="url(#i)"/><rect x="92" y="112" width="72" height="44" rx="10" fill="#fffdf8"/><path d="M108 134 H148" fill="none" stroke="#13232c" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/qomra/24/mimetypes/video-x-generic.svg b/crates/qamra-look/assets/icons/qomra/24/mimetypes/video-x-generic.svg
+new file mode 100644
+index 00000000..bfced81f
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/qomra/24/mimetypes/video-x-generic.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf8"/><stop offset="1" stop-color="#ece5d6"/></linearGradient></defs><path d="M46 38 Q46 16 68 16 H152 L212 76 V218 Q212 240 190 240 H68 Q46 240 46 218Z" fill="url(#p)"/><path d="M152 16 H68 Q46 16 46 38 V218 Q46 240 68 240 H190 Q212 240 212 218 V76Z" fill="none" stroke="#a99f8b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M152 16 L212 76 H168 Q152 76 152 60Z" fill="#e0902a"/><g transform="translate(129 150) scale(1.2)"><g transform="translate(0 8) scale(1)"><rect x="-42" y="-28" width="58" height="56" rx="12" fill="#13232c"/><path d="M22 -8 L42 -22 Q45 -23 45 -19 V19 Q45 23 42 22 L22 8Z" fill="#13232c"/><path d="M-23 -14 L1 0 L-23 14Z" fill="#f2a33a"/></g></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/qomra/24/mimetypes/x-office-document.svg b/crates/qamra-look/assets/icons/qomra/24/mimetypes/x-office-document.svg
+new file mode 100644
+index 00000000..9eca0d6c
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/qomra/24/mimetypes/x-office-document.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf8"/><stop offset="1" stop-color="#ece5d6"/></linearGradient></defs><path d="M46 38 Q46 16 68 16 H152 L212 76 V218 Q212 240 190 240 H68 Q46 240 46 218Z" fill="url(#p)"/><path d="M152 16 H68 Q46 16 46 38 V218 Q46 240 68 240 H190 Q212 240 212 218 V76Z" fill="none" stroke="#a99f8b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M152 16 L212 76 H168 Q152 76 152 60Z" fill="#2b4757"/><g transform="translate(129 150) scale(1.2)"><path d="M-46 -32 H10" fill="none" stroke="#b86409" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M-46 6 H46" fill="none" stroke="#13232c" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M-46 44 H24" fill="none" stroke="#13232c" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/qomra/24/mimetypes/x-office-presentation.svg b/crates/qamra-look/assets/icons/qomra/24/mimetypes/x-office-presentation.svg
+new file mode 100644
+index 00000000..93768856
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/qomra/24/mimetypes/x-office-presentation.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf8"/><stop offset="1" stop-color="#ece5d6"/></linearGradient></defs><path d="M46 38 Q46 16 68 16 H152 L212 76 V218 Q212 240 190 240 H68 Q46 240 46 218Z" fill="url(#p)"/><path d="M152 16 H68 Q46 16 46 38 V218 Q46 240 68 240 H190 Q212 240 212 218 V76Z" fill="none" stroke="#a99f8b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M152 16 L212 76 H168 Q152 76 152 60Z" fill="#b9541c"/><g transform="translate(129 150) scale(1.2)"><rect x="-52" y="-38" width="104" height="68" rx="10" fill="#b9541c"/><rect x="-32" y="-4" width="16" height="16" rx="3" fill="#fffdf8"/><rect x="-8" y="-16" width="16" height="28" rx="3" fill="#fffdf8"/><rect x="16" y="-28" width="16" height="40" rx="3" fill="#fffdf8"/><path d="M0 32 V48 M-22 60 L0 46 L22 60" fill="none" stroke="#b9541c" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/qomra/24/mimetypes/x-office-spreadsheet.svg b/crates/qamra-look/assets/icons/qomra/24/mimetypes/x-office-spreadsheet.svg
+new file mode 100644
+index 00000000..fcc06a75
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/qomra/24/mimetypes/x-office-spreadsheet.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf8"/><stop offset="1" stop-color="#ece5d6"/></linearGradient></defs><path d="M46 38 Q46 16 68 16 H152 L212 76 V218 Q212 240 190 240 H68 Q46 240 46 218Z" fill="url(#p)"/><path d="M152 16 H68 Q46 16 46 38 V218 Q46 240 68 240 H190 Q212 240 212 218 V76Z" fill="none" stroke="#a99f8b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M152 16 L212 76 H168 Q152 76 152 60Z" fill="#1f7a4d"/><g transform="translate(129 150) scale(1.2)"><rect x="-50" y="-38" width="100" height="88" rx="10" fill="#1f7a4d"/><rect x="-42" y="-30" width="36" height="32" rx="3" fill="#fffdf8"/><rect x="-42" y="10" width="36" height="32" rx="3" fill="#fffdf8"/><rect x="2" y="-30" width="40" height="32" rx="3" fill="#fffdf8"/><rect x="2" y="10" width="40" height="32" rx="3" fill="#fffdf8"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/qomra/24/places/folder-documents.svg b/crates/qamra-look/assets/icons/qomra/24/places/folder-documents.svg
+new file mode 100644
+index 00000000..7fa6365d
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/qomra/24/places/folder-documents.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2a33a"/><stop offset="1" stop-color="#d47f17"/></linearGradient><linearGradient id="i" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#36586b"/><stop offset="1" stop-color="#1d3543"/></linearGradient></defs><path d="M18 66 Q18 44 40 44 H92 Q101 44 107 51 L118 64 H216 Q238 64 238 86 V150 H18Z" fill="url(#i)"/><rect x="36" y="80" width="184" height="70" rx="8" fill="#fffdf8"/><path d="M14 118 Q14 98 34 98 H222 Q242 98 242 118 V194 Q242 216 220 216 H36 Q14 216 14 194Z" fill="url(#a)"/><g transform="translate(128 157) scale(1.12)"><rect x="-26" y="-38" width="60" height="64" rx="9" fill="#13232c"/><rect x="-38" y="-26" width="60" height="64" rx="9" fill="#f2a33a"/><rect x="-34" y="-22" width="52" height="56" rx="6" fill="#13232c"/><path d="M-20 -4 H4 M-20 14 H-4" fill="none" stroke="#f2a33a" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/qomra/24/places/folder-downloads.svg b/crates/qamra-look/assets/icons/qomra/24/places/folder-downloads.svg
+new file mode 100644
+index 00000000..9d2c42b9
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/qomra/24/places/folder-downloads.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2a33a"/><stop offset="1" stop-color="#d47f17"/></linearGradient><linearGradient id="i" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#36586b"/><stop offset="1" stop-color="#1d3543"/></linearGradient></defs><path d="M18 66 Q18 44 40 44 H92 Q101 44 107 51 L118 64 H216 Q238 64 238 86 V150 H18Z" fill="url(#i)"/><rect x="36" y="80" width="184" height="70" rx="8" fill="#fffdf8"/><path d="M14 118 Q14 98 34 98 H222 Q242 98 242 118 V194 Q242 216 220 216 H36 Q14 216 14 194Z" fill="url(#a)"/><g transform="translate(128 157) scale(1.12)"><path d="M0 -36 V8 M-20 -12 L0 9 L20 -12 M-34 32 H34" fill="none" stroke="#13232c" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/qomra/24/places/folder-music.svg b/crates/qamra-look/assets/icons/qomra/24/places/folder-music.svg
+new file mode 100644
+index 00000000..7b7fba5a
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/qomra/24/places/folder-music.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2a33a"/><stop offset="1" stop-color="#d47f17"/></linearGradient><linearGradient id="i" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#36586b"/><stop offset="1" stop-color="#1d3543"/></linearGradient></defs><path d="M18 66 Q18 44 40 44 H92 Q101 44 107 51 L118 64 H216 Q238 64 238 86 V150 H18Z" fill="url(#i)"/><rect x="36" y="80" width="184" height="70" rx="8" fill="#fffdf8"/><path d="M14 118 Q14 98 34 98 H222 Q242 98 242 118 V194 Q242 216 220 216 H36 Q14 216 14 194Z" fill="url(#a)"/><g transform="translate(128 157) scale(1.12)"><path d="M-14 24 V-28 L24 -36 V16" fill="none" stroke="#13232c" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="-25" cy="25" rx="14" ry="11" fill="#13232c"/><ellipse cx="13" cy="17" rx="14" ry="11" fill="#13232c"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/qomra/24/places/folder-pictures.svg b/crates/qamra-look/assets/icons/qomra/24/places/folder-pictures.svg
+new file mode 100644
+index 00000000..32a11807
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/qomra/24/places/folder-pictures.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2a33a"/><stop offset="1" stop-color="#d47f17"/></linearGradient><linearGradient id="i" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#36586b"/><stop offset="1" stop-color="#1d3543"/></linearGradient></defs><path d="M18 66 Q18 44 40 44 H92 Q101 44 107 51 L118 64 H216 Q238 64 238 86 V150 H18Z" fill="url(#i)"/><rect x="36" y="80" width="184" height="70" rx="8" fill="#fffdf8"/><path d="M14 118 Q14 98 34 98 H222 Q242 98 242 118 V194 Q242 216 220 216 H36 Q14 216 14 194Z" fill="url(#a)"/><g transform="translate(128 157) scale(1.12)"><rect x="-42" y="-34" width="84" height="68" rx="12" fill="#13232c"/><circle cx="-19" cy="-13" r="9" fill="#f2a33a"/><path d="M-34 26 L-9 -2 L8 14 L17 5 L36 26Z" fill="#f2a33a"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/qomra/24/places/folder-videos.svg b/crates/qamra-look/assets/icons/qomra/24/places/folder-videos.svg
+new file mode 100644
+index 00000000..538a6870
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/qomra/24/places/folder-videos.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2a33a"/><stop offset="1" stop-color="#d47f17"/></linearGradient><linearGradient id="i" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#36586b"/><stop offset="1" stop-color="#1d3543"/></linearGradient></defs><path d="M18 66 Q18 44 40 44 H92 Q101 44 107 51 L118 64 H216 Q238 64 238 86 V150 H18Z" fill="url(#i)"/><rect x="36" y="80" width="184" height="70" rx="8" fill="#fffdf8"/><path d="M14 118 Q14 98 34 98 H222 Q242 98 242 118 V194 Q242 216 220 216 H36 Q14 216 14 194Z" fill="url(#a)"/><g transform="translate(128 157) scale(1.12)"><rect x="-42" y="-28" width="58" height="56" rx="12" fill="#13232c"/><path d="M22 -8 L42 -22 Q45 -23 45 -19 V19 Q45 23 42 22 L22 8Z" fill="#13232c"/><path d="M-23 -14 L1 0 L-23 14Z" fill="#f2a33a"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/qomra/24/places/folder.svg b/crates/qamra-look/assets/icons/qomra/24/places/folder.svg
+new file mode 100644
+index 00000000..2e9946d8
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/qomra/24/places/folder.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2a33a"/><stop offset="1" stop-color="#d47f17"/></linearGradient><linearGradient id="i" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#36586b"/><stop offset="1" stop-color="#1d3543"/></linearGradient></defs><path d="M18 66 Q18 44 40 44 H92 Q101 44 107 51 L118 64 H216 Q238 64 238 86 V150 H18Z" fill="url(#i)"/><rect x="36" y="80" width="184" height="70" rx="8" fill="#fffdf8"/><path d="M14 118 Q14 98 34 98 H222 Q242 98 242 118 V194 Q242 216 220 216 H36 Q14 216 14 194Z" fill="url(#a)"/><g transform="translate(128 157) scale(1.12)"><g transform="translate(0 0) scale(1)"><path d="M13 30.4A33 33 0 1 1 30.4 13" fill="none" stroke="#13232c" stroke-width="14"/><path d="M0 0 L38 38" fill="none" stroke="#fffdf8" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></g></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/qomra/24/places/user-desktop.svg b/crates/qamra-look/assets/icons/qomra/24/places/user-desktop.svg
+new file mode 100644
+index 00000000..3a85dcc5
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/qomra/24/places/user-desktop.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="i" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#36586b"/><stop offset="1" stop-color="#1d3543"/></linearGradient></defs><rect x="14" y="34" width="228" height="150" rx="20" fill="url(#i)"/><rect x="28" y="48" width="200" height="122" rx="10" fill="#0c1a22"/><g transform="translate(128 109) scale(1.45)"><g transform="translate(0 0) scale(1)"><path d="M13 30.4A33 33 0 1 1 30.4 13" fill="none" stroke="#fffdf8" stroke-width="13"/><path d="M0 0 L38 38" fill="none" stroke="#f2a33a" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></g></g><path d="M106 184 H150 L156 214 H100Z" fill="#2b4757"/><rect x="76" y="210" width="104" height="16" rx="8" fill="#e0902a"/></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/qomra/24/places/user-home.svg b/crates/qamra-look/assets/icons/qomra/24/places/user-home.svg
+new file mode 100644
+index 00000000..bc727cdf
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/qomra/24/places/user-home.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf8"/><stop offset="1" stop-color="#ece5d6"/></linearGradient></defs><path d="M40 116 L128 38 L216 116Z" fill="#fffdf8"/><path d="M40 112 H216 V212 Q216 234 194 234 H62 Q40 234 40 212Z" fill="url(#p)"/><path d="M40 116 V212 Q40 234 62 234 H194 Q216 234 216 212 V116" fill="none" stroke="#a99f8b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 122 L128 28 L236 122" fill="none" stroke="#e0902a" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/><path d="M98 234 V176 Q98 146 128 146 Q158 146 158 176 V234Z" fill="#2b4757"/><circle cx="146" cy="192" r="6" fill="#f2a33a"/></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/qomra/24/places/user-trash.svg b/crates/qamra-look/assets/icons/qomra/24/places/user-trash.svg
+new file mode 100644
+index 00000000..a5ee383a
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/qomra/24/places/user-trash.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="i" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#36586b"/><stop offset="1" stop-color="#1d3543"/></linearGradient></defs><path d="M52 82 H204 L192 222 Q190 240 172 240 H84 Q66 240 64 222Z" fill="url(#i)"/><path d="M94 116 L99 206" fill="none" stroke="#8fa5b1" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M128 116 L128 206" fill="none" stroke="#8fa5b1" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M162 116 L157 206" fill="none" stroke="#8fa5b1" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><rect x="34" y="54" width="188" height="28" rx="14" fill="#e0902a"/><path d="M98 52 V38 Q98 24 112 24 H144 Q158 24 158 38 V52" fill="none" stroke="#e0902a" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/qomra/index.theme b/crates/qamra-look/assets/icons/qomra/index.theme
+new file mode 100644
+index 00000000..db377777
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/qomra/index.theme
+@@ -0,0 +1,46 @@
++[Icon Theme]
++Name=Qomra
++Comment=Original artwork for Qamra
++Directories=scalable/places,scalable/devices,scalable/mimetypes,24/places,24/devices,24/mimetypes
++
++[scalable/places]
++Context=Places
++Size=128
++MinSize=32
++MaxSize=512
++Type=Scalable
++
++[scalable/devices]
++Context=Devices
++Size=128
++MinSize=32
++MaxSize=512
++Type=Scalable
++
++[scalable/mimetypes]
++Context=MimeTypes
++Size=128
++MinSize=32
++MaxSize=512
++Type=Scalable
++
++[24/places]
++Context=Places
++Size=24
++MinSize=16
++MaxSize=31
++Type=Scalable
++
++[24/devices]
++Context=Devices
++Size=24
++MinSize=16
++MaxSize=31
++Type=Scalable
++
++[24/mimetypes]
++Context=MimeTypes
++Size=24
++MinSize=16
++MaxSize=31
++Type=Scalable
+diff --git a/crates/qamra-look/assets/icons/qomra/scalable/devices/drive-harddisk.svg b/crates/qamra-look/assets/icons/qomra/scalable/devices/drive-harddisk.svg
+new file mode 100644
+index 00000000..d0efcc3a
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/qomra/scalable/devices/drive-harddisk.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="i" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#36586b"/><stop offset="1" stop-color="#1d3543"/></linearGradient></defs><rect x="16" y="62" width="224" height="132" rx="22" fill="url(#i)"/><rect x="16" y="150" width="224" height="44" rx="22" fill="#13232c"/><g transform="translate(78 108) scale(0.78)"><g transform="translate(0 0) scale(1)"><path d="M13 30.4A33 33 0 1 1 30.4 13" fill="none" stroke="#fffdf8" stroke-width="14"/><path d="M0 0 L38 38" fill="none" stroke="#f2a33a" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></g></g><circle cx="210" cy="172" r="9" fill="#f2a33a"/><path d="M42 172 H120" fill="none" stroke="#2b4757" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M140 94 H212 M140 120 H190" fill="none" stroke="#8fa5b1" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/qomra/scalable/devices/drive-removable-media.svg b/crates/qamra-look/assets/icons/qomra/scalable/devices/drive-removable-media.svg
+new file mode 100644
+index 00000000..09918a49
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/qomra/scalable/devices/drive-removable-media.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2a33a"/><stop offset="1" stop-color="#d47f17"/></linearGradient></defs><rect x="92" y="14" width="72" height="66" rx="8" fill="#c6ced2"/><rect x="108" y="34" width="14" height="18" rx="3" fill="#13232c"/><rect x="134" y="34" width="14" height="18" rx="3" fill="#13232c"/><rect x="70" y="70" width="116" height="172" rx="24" fill="url(#a)"/><g transform="translate(128 150) scale(0.98)"><g transform="translate(0 0) scale(1)"><path d="M13 30.4A33 33 0 1 1 30.4 13" fill="none" stroke="#13232c" stroke-width="14"/><path d="M0 0 L38 38" fill="none" stroke="#fffdf8" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></g></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/qomra/scalable/mimetypes/application-pdf.svg b/crates/qamra-look/assets/icons/qomra/scalable/mimetypes/application-pdf.svg
+new file mode 100644
+index 00000000..94f539ad
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/qomra/scalable/mimetypes/application-pdf.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf8"/><stop offset="1" stop-color="#ece5d6"/></linearGradient></defs><path d="M46 38 Q46 16 68 16 H152 L212 76 V218 Q212 240 190 240 H68 Q46 240 46 218Z" fill="url(#p)"/><path d="M152 16 H68 Q46 16 46 38 V218 Q46 240 68 240 H190 Q212 240 212 218 V76Z" fill="none" stroke="#a99f8b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M152 16 L212 76 H168 Q152 76 152 60Z" fill="#a93226"/><g transform="translate(129 150) scale(1.04)"><path d="M-46 34 V-14 H-34 Q-19 -14 -19 1 Q-19 15 -34 15 H-46 M-6 -14 V34 H2 Q18 34 18 10 Q18 -14 2 -14Z M32 34 V-14 H50 M32 11 H46" fill="none" stroke="#a93226" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/qomra/scalable/mimetypes/application-x-executable.svg b/crates/qamra-look/assets/icons/qomra/scalable/mimetypes/application-x-executable.svg
+new file mode 100644
+index 00000000..38dd582b
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/qomra/scalable/mimetypes/application-x-executable.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="i" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#36586b"/><stop offset="1" stop-color="#1d3543"/></linearGradient></defs><rect x="16" y="28" width="224" height="200" rx="24" fill="url(#i)"/><rect x="30" y="76" width="196" height="138" rx="12" fill="#fffdf8"/><circle cx="50" cy="52" r="8" fill="#f2a33a"/><circle cx="76" cy="52" r="8" fill="#e6dfcf"/><g transform="translate(128 145) scale(1.2)"><g transform="translate(0 0) scale(1)"><path d="M13 30.4A33 33 0 1 1 30.4 13" fill="none" stroke="#13232c" stroke-width="14"/><path d="M0 0 L38 38" fill="none" stroke="#c96f0a" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></g></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/qomra/scalable/mimetypes/audio-x-generic.svg b/crates/qamra-look/assets/icons/qomra/scalable/mimetypes/audio-x-generic.svg
+new file mode 100644
+index 00000000..bf11964e
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/qomra/scalable/mimetypes/audio-x-generic.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf8"/><stop offset="1" stop-color="#ece5d6"/></linearGradient></defs><path d="M46 38 Q46 16 68 16 H152 L212 76 V218 Q212 240 190 240 H68 Q46 240 46 218Z" fill="url(#p)"/><path d="M152 16 H68 Q46 16 46 38 V218 Q46 240 68 240 H190 Q212 240 212 218 V76Z" fill="none" stroke="#a99f8b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M152 16 L212 76 H168 Q152 76 152 60Z" fill="#6a4aa0"/><g transform="translate(129 150) scale(1.04)"><g transform="translate(0 8) scale(1)"><path d="M-14 24 V-28 L24 -36 V16" fill="none" stroke="#6a4aa0" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="-25" cy="25" rx="14" ry="11" fill="#6a4aa0"/><ellipse cx="13" cy="17" rx="14" ry="11" fill="#6a4aa0"/></g></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/qomra/scalable/mimetypes/image-x-generic.svg b/crates/qamra-look/assets/icons/qomra/scalable/mimetypes/image-x-generic.svg
+new file mode 100644
+index 00000000..b511cfe3
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/qomra/scalable/mimetypes/image-x-generic.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf8"/><stop offset="1" stop-color="#ece5d6"/></linearGradient></defs><path d="M46 38 Q46 16 68 16 H152 L212 76 V218 Q212 240 190 240 H68 Q46 240 46 218Z" fill="url(#p)"/><path d="M152 16 H68 Q46 16 46 38 V218 Q46 240 68 240 H190 Q212 240 212 218 V76Z" fill="none" stroke="#a99f8b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M152 16 L212 76 H168 Q152 76 152 60Z" fill="#2b647a"/><g transform="translate(129 150) scale(1.04)"><g transform="translate(0 8) scale(1)"><rect x="-42" y="-34" width="84" height="68" rx="12" fill="#2b647a"/><circle cx="-19" cy="-13" r="9" fill="#fffdf8"/><path d="M-34 26 L-9 -2 L8 14 L17 5 L36 26Z" fill="#fffdf8"/></g></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/qomra/scalable/mimetypes/package-x-generic.svg b/crates/qamra-look/assets/icons/qomra/scalable/mimetypes/package-x-generic.svg
+new file mode 100644
+index 00000000..479508e7
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/qomra/scalable/mimetypes/package-x-generic.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2a33a"/><stop offset="1" stop-color="#d47f17"/></linearGradient><linearGradient id="i" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#36586b"/><stop offset="1" stop-color="#1d3543"/></linearGradient></defs><rect x="30" y="84" width="196" height="148" rx="18" fill="url(#a)"/><rect x="18" y="38" width="220" height="56" rx="16" fill="url(#i)"/><rect x="92" y="112" width="72" height="44" rx="10" fill="#fffdf8"/><path d="M108 134 H148" fill="none" stroke="#13232c" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/qomra/scalable/mimetypes/video-x-generic.svg b/crates/qamra-look/assets/icons/qomra/scalable/mimetypes/video-x-generic.svg
+new file mode 100644
+index 00000000..e5d07ccc
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/qomra/scalable/mimetypes/video-x-generic.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf8"/><stop offset="1" stop-color="#ece5d6"/></linearGradient></defs><path d="M46 38 Q46 16 68 16 H152 L212 76 V218 Q212 240 190 240 H68 Q46 240 46 218Z" fill="url(#p)"/><path d="M152 16 H68 Q46 16 46 38 V218 Q46 240 68 240 H190 Q212 240 212 218 V76Z" fill="none" stroke="#a99f8b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M152 16 L212 76 H168 Q152 76 152 60Z" fill="#e0902a"/><g transform="translate(129 150) scale(1.04)"><g transform="translate(0 8) scale(1)"><rect x="-42" y="-28" width="58" height="56" rx="12" fill="#13232c"/><path d="M22 -8 L42 -22 Q45 -23 45 -19 V19 Q45 23 42 22 L22 8Z" fill="#13232c"/><path d="M-23 -14 L1 0 L-23 14Z" fill="#f2a33a"/></g></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/qomra/scalable/mimetypes/x-office-document.svg b/crates/qamra-look/assets/icons/qomra/scalable/mimetypes/x-office-document.svg
+new file mode 100644
+index 00000000..0a01405d
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/qomra/scalable/mimetypes/x-office-document.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf8"/><stop offset="1" stop-color="#ece5d6"/></linearGradient></defs><path d="M46 38 Q46 16 68 16 H152 L212 76 V218 Q212 240 190 240 H68 Q46 240 46 218Z" fill="url(#p)"/><path d="M152 16 H68 Q46 16 46 38 V218 Q46 240 68 240 H190 Q212 240 212 218 V76Z" fill="none" stroke="#a99f8b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M152 16 L212 76 H168 Q152 76 152 60Z" fill="#2b4757"/><g transform="translate(129 150) scale(1.04)"><path d="M-46 -34 H8" fill="none" stroke="#b86409" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M-46 -4 H46" fill="none" stroke="#13232c" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M-46 26 H46" fill="none" stroke="#13232c" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M-46 56 H20" fill="none" stroke="#13232c" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/qomra/scalable/mimetypes/x-office-presentation.svg b/crates/qamra-look/assets/icons/qomra/scalable/mimetypes/x-office-presentation.svg
+new file mode 100644
+index 00000000..6f7ac9aa
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/qomra/scalable/mimetypes/x-office-presentation.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf8"/><stop offset="1" stop-color="#ece5d6"/></linearGradient></defs><path d="M46 38 Q46 16 68 16 H152 L212 76 V218 Q212 240 190 240 H68 Q46 240 46 218Z" fill="url(#p)"/><path d="M152 16 H68 Q46 16 46 38 V218 Q46 240 68 240 H190 Q212 240 212 218 V76Z" fill="none" stroke="#a99f8b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M152 16 L212 76 H168 Q152 76 152 60Z" fill="#b9541c"/><g transform="translate(129 150) scale(1.04)"><rect x="-52" y="-38" width="104" height="68" rx="10" fill="#b9541c"/><rect x="-32" y="-4" width="16" height="16" rx="3" fill="#fffdf8"/><rect x="-8" y="-16" width="16" height="28" rx="3" fill="#fffdf8"/><rect x="16" y="-28" width="16" height="40" rx="3" fill="#fffdf8"/><path d="M0 32 V48 M-22 60 L0 46 L22 60" fill="none" stroke="#b9541c" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/qomra/scalable/mimetypes/x-office-spreadsheet.svg b/crates/qamra-look/assets/icons/qomra/scalable/mimetypes/x-office-spreadsheet.svg
+new file mode 100644
+index 00000000..9a5df374
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/qomra/scalable/mimetypes/x-office-spreadsheet.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf8"/><stop offset="1" stop-color="#ece5d6"/></linearGradient></defs><path d="M46 38 Q46 16 68 16 H152 L212 76 V218 Q212 240 190 240 H68 Q46 240 46 218Z" fill="url(#p)"/><path d="M152 16 H68 Q46 16 46 38 V218 Q46 240 68 240 H190 Q212 240 212 218 V76Z" fill="none" stroke="#a99f8b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M152 16 L212 76 H168 Q152 76 152 60Z" fill="#1f7a4d"/><g transform="translate(129 150) scale(1.04)"><rect x="-50" y="-38" width="100" height="88" rx="10" fill="#1f7a4d"/><rect x="-42" y="-30" width="36" height="20" rx="3" fill="#fffdf8"/><rect x="-42" y="-4" width="36" height="20" rx="3" fill="#fffdf8"/><rect x="-42" y="22" width="36" height="20" rx="3" fill="#fffdf8"/><rect x="2" y="-30" width="40" height="20" rx="3" fill="#fffdf8"/><rect x="2" y="-4" width="40" height="20" rx="3" fill="#fffdf8"/><rect x="2" y="22" width="40" height="20" rx="3" fill="#fffdf8"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/qomra/scalable/places/folder-documents.svg b/crates/qamra-look/assets/icons/qomra/scalable/places/folder-documents.svg
+new file mode 100644
+index 00000000..b66c7f33
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/qomra/scalable/places/folder-documents.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2a33a"/><stop offset="1" stop-color="#d47f17"/></linearGradient><linearGradient id="i" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#36586b"/><stop offset="1" stop-color="#1d3543"/></linearGradient></defs><path d="M18 66 Q18 44 40 44 H92 Q101 44 107 51 L118 64 H216 Q238 64 238 86 V150 H18Z" fill="url(#i)"/><rect x="36" y="80" width="184" height="70" rx="8" fill="#fffdf8"/><path d="M14 118 Q14 98 34 98 H222 Q242 98 242 118 V194 Q242 216 220 216 H36 Q14 216 14 194Z" fill="url(#a)"/><g transform="translate(128 157) scale(0.96)"><rect x="-26" y="-38" width="60" height="64" rx="9" fill="#13232c"/><rect x="-38" y="-26" width="60" height="64" rx="9" fill="#f2a33a"/><rect x="-34" y="-22" width="52" height="56" rx="6" fill="#13232c"/><path d="M-20 -4 H4 M-20 14 H-4" fill="none" stroke="#f2a33a" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/qomra/scalable/places/folder-downloads.svg b/crates/qamra-look/assets/icons/qomra/scalable/places/folder-downloads.svg
+new file mode 100644
+index 00000000..97860a19
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/qomra/scalable/places/folder-downloads.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2a33a"/><stop offset="1" stop-color="#d47f17"/></linearGradient><linearGradient id="i" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#36586b"/><stop offset="1" stop-color="#1d3543"/></linearGradient></defs><path d="M18 66 Q18 44 40 44 H92 Q101 44 107 51 L118 64 H216 Q238 64 238 86 V150 H18Z" fill="url(#i)"/><rect x="36" y="80" width="184" height="70" rx="8" fill="#fffdf8"/><path d="M14 118 Q14 98 34 98 H222 Q242 98 242 118 V194 Q242 216 220 216 H36 Q14 216 14 194Z" fill="url(#a)"/><g transform="translate(128 157) scale(0.96)"><path d="M0 -36 V8 M-20 -12 L0 9 L20 -12 M-34 32 H34" fill="none" stroke="#13232c" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/qomra/scalable/places/folder-music.svg b/crates/qamra-look/assets/icons/qomra/scalable/places/folder-music.svg
+new file mode 100644
+index 00000000..90a598c3
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/qomra/scalable/places/folder-music.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2a33a"/><stop offset="1" stop-color="#d47f17"/></linearGradient><linearGradient id="i" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#36586b"/><stop offset="1" stop-color="#1d3543"/></linearGradient></defs><path d="M18 66 Q18 44 40 44 H92 Q101 44 107 51 L118 64 H216 Q238 64 238 86 V150 H18Z" fill="url(#i)"/><rect x="36" y="80" width="184" height="70" rx="8" fill="#fffdf8"/><path d="M14 118 Q14 98 34 98 H222 Q242 98 242 118 V194 Q242 216 220 216 H36 Q14 216 14 194Z" fill="url(#a)"/><g transform="translate(128 157) scale(0.96)"><path d="M-14 24 V-28 L24 -36 V16" fill="none" stroke="#13232c" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="-25" cy="25" rx="14" ry="11" fill="#13232c"/><ellipse cx="13" cy="17" rx="14" ry="11" fill="#13232c"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/qomra/scalable/places/folder-pictures.svg b/crates/qamra-look/assets/icons/qomra/scalable/places/folder-pictures.svg
+new file mode 100644
+index 00000000..49bbd36e
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/qomra/scalable/places/folder-pictures.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2a33a"/><stop offset="1" stop-color="#d47f17"/></linearGradient><linearGradient id="i" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#36586b"/><stop offset="1" stop-color="#1d3543"/></linearGradient></defs><path d="M18 66 Q18 44 40 44 H92 Q101 44 107 51 L118 64 H216 Q238 64 238 86 V150 H18Z" fill="url(#i)"/><rect x="36" y="80" width="184" height="70" rx="8" fill="#fffdf8"/><path d="M14 118 Q14 98 34 98 H222 Q242 98 242 118 V194 Q242 216 220 216 H36 Q14 216 14 194Z" fill="url(#a)"/><g transform="translate(128 157) scale(0.96)"><rect x="-42" y="-34" width="84" height="68" rx="12" fill="#13232c"/><circle cx="-19" cy="-13" r="9" fill="#f2a33a"/><path d="M-34 26 L-9 -2 L8 14 L17 5 L36 26Z" fill="#f2a33a"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/qomra/scalable/places/folder-videos.svg b/crates/qamra-look/assets/icons/qomra/scalable/places/folder-videos.svg
+new file mode 100644
+index 00000000..99acc613
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/qomra/scalable/places/folder-videos.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2a33a"/><stop offset="1" stop-color="#d47f17"/></linearGradient><linearGradient id="i" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#36586b"/><stop offset="1" stop-color="#1d3543"/></linearGradient></defs><path d="M18 66 Q18 44 40 44 H92 Q101 44 107 51 L118 64 H216 Q238 64 238 86 V150 H18Z" fill="url(#i)"/><rect x="36" y="80" width="184" height="70" rx="8" fill="#fffdf8"/><path d="M14 118 Q14 98 34 98 H222 Q242 98 242 118 V194 Q242 216 220 216 H36 Q14 216 14 194Z" fill="url(#a)"/><g transform="translate(128 157) scale(0.96)"><rect x="-42" y="-28" width="58" height="56" rx="12" fill="#13232c"/><path d="M22 -8 L42 -22 Q45 -23 45 -19 V19 Q45 23 42 22 L22 8Z" fill="#13232c"/><path d="M-23 -14 L1 0 L-23 14Z" fill="#f2a33a"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/qomra/scalable/places/folder.svg b/crates/qamra-look/assets/icons/qomra/scalable/places/folder.svg
+new file mode 100644
+index 00000000..847c6c85
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/qomra/scalable/places/folder.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2a33a"/><stop offset="1" stop-color="#d47f17"/></linearGradient><linearGradient id="i" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#36586b"/><stop offset="1" stop-color="#1d3543"/></linearGradient></defs><path d="M18 66 Q18 44 40 44 H92 Q101 44 107 51 L118 64 H216 Q238 64 238 86 V150 H18Z" fill="url(#i)"/><rect x="36" y="80" width="184" height="70" rx="8" fill="#fffdf8"/><path d="M14 118 Q14 98 34 98 H222 Q242 98 242 118 V194 Q242 216 220 216 H36 Q14 216 14 194Z" fill="url(#a)"/><g transform="translate(128 157) scale(0.96)"><g transform="translate(0 0) scale(1)"><path d="M13 30.4A33 33 0 1 1 30.4 13" fill="none" stroke="#13232c" stroke-width="14"/><path d="M0 0 L38 38" fill="none" stroke="#fffdf8" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></g></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/qomra/scalable/places/user-desktop.svg b/crates/qamra-look/assets/icons/qomra/scalable/places/user-desktop.svg
+new file mode 100644
+index 00000000..d081ceb6
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/qomra/scalable/places/user-desktop.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="i" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#36586b"/><stop offset="1" stop-color="#1d3543"/></linearGradient></defs><rect x="14" y="34" width="228" height="150" rx="20" fill="url(#i)"/><rect x="28" y="48" width="200" height="122" rx="10" fill="#0c1a22"/><g transform="translate(128 109) scale(1.2)"><g transform="translate(0 0) scale(1)"><path d="M13 30.4A33 33 0 1 1 30.4 13" fill="none" stroke="#fffdf8" stroke-width="13"/><path d="M0 0 L38 38" fill="none" stroke="#f2a33a" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></g></g><path d="M106 184 H150 L156 214 H100Z" fill="#2b4757"/><rect x="76" y="210" width="104" height="16" rx="8" fill="#e0902a"/></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/qomra/scalable/places/user-home.svg b/crates/qamra-look/assets/icons/qomra/scalable/places/user-home.svg
+new file mode 100644
+index 00000000..bc727cdf
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/qomra/scalable/places/user-home.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf8"/><stop offset="1" stop-color="#ece5d6"/></linearGradient></defs><path d="M40 116 L128 38 L216 116Z" fill="#fffdf8"/><path d="M40 112 H216 V212 Q216 234 194 234 H62 Q40 234 40 212Z" fill="url(#p)"/><path d="M40 116 V212 Q40 234 62 234 H194 Q216 234 216 212 V116" fill="none" stroke="#a99f8b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 122 L128 28 L236 122" fill="none" stroke="#e0902a" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/><path d="M98 234 V176 Q98 146 128 146 Q158 146 158 176 V234Z" fill="#2b4757"/><circle cx="146" cy="192" r="6" fill="#f2a33a"/></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/qomra/scalable/places/user-trash.svg b/crates/qamra-look/assets/icons/qomra/scalable/places/user-trash.svg
+new file mode 100644
+index 00000000..a5ee383a
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/qomra/scalable/places/user-trash.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="i" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#36586b"/><stop offset="1" stop-color="#1d3543"/></linearGradient></defs><path d="M52 82 H204 L192 222 Q190 240 172 240 H84 Q66 240 64 222Z" fill="url(#i)"/><path d="M94 116 L99 206" fill="none" stroke="#8fa5b1" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M128 116 L128 206" fill="none" stroke="#8fa5b1" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M162 116 L157 206" fill="none" stroke="#8fa5b1" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><rect x="34" y="54" width="188" height="28" rx="14" fill="#e0902a"/><path d="M98 52 V38 Q98 24 112 24 H144 Q158 24 158 38 V52" fill="none" stroke="#e0902a" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/simple/24/devices/drive-harddisk.svg b/crates/qamra-look/assets/icons/simple/24/devices/drive-harddisk.svg
+new file mode 100644
+index 00000000..a1476293
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/simple/24/devices/drive-harddisk.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><rect x="20" y="66" width="216" height="124" rx="22" fill="#73828e" fill-opacity=".16" stroke="#73828e" stroke-width="20"/><path d="M20 142 H236" fill="none" stroke="#73828e" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/><circle cx="200" cy="166" r="10" fill="#73828e"/><path d="M48 166 H110" fill="none" stroke="#73828e" stroke-width="16.0" stroke-linecap="round" stroke-linejoin="round"/></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/simple/24/devices/drive-removable-media.svg b/crates/qamra-look/assets/icons/simple/24/devices/drive-removable-media.svg
+new file mode 100644
+index 00000000..d4d0f512
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/simple/24/devices/drive-removable-media.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><rect x="72" y="82" width="112" height="154" rx="24" fill="#73828e" fill-opacity=".16" stroke="#73828e" stroke-width="20"/><path d="M94 82 V26 H162 V82" fill="none" stroke="#73828e" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/><circle cx="118" cy="54" r="8" fill="#73828e"/><circle cx="140" cy="54" r="8" fill="#73828e"/></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/simple/24/mimetypes/application-pdf.svg b/crates/qamra-look/assets/icons/simple/24/mimetypes/application-pdf.svg
+new file mode 100644
+index 00000000..db3d60d3
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/simple/24/mimetypes/application-pdf.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><path d="M50 40 Q50 18 72 18 H150 L206 74 V216 Q206 238 184 238 H72 Q50 238 50 216Z" fill="#73828e" fill-opacity=".16" stroke="#73828e" stroke-width="20" stroke-linejoin="round" stroke-linecap="round"/><path d="M150 18 V58 Q150 74 166 74 H206" fill="none" stroke="#73828e" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(128 152) scale(1)"><path d="M-48 34 V-20 H-36 Q-20 -20 -20 -4 Q-20 11 -36 11 H-48 M-6 -20 V34 H2 Q18 34 18 7 Q18 -20 2 -20Z M34 34 V-20 H52 M34 8 H48" fill="none" stroke="#73828e" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/simple/24/mimetypes/application-x-executable.svg b/crates/qamra-look/assets/icons/simple/24/mimetypes/application-x-executable.svg
+new file mode 100644
+index 00000000..88de9822
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/simple/24/mimetypes/application-x-executable.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><rect x="20" y="36" width="216" height="184" rx="22" fill="#73828e" fill-opacity=".16" stroke="#73828e" stroke-width="20"/><path d="M20 84 H236 M100 124 L72 152 L100 180 M156 124 L184 152 L156 180" fill="none" stroke="#73828e" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/><circle cx="52" cy="60" r="8" fill="#73828e"/><circle cx="80" cy="60" r="8" fill="#73828e"/></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/simple/24/mimetypes/audio-x-generic.svg b/crates/qamra-look/assets/icons/simple/24/mimetypes/audio-x-generic.svg
+new file mode 100644
+index 00000000..7137fc39
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/simple/24/mimetypes/audio-x-generic.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><path d="M50 40 Q50 18 72 18 H150 L206 74 V216 Q206 238 184 238 H72 Q50 238 50 216Z" fill="#73828e" fill-opacity=".16" stroke="#73828e" stroke-width="20" stroke-linejoin="round" stroke-linecap="round"/><path d="M150 18 V58 Q150 74 166 74 H206" fill="none" stroke="#73828e" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(128 152) scale(1)"><path d="M-14 26 V-30 L28 -38 V18" fill="none" stroke="#73828e" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-26" cy="26" r="13" fill="#73828e"/><circle cx="16" cy="18" r="13" fill="#73828e"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/simple/24/mimetypes/image-x-generic.svg b/crates/qamra-look/assets/icons/simple/24/mimetypes/image-x-generic.svg
+new file mode 100644
+index 00000000..03be84e9
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/simple/24/mimetypes/image-x-generic.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><path d="M50 40 Q50 18 72 18 H150 L206 74 V216 Q206 238 184 238 H72 Q50 238 50 216Z" fill="#73828e" fill-opacity=".16" stroke="#73828e" stroke-width="20" stroke-linejoin="round" stroke-linecap="round"/><path d="M150 18 V58 Q150 74 166 74 H206" fill="none" stroke="#73828e" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(128 152) scale(1)"><path d="M-46 28 L-14 -10 L8 14 L20 2 L46 28" fill="none" stroke="#73828e" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22" cy="-26" r="11" fill="#73828e"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/simple/24/mimetypes/package-x-generic.svg b/crates/qamra-look/assets/icons/simple/24/mimetypes/package-x-generic.svg
+new file mode 100644
+index 00000000..4e56e501
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/simple/24/mimetypes/package-x-generic.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><path d="M36 92 V206 Q36 226 56 226 H200 Q220 226 220 206 V92Z" fill="#73828e" fill-opacity=".16" stroke="#73828e" stroke-width="20" stroke-linejoin="round" stroke-linecap="round"/><rect x="20" y="38" width="216" height="54" rx="14" fill="#73828e" fill-opacity=".16" stroke="#73828e" stroke-width="20"/><path d="M102 134 H154" fill="none" stroke="#73828e" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/simple/24/mimetypes/video-x-generic.svg b/crates/qamra-look/assets/icons/simple/24/mimetypes/video-x-generic.svg
+new file mode 100644
+index 00000000..9c4eba86
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/simple/24/mimetypes/video-x-generic.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><path d="M50 40 Q50 18 72 18 H150 L206 74 V216 Q206 238 184 238 H72 Q50 238 50 216Z" fill="#73828e" fill-opacity=".16" stroke="#73828e" stroke-width="20" stroke-linejoin="round" stroke-linecap="round"/><path d="M150 18 V58 Q150 74 166 74 H206" fill="none" stroke="#73828e" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(128 152) scale(1)"><path d="M-22 -34 L34 0 L-22 34Z" fill="none" stroke="#73828e" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/simple/24/mimetypes/x-office-document.svg b/crates/qamra-look/assets/icons/simple/24/mimetypes/x-office-document.svg
+new file mode 100644
+index 00000000..8c057a28
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/simple/24/mimetypes/x-office-document.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><path d="M50 40 Q50 18 72 18 H150 L206 74 V216 Q206 238 184 238 H72 Q50 238 50 216Z" fill="#73828e" fill-opacity=".16" stroke="#73828e" stroke-width="20" stroke-linejoin="round" stroke-linecap="round"/><path d="M150 18 V58 Q150 74 166 74 H206" fill="none" stroke="#73828e" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(128 152) scale(1)"><path d="M-40 -26 H40 M-40 4 H40 M-40 34 H6" fill="none" stroke="#73828e" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/simple/24/mimetypes/x-office-presentation.svg b/crates/qamra-look/assets/icons/simple/24/mimetypes/x-office-presentation.svg
+new file mode 100644
+index 00000000..a67134d7
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/simple/24/mimetypes/x-office-presentation.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><path d="M50 40 Q50 18 72 18 H150 L206 74 V216 Q206 238 184 238 H72 Q50 238 50 216Z" fill="#73828e" fill-opacity=".16" stroke="#73828e" stroke-width="20" stroke-linejoin="round" stroke-linecap="round"/><path d="M150 18 V58 Q150 74 166 74 H206" fill="none" stroke="#73828e" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(128 152) scale(1)"><path d="M-46 -36 H46 V22 H-46Z M0 22 V48 M-20 2 V6 M0 -12 V6 M20 -24 V6" fill="none" stroke="#73828e" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/simple/24/mimetypes/x-office-spreadsheet.svg b/crates/qamra-look/assets/icons/simple/24/mimetypes/x-office-spreadsheet.svg
+new file mode 100644
+index 00000000..aa6cd712
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/simple/24/mimetypes/x-office-spreadsheet.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><path d="M50 40 Q50 18 72 18 H150 L206 74 V216 Q206 238 184 238 H72 Q50 238 50 216Z" fill="#73828e" fill-opacity=".16" stroke="#73828e" stroke-width="20" stroke-linejoin="round" stroke-linecap="round"/><path d="M150 18 V58 Q150 74 166 74 H206" fill="none" stroke="#73828e" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(128 152) scale(1)"><path d="M-44 -36 H44 V44 H-44Z M-44 -6 H44 M-6 -36 V44" fill="none" stroke="#73828e" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/simple/24/places/folder-documents.svg b/crates/qamra-look/assets/icons/simple/24/places/folder-documents.svg
+new file mode 100644
+index 00000000..1f266b01
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/simple/24/places/folder-documents.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><path d="M22 70 Q22 46 46 46 H90 Q99 46 105 53 L118 70 H210 Q234 70 234 94 V188 Q234 212 210 212 H46 Q22 212 22 188Z" fill="#73828e" fill-opacity=".16" stroke="#73828e" stroke-width="20" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(128 142) scale(1.02)"><path d="M-40 -26 H40 M-40 4 H40 M-40 34 H6" fill="none" stroke="#73828e" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/simple/24/places/folder-downloads.svg b/crates/qamra-look/assets/icons/simple/24/places/folder-downloads.svg
+new file mode 100644
+index 00000000..9721d6e3
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/simple/24/places/folder-downloads.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><path d="M22 70 Q22 46 46 46 H90 Q99 46 105 53 L118 70 H210 Q234 70 234 94 V188 Q234 212 210 212 H46 Q22 212 22 188Z" fill="#73828e" fill-opacity=".16" stroke="#73828e" stroke-width="20" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(128 142) scale(1.02)"><path d="M0 -38 V10 M-22 -12 L0 11 L22 -12 M-36 36 H36" fill="none" stroke="#73828e" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/simple/24/places/folder-music.svg b/crates/qamra-look/assets/icons/simple/24/places/folder-music.svg
+new file mode 100644
+index 00000000..46ab4b80
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/simple/24/places/folder-music.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><path d="M22 70 Q22 46 46 46 H90 Q99 46 105 53 L118 70 H210 Q234 70 234 94 V188 Q234 212 210 212 H46 Q22 212 22 188Z" fill="#73828e" fill-opacity=".16" stroke="#73828e" stroke-width="20" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(128 142) scale(1.02)"><path d="M-14 26 V-30 L28 -38 V18" fill="none" stroke="#73828e" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-26" cy="26" r="13" fill="#73828e"/><circle cx="16" cy="18" r="13" fill="#73828e"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/simple/24/places/folder-pictures.svg b/crates/qamra-look/assets/icons/simple/24/places/folder-pictures.svg
+new file mode 100644
+index 00000000..002da6f8
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/simple/24/places/folder-pictures.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><path d="M22 70 Q22 46 46 46 H90 Q99 46 105 53 L118 70 H210 Q234 70 234 94 V188 Q234 212 210 212 H46 Q22 212 22 188Z" fill="#73828e" fill-opacity=".16" stroke="#73828e" stroke-width="20" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(128 142) scale(1.02)"><path d="M-46 28 L-14 -10 L8 14 L20 2 L46 28" fill="none" stroke="#73828e" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22" cy="-26" r="11" fill="#73828e"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/simple/24/places/folder-videos.svg b/crates/qamra-look/assets/icons/simple/24/places/folder-videos.svg
+new file mode 100644
+index 00000000..74fed878
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/simple/24/places/folder-videos.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><path d="M22 70 Q22 46 46 46 H90 Q99 46 105 53 L118 70 H210 Q234 70 234 94 V188 Q234 212 210 212 H46 Q22 212 22 188Z" fill="#73828e" fill-opacity=".16" stroke="#73828e" stroke-width="20" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(128 142) scale(1.02)"><path d="M-22 -34 L34 0 L-22 34Z" fill="none" stroke="#73828e" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/simple/24/places/folder.svg b/crates/qamra-look/assets/icons/simple/24/places/folder.svg
+new file mode 100644
+index 00000000..3f06d56c
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/simple/24/places/folder.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><path d="M22 70 Q22 46 46 46 H90 Q99 46 105 53 L118 70 H210 Q234 70 234 94 V188 Q234 212 210 212 H46 Q22 212 22 188Z" fill="#73828e" fill-opacity=".16" stroke="#73828e" stroke-width="20" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(128 142) scale(1.02)"></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/simple/24/places/user-desktop.svg b/crates/qamra-look/assets/icons/simple/24/places/user-desktop.svg
+new file mode 100644
+index 00000000..1e047785
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/simple/24/places/user-desktop.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><rect x="20" y="38" width="216" height="142" rx="20" fill="#73828e" fill-opacity=".16" stroke="#73828e" stroke-width="20"/><path d="M128 180 V218 M84 218 H172" fill="none" stroke="#73828e" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/simple/24/places/user-home.svg b/crates/qamra-look/assets/icons/simple/24/places/user-home.svg
+new file mode 100644
+index 00000000..0e2bdbec
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/simple/24/places/user-home.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><path d="M44 116 L128 38 L212 116 V212 Q212 230 194 230 H62 Q44 230 44 212Z" fill="#73828e" fill-opacity=".16" stroke="#73828e" stroke-width="20" stroke-linejoin="round" stroke-linecap="round"/><path d="M22 134 L128 36 L234 134 M104 228 V172 H152 V228" fill="none" stroke="#73828e" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/simple/24/places/user-trash.svg b/crates/qamra-look/assets/icons/simple/24/places/user-trash.svg
+new file mode 100644
+index 00000000..7c54b528
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/simple/24/places/user-trash.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><path d="M56 76 L68 216 Q70 234 88 234 H168 Q186 234 188 216 L200 76Z" fill="#73828e" fill-opacity=".16" stroke="#73828e" stroke-width="20" stroke-linejoin="round" stroke-linecap="round"/><path d="M32 74 H224 M98 72 V44 Q98 28 114 28 H142 Q158 28 158 44 V72 M108 116 L112 196 M148 116 L144 196" fill="none" stroke="#73828e" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/simple/index.theme b/crates/qamra-look/assets/icons/simple/index.theme
+new file mode 100644
+index 00000000..ab5169cd
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/simple/index.theme
+@@ -0,0 +1,46 @@
++[Icon Theme]
++Name=Qomra Simple
++Comment=Original artwork for Qamra
++Directories=scalable/places,scalable/devices,scalable/mimetypes,24/places,24/devices,24/mimetypes
++
++[scalable/places]
++Context=Places
++Size=128
++MinSize=32
++MaxSize=512
++Type=Scalable
++
++[scalable/devices]
++Context=Devices
++Size=128
++MinSize=32
++MaxSize=512
++Type=Scalable
++
++[scalable/mimetypes]
++Context=MimeTypes
++Size=128
++MinSize=32
++MaxSize=512
++Type=Scalable
++
++[24/places]
++Context=Places
++Size=24
++MinSize=16
++MaxSize=31
++Type=Scalable
++
++[24/devices]
++Context=Devices
++Size=24
++MinSize=16
++MaxSize=31
++Type=Scalable
++
++[24/mimetypes]
++Context=MimeTypes
++Size=24
++MinSize=16
++MaxSize=31
++Type=Scalable
+diff --git a/crates/qamra-look/assets/icons/simple/scalable/devices/drive-harddisk.svg b/crates/qamra-look/assets/icons/simple/scalable/devices/drive-harddisk.svg
+new file mode 100644
+index 00000000..f2b83521
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/simple/scalable/devices/drive-harddisk.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><rect x="20" y="66" width="216" height="124" rx="22" fill="#73828e" fill-opacity=".16" stroke="#73828e" stroke-width="12"/><path d="M20 142 H236" fill="none" stroke="#73828e" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><circle cx="200" cy="166" r="8" fill="#73828e"/><path d="M48 166 H110" fill="none" stroke="#73828e" stroke-width="9.600000000000001" stroke-linecap="round" stroke-linejoin="round"/></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/simple/scalable/devices/drive-removable-media.svg b/crates/qamra-look/assets/icons/simple/scalable/devices/drive-removable-media.svg
+new file mode 100644
+index 00000000..2235de4e
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/simple/scalable/devices/drive-removable-media.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><rect x="72" y="82" width="112" height="154" rx="24" fill="#73828e" fill-opacity=".16" stroke="#73828e" stroke-width="12"/><path d="M94 82 V26 H162 V82" fill="none" stroke="#73828e" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><circle cx="118" cy="54" r="8" fill="#73828e"/><circle cx="140" cy="54" r="8" fill="#73828e"/></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/simple/scalable/mimetypes/application-pdf.svg b/crates/qamra-look/assets/icons/simple/scalable/mimetypes/application-pdf.svg
+new file mode 100644
+index 00000000..f50ab123
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/simple/scalable/mimetypes/application-pdf.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><path d="M50 40 Q50 18 72 18 H150 L206 74 V216 Q206 238 184 238 H72 Q50 238 50 216Z" fill="#73828e" fill-opacity=".16" stroke="#73828e" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/><path d="M150 18 V58 Q150 74 166 74 H206" fill="none" stroke="#73828e" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(128 152) scale(0.88)"><path d="M-48 34 V-20 H-36 Q-20 -20 -20 -4 Q-20 11 -36 11 H-48 M-6 -20 V34 H2 Q18 34 18 7 Q18 -20 2 -20Z M34 34 V-20 H52 M34 8 H48" fill="none" stroke="#73828e" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/simple/scalable/mimetypes/application-x-executable.svg b/crates/qamra-look/assets/icons/simple/scalable/mimetypes/application-x-executable.svg
+new file mode 100644
+index 00000000..94ac3aa5
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/simple/scalable/mimetypes/application-x-executable.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><rect x="20" y="36" width="216" height="184" rx="22" fill="#73828e" fill-opacity=".16" stroke="#73828e" stroke-width="12"/><path d="M20 84 H236 M100 124 L72 152 L100 180 M156 124 L184 152 L156 180" fill="none" stroke="#73828e" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><circle cx="52" cy="60" r="8" fill="#73828e"/><circle cx="80" cy="60" r="8" fill="#73828e"/></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/simple/scalable/mimetypes/audio-x-generic.svg b/crates/qamra-look/assets/icons/simple/scalable/mimetypes/audio-x-generic.svg
+new file mode 100644
+index 00000000..a49183c4
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/simple/scalable/mimetypes/audio-x-generic.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><path d="M50 40 Q50 18 72 18 H150 L206 74 V216 Q206 238 184 238 H72 Q50 238 50 216Z" fill="#73828e" fill-opacity=".16" stroke="#73828e" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/><path d="M150 18 V58 Q150 74 166 74 H206" fill="none" stroke="#73828e" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(128 152) scale(0.88)"><path d="M-14 26 V-30 L28 -38 V18" fill="none" stroke="#73828e" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-26" cy="26" r="13" fill="#73828e"/><circle cx="16" cy="18" r="13" fill="#73828e"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/simple/scalable/mimetypes/image-x-generic.svg b/crates/qamra-look/assets/icons/simple/scalable/mimetypes/image-x-generic.svg
+new file mode 100644
+index 00000000..17deb87b
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/simple/scalable/mimetypes/image-x-generic.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><path d="M50 40 Q50 18 72 18 H150 L206 74 V216 Q206 238 184 238 H72 Q50 238 50 216Z" fill="#73828e" fill-opacity=".16" stroke="#73828e" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/><path d="M150 18 V58 Q150 74 166 74 H206" fill="none" stroke="#73828e" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(128 152) scale(0.88)"><path d="M-46 28 L-14 -10 L8 14 L20 2 L46 28" fill="none" stroke="#73828e" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22" cy="-26" r="11" fill="#73828e"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/simple/scalable/mimetypes/package-x-generic.svg b/crates/qamra-look/assets/icons/simple/scalable/mimetypes/package-x-generic.svg
+new file mode 100644
+index 00000000..f7087504
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/simple/scalable/mimetypes/package-x-generic.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><path d="M36 92 V206 Q36 226 56 226 H200 Q220 226 220 206 V92Z" fill="#73828e" fill-opacity=".16" stroke="#73828e" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/><rect x="20" y="38" width="216" height="54" rx="14" fill="#73828e" fill-opacity=".16" stroke="#73828e" stroke-width="12"/><path d="M102 134 H154" fill="none" stroke="#73828e" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/simple/scalable/mimetypes/video-x-generic.svg b/crates/qamra-look/assets/icons/simple/scalable/mimetypes/video-x-generic.svg
+new file mode 100644
+index 00000000..c56c067d
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/simple/scalable/mimetypes/video-x-generic.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><path d="M50 40 Q50 18 72 18 H150 L206 74 V216 Q206 238 184 238 H72 Q50 238 50 216Z" fill="#73828e" fill-opacity=".16" stroke="#73828e" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/><path d="M150 18 V58 Q150 74 166 74 H206" fill="none" stroke="#73828e" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(128 152) scale(0.88)"><path d="M-22 -34 L34 0 L-22 34Z" fill="none" stroke="#73828e" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/simple/scalable/mimetypes/x-office-document.svg b/crates/qamra-look/assets/icons/simple/scalable/mimetypes/x-office-document.svg
+new file mode 100644
+index 00000000..4643daff
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/simple/scalable/mimetypes/x-office-document.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><path d="M50 40 Q50 18 72 18 H150 L206 74 V216 Q206 238 184 238 H72 Q50 238 50 216Z" fill="#73828e" fill-opacity=".16" stroke="#73828e" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/><path d="M150 18 V58 Q150 74 166 74 H206" fill="none" stroke="#73828e" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(128 152) scale(0.88)"><path d="M-40 -26 H40 M-40 4 H40 M-40 34 H6" fill="none" stroke="#73828e" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/simple/scalable/mimetypes/x-office-presentation.svg b/crates/qamra-look/assets/icons/simple/scalable/mimetypes/x-office-presentation.svg
+new file mode 100644
+index 00000000..53f662c4
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/simple/scalable/mimetypes/x-office-presentation.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><path d="M50 40 Q50 18 72 18 H150 L206 74 V216 Q206 238 184 238 H72 Q50 238 50 216Z" fill="#73828e" fill-opacity=".16" stroke="#73828e" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/><path d="M150 18 V58 Q150 74 166 74 H206" fill="none" stroke="#73828e" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(128 152) scale(0.88)"><path d="M-46 -36 H46 V22 H-46Z M0 22 V48 M-20 2 V6 M0 -12 V6 M20 -24 V6" fill="none" stroke="#73828e" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/simple/scalable/mimetypes/x-office-spreadsheet.svg b/crates/qamra-look/assets/icons/simple/scalable/mimetypes/x-office-spreadsheet.svg
+new file mode 100644
+index 00000000..a0666bfc
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/simple/scalable/mimetypes/x-office-spreadsheet.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><path d="M50 40 Q50 18 72 18 H150 L206 74 V216 Q206 238 184 238 H72 Q50 238 50 216Z" fill="#73828e" fill-opacity=".16" stroke="#73828e" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/><path d="M150 18 V58 Q150 74 166 74 H206" fill="none" stroke="#73828e" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(128 152) scale(0.88)"><path d="M-44 -36 H44 V44 H-44Z M-44 -6 H44 M-6 -36 V44" fill="none" stroke="#73828e" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/simple/scalable/places/folder-documents.svg b/crates/qamra-look/assets/icons/simple/scalable/places/folder-documents.svg
+new file mode 100644
+index 00000000..ebd6c084
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/simple/scalable/places/folder-documents.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><path d="M22 70 Q22 46 46 46 H90 Q99 46 105 53 L118 70 H210 Q234 70 234 94 V188 Q234 212 210 212 H46 Q22 212 22 188Z" fill="#73828e" fill-opacity=".16" stroke="#73828e" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(128 142) scale(0.86)"><path d="M-40 -26 H40 M-40 4 H40 M-40 34 H6" fill="none" stroke="#73828e" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/simple/scalable/places/folder-downloads.svg b/crates/qamra-look/assets/icons/simple/scalable/places/folder-downloads.svg
+new file mode 100644
+index 00000000..649dbb16
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/simple/scalable/places/folder-downloads.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><path d="M22 70 Q22 46 46 46 H90 Q99 46 105 53 L118 70 H210 Q234 70 234 94 V188 Q234 212 210 212 H46 Q22 212 22 188Z" fill="#73828e" fill-opacity=".16" stroke="#73828e" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(128 142) scale(0.86)"><path d="M0 -38 V10 M-22 -12 L0 11 L22 -12 M-36 36 H36" fill="none" stroke="#73828e" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/simple/scalable/places/folder-music.svg b/crates/qamra-look/assets/icons/simple/scalable/places/folder-music.svg
+new file mode 100644
+index 00000000..dabb54a3
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/simple/scalable/places/folder-music.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><path d="M22 70 Q22 46 46 46 H90 Q99 46 105 53 L118 70 H210 Q234 70 234 94 V188 Q234 212 210 212 H46 Q22 212 22 188Z" fill="#73828e" fill-opacity=".16" stroke="#73828e" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(128 142) scale(0.86)"><path d="M-14 26 V-30 L28 -38 V18" fill="none" stroke="#73828e" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-26" cy="26" r="13" fill="#73828e"/><circle cx="16" cy="18" r="13" fill="#73828e"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/simple/scalable/places/folder-pictures.svg b/crates/qamra-look/assets/icons/simple/scalable/places/folder-pictures.svg
+new file mode 100644
+index 00000000..de694db5
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/simple/scalable/places/folder-pictures.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><path d="M22 70 Q22 46 46 46 H90 Q99 46 105 53 L118 70 H210 Q234 70 234 94 V188 Q234 212 210 212 H46 Q22 212 22 188Z" fill="#73828e" fill-opacity=".16" stroke="#73828e" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(128 142) scale(0.86)"><path d="M-46 28 L-14 -10 L8 14 L20 2 L46 28" fill="none" stroke="#73828e" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22" cy="-26" r="11" fill="#73828e"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/simple/scalable/places/folder-videos.svg b/crates/qamra-look/assets/icons/simple/scalable/places/folder-videos.svg
+new file mode 100644
+index 00000000..a641c517
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/simple/scalable/places/folder-videos.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><path d="M22 70 Q22 46 46 46 H90 Q99 46 105 53 L118 70 H210 Q234 70 234 94 V188 Q234 212 210 212 H46 Q22 212 22 188Z" fill="#73828e" fill-opacity=".16" stroke="#73828e" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(128 142) scale(0.86)"><path d="M-22 -34 L34 0 L-22 34Z" fill="none" stroke="#73828e" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/simple/scalable/places/folder.svg b/crates/qamra-look/assets/icons/simple/scalable/places/folder.svg
+new file mode 100644
+index 00000000..99c1b326
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/simple/scalable/places/folder.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><path d="M22 70 Q22 46 46 46 H90 Q99 46 105 53 L118 70 H210 Q234 70 234 94 V188 Q234 212 210 212 H46 Q22 212 22 188Z" fill="#73828e" fill-opacity=".16" stroke="#73828e" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(128 142) scale(0.86)"></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/simple/scalable/places/user-desktop.svg b/crates/qamra-look/assets/icons/simple/scalable/places/user-desktop.svg
+new file mode 100644
+index 00000000..3721cac7
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/simple/scalable/places/user-desktop.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><rect x="20" y="38" width="216" height="142" rx="20" fill="#73828e" fill-opacity=".16" stroke="#73828e" stroke-width="12"/><path d="M128 180 V218 M84 218 H172" fill="none" stroke="#73828e" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/simple/scalable/places/user-home.svg b/crates/qamra-look/assets/icons/simple/scalable/places/user-home.svg
+new file mode 100644
+index 00000000..430ed5f1
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/simple/scalable/places/user-home.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><path d="M44 116 L128 38 L212 116 V212 Q212 230 194 230 H62 Q44 230 44 212Z" fill="#73828e" fill-opacity=".16" stroke="#73828e" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/><path d="M22 134 L128 36 L234 134 M104 228 V172 H152 V228" fill="none" stroke="#73828e" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/simple/scalable/places/user-trash.svg b/crates/qamra-look/assets/icons/simple/scalable/places/user-trash.svg
+new file mode 100644
+index 00000000..9e521134
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/simple/scalable/places/user-trash.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><path d="M56 76 L68 216 Q70 234 88 234 H168 Q186 234 188 216 L200 76Z" fill="#73828e" fill-opacity=".16" stroke="#73828e" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/><path d="M32 74 H224 M98 72 V44 Q98 28 114 28 H142 Q158 28 158 44 V72 M108 116 L112 196 M148 116 L144 196" fill="none" stroke="#73828e" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/solid/24/devices/drive-harddisk.svg b/crates/qamra-look/assets/icons/solid/24/devices/drive-harddisk.svg
+new file mode 100644
+index 00000000..6e204207
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/solid/24/devices/drive-harddisk.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="dk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fa2b8"/><stop offset="1" stop-color="#53667d"/></linearGradient><linearGradient id="hi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".7"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs><rect x="16" y="92" width="224" height="118" rx="30" fill="#34445a"/><rect x="16" y="72" width="224" height="118" rx="30" fill="url(#dk)"/><rect x="24" y="78" width="208" height="46" rx="23" fill="url(#hi)"/><g transform="translate(76 130) scale(0.82)"><g transform="translate(0 0) scale(1)"><path d="M13 30.4A33 33 0 1 1 30.4 13" fill="none" stroke="#ffffff" stroke-width="14"/><path d="M0 0 L38 38" fill="none" stroke="#ffd65c" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></g></g><circle cx="202" cy="152" r="12" fill="#74e0a0"/><path d="M130 112 H206 M130 134 H168" fill="none" stroke="#c9d4e0" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/solid/24/devices/drive-removable-media.svg b/crates/qamra-look/assets/icons/solid/24/devices/drive-removable-media.svg
+new file mode 100644
+index 00000000..b3719a42
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/solid/24/devices/drive-removable-media.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="dv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfa2ff"/><stop offset="1" stop-color="#8157ea"/></linearGradient><linearGradient id="dw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e3e9f2"/></linearGradient><linearGradient id="hi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".7"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs><rect x="92" y="20" width="72" height="66" rx="10" fill="#aab6c6"/><rect x="92" y="14" width="72" height="66" rx="10" fill="url(#dw)"/><rect x="108" y="34" width="14" height="18" rx="3" fill="#34445a"/><rect x="134" y="34" width="14" height="18" rx="3" fill="#34445a"/><rect x="68" y="88" width="120" height="146" rx="34" fill="#5735b0"/><rect x="68" y="72" width="120" height="146" rx="34" fill="url(#dv)"/><rect x="76" y="78" width="104" height="46" rx="27" fill="url(#hi)"/><g transform="translate(128 146) scale(0.95)"><g transform="translate(0 0) scale(1)"><path d="M13 30.4A33 33 0 1 1 30.4 13" fill="none" stroke="#ffffff" stroke-width="14"/><path d="M0 0 L38 38" fill="none" stroke="#ffd65c" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></g></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/solid/24/mimetypes/application-pdf.svg b/crates/qamra-look/assets/icons/solid/24/mimetypes/application-pdf.svg
+new file mode 100644
+index 00000000..d343cddd
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/solid/24/mimetypes/application-pdf.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="dr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9187"/><stop offset="1" stop-color="#e8483f"/></linearGradient><linearGradient id="dw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e3e9f2"/></linearGradient><linearGradient id="hi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".7"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs><path d="M46 48 Q46 24 70 24 H150 L212 86 V214 Q212 238 188 238 H70 Q46 238 46 214Z" fill="#aab6c6"/><path d="M46 36 Q46 12 70 12 H150 L212 74 V202 Q212 226 188 226 H70 Q46 226 46 202Z" fill="url(#dw)"/><path d="M150 12 L212 74 H174 Q150 74 150 50Z" fill="#ad2a25"/><rect x="64" y="102" width="130" height="104" rx="24" fill="#ad2a25"/><rect x="64" y="92" width="130" height="104" rx="24" fill="url(#dr)"/><rect x="72" y="98" width="114" height="43.68" rx="17" fill="url(#hi)"/><g transform="translate(129 145) scale(1.05)"><g transform="translate(0 5) scale(1)"><path d="M-46 26 V-22 H-35 Q-20 -22 -20 -8 Q-20 6 -35 6 H-46 M-7 -22 V26 H1 Q17 26 17 2 Q17 -22 1 -22Z M31 26 V-22 H48 M31 3 H44" fill="none" stroke="#7a4300" fill-opacity=".28" stroke-opacity=".28" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M-46 26 V-22 H-35 Q-20 -22 -20 -8 Q-20 6 -35 6 H-46 M-7 -22 V26 H1 Q17 26 17 2 Q17 -22 1 -22Z M31 26 V-22 H48 M31 3 H44" fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/solid/24/mimetypes/application-x-executable.svg b/crates/qamra-look/assets/icons/solid/24/mimetypes/application-x-executable.svg
+new file mode 100644
+index 00000000..9bdca06d
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/solid/24/mimetypes/application-x-executable.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="db" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fc0ff"/><stop offset="1" stop-color="#2f86ee"/></linearGradient></defs><rect x="18" y="46" width="220" height="184" rx="30" fill="#1b5bb5"/><rect x="18" y="30" width="220" height="184" rx="30" fill="url(#db)"/><rect x="34" y="78" width="188" height="120" rx="16" fill="#ffffff"/><circle cx="54" cy="54" r="9" fill="#ff9187"/><circle cx="82" cy="54" r="9" fill="#ffd65c"/><circle cx="110" cy="54" r="9" fill="#74e0a0"/><path d="M104 112 L78 138 L104 164 M152 112 L178 138 L152 164" fill="none" stroke="#2f86ee" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/solid/24/mimetypes/audio-x-generic.svg b/crates/qamra-look/assets/icons/solid/24/mimetypes/audio-x-generic.svg
+new file mode 100644
+index 00000000..c643808f
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/solid/24/mimetypes/audio-x-generic.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="dw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e3e9f2"/></linearGradient><linearGradient id="dp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffa8cf"/><stop offset="1" stop-color="#ec5b9d"/></linearGradient><linearGradient id="hi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".7"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs><path d="M46 48 Q46 24 70 24 H150 L212 86 V214 Q212 238 188 238 H70 Q46 238 46 214Z" fill="#aab6c6"/><path d="M46 36 Q46 12 70 12 H150 L212 74 V202 Q212 226 188 226 H70 Q46 226 46 202Z" fill="url(#dw)"/><path d="M150 12 L212 74 H174 Q150 74 150 50Z" fill="#b0366f"/><rect x="64" y="102" width="130" height="104" rx="24" fill="#b0366f"/><rect x="64" y="92" width="130" height="104" rx="24" fill="url(#dp)"/><rect x="72" y="98" width="114" height="43.68" rx="17" fill="url(#hi)"/><g transform="translate(129 145) scale(1.05)"><g transform="translate(0 5) scale(1)"><path d="M-14 24 V-28 L24 -36 V16" fill="none" stroke="#7a4300" fill-opacity=".28" stroke-opacity=".28" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="-25" cy="25" rx="14" ry="11" fill="#7a4300" fill-opacity=".28" stroke-opacity=".28"/><ellipse cx="13" cy="17" rx="14" ry="11" fill="#7a4300" fill-opacity=".28" stroke-opacity=".28"/></g><path d="M-14 24 V-28 L24 -36 V16" fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="-25" cy="25" rx="14" ry="11" fill="#ffffff"/><ellipse cx="13" cy="17" rx="14" ry="11" fill="#ffffff"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/solid/24/mimetypes/image-x-generic.svg b/crates/qamra-look/assets/icons/solid/24/mimetypes/image-x-generic.svg
+new file mode 100644
+index 00000000..dc2eb072
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/solid/24/mimetypes/image-x-generic.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="dt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fe3e6"/><stop offset="1" stop-color="#1fa9b5"/></linearGradient><linearGradient id="dw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e3e9f2"/></linearGradient><linearGradient id="hi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".7"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs><path d="M46 48 Q46 24 70 24 H150 L212 86 V214 Q212 238 188 238 H70 Q46 238 46 214Z" fill="#aab6c6"/><path d="M46 36 Q46 12 70 12 H150 L212 74 V202 Q212 226 188 226 H70 Q46 226 46 202Z" fill="url(#dw)"/><path d="M150 12 L212 74 H174 Q150 74 150 50Z" fill="#127682"/><rect x="64" y="102" width="130" height="104" rx="24" fill="#127682"/><rect x="64" y="92" width="130" height="104" rx="24" fill="url(#dt)"/><rect x="72" y="98" width="114" height="43.68" rx="17" fill="url(#hi)"/><g transform="translate(129 145) scale(1.05)"><g transform="translate(0 5) scale(1)"><circle cx="-22" cy="-20" r="11" fill="#7a4300" fill-opacity=".28" stroke-opacity=".28"/><path d="M-46 32 Q-50 32 -46 26 L-16 -6 Q-12 -10 -8 -6 L10 12 L18 5 Q22 1 26 5 L47 26 Q50 32 46 32Z" fill="#7a4300" fill-opacity=".28" stroke-opacity=".28"/></g><circle cx="-22" cy="-20" r="11" fill="#ffffff"/><path d="M-46 32 Q-50 32 -46 26 L-16 -6 Q-12 -10 -8 -6 L10 12 L18 5 Q22 1 26 5 L47 26 Q50 32 46 32Z" fill="#ffffff"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/solid/24/mimetypes/package-x-generic.svg b/crates/qamra-look/assets/icons/solid/24/mimetypes/package-x-generic.svg
+new file mode 100644
+index 00000000..ac903d15
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/solid/24/mimetypes/package-x-generic.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="dy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd65c"/><stop offset="1" stop-color="#f7a823"/></linearGradient><linearGradient id="do" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb27a"/><stop offset="1" stop-color="#f3752f"/></linearGradient><linearGradient id="dw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e3e9f2"/></linearGradient><linearGradient id="hi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".7"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs><rect x="30" y="100" width="196" height="130" rx="22" fill="#b84e14"/><rect x="30" y="84" width="196" height="130" rx="22" fill="url(#do)"/><rect x="38" y="90" width="180" height="46" rx="15" fill="url(#hi)"/><rect x="18" y="52" width="220" height="52" rx="20" fill="#c97a10"/><rect x="18" y="42" width="220" height="52" rx="20" fill="url(#dy)"/><rect x="26" y="48" width="204" height="21.84" rx="13" fill="url(#hi)"/><rect x="92" y="130" width="72" height="42" rx="14" fill="#aab6c6"/><rect x="92" y="124" width="72" height="42" rx="14" fill="url(#dw)"/></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/solid/24/mimetypes/video-x-generic.svg b/crates/qamra-look/assets/icons/solid/24/mimetypes/video-x-generic.svg
+new file mode 100644
+index 00000000..ba134610
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/solid/24/mimetypes/video-x-generic.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="dv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfa2ff"/><stop offset="1" stop-color="#8157ea"/></linearGradient><linearGradient id="dw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e3e9f2"/></linearGradient><linearGradient id="hi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".7"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs><path d="M46 48 Q46 24 70 24 H150 L212 86 V214 Q212 238 188 238 H70 Q46 238 46 214Z" fill="#aab6c6"/><path d="M46 36 Q46 12 70 12 H150 L212 74 V202 Q212 226 188 226 H70 Q46 226 46 202Z" fill="url(#dw)"/><path d="M150 12 L212 74 H174 Q150 74 150 50Z" fill="#5735b0"/><rect x="64" y="102" width="130" height="104" rx="24" fill="#5735b0"/><rect x="64" y="92" width="130" height="104" rx="24" fill="url(#dv)"/><rect x="72" y="98" width="114" height="43.68" rx="17" fill="url(#hi)"/><g transform="translate(129 145) scale(1.05)"><g transform="translate(0 5) scale(1)"><path d="M-22 -30 Q-22 -38 -15 -34 L34 -5 Q41 0 34 5 L-15 34 Q-22 38 -22 30Z" fill="#7a4300" fill-opacity=".28" stroke-opacity=".28"/></g><path d="M-22 -30 Q-22 -38 -15 -34 L34 -5 Q41 0 34 5 L-15 34 Q-22 38 -22 30Z" fill="#ffffff"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/solid/24/mimetypes/x-office-document.svg b/crates/qamra-look/assets/icons/solid/24/mimetypes/x-office-document.svg
+new file mode 100644
+index 00000000..cc514c31
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/solid/24/mimetypes/x-office-document.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="db" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fc0ff"/><stop offset="1" stop-color="#2f86ee"/></linearGradient><linearGradient id="dw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e3e9f2"/></linearGradient><linearGradient id="hi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".7"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs><path d="M46 48 Q46 24 70 24 H150 L212 86 V214 Q212 238 188 238 H70 Q46 238 46 214Z" fill="#aab6c6"/><path d="M46 36 Q46 12 70 12 H150 L212 74 V202 Q212 226 188 226 H70 Q46 226 46 202Z" fill="url(#dw)"/><path d="M150 12 L212 74 H174 Q150 74 150 50Z" fill="#1b5bb5"/><rect x="64" y="102" width="130" height="104" rx="24" fill="#1b5bb5"/><rect x="64" y="92" width="130" height="104" rx="24" fill="url(#db)"/><rect x="72" y="98" width="114" height="43.68" rx="17" fill="url(#hi)"/><g transform="translate(129 145) scale(1.05)"><g transform="translate(0 5) scale(1)"><path d="M-34 -22 H34 M-34 2 H34 M-34 26 H8" fill="none" stroke="#7a4300" fill-opacity=".28" stroke-opacity=".28" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M-34 -22 H34 M-34 2 H34 M-34 26 H8" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/solid/24/mimetypes/x-office-presentation.svg b/crates/qamra-look/assets/icons/solid/24/mimetypes/x-office-presentation.svg
+new file mode 100644
+index 00000000..8cebb78d
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/solid/24/mimetypes/x-office-presentation.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="do" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb27a"/><stop offset="1" stop-color="#f3752f"/></linearGradient><linearGradient id="dw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e3e9f2"/></linearGradient><linearGradient id="hi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".7"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs><path d="M46 48 Q46 24 70 24 H150 L212 86 V214 Q212 238 188 238 H70 Q46 238 46 214Z" fill="#aab6c6"/><path d="M46 36 Q46 12 70 12 H150 L212 74 V202 Q212 226 188 226 H70 Q46 226 46 202Z" fill="url(#dw)"/><path d="M150 12 L212 74 H174 Q150 74 150 50Z" fill="#b84e14"/><rect x="64" y="102" width="130" height="104" rx="24" fill="#b84e14"/><rect x="64" y="92" width="130" height="104" rx="24" fill="url(#do)"/><rect x="72" y="98" width="114" height="43.68" rx="17" fill="url(#hi)"/><g transform="translate(129 145) scale(1.05)"><g transform="translate(0 5) scale(1)"><rect x="-38" y="6" width="18" height="26" rx="6" fill="#7a4300" fill-opacity=".28" stroke-opacity=".28"/><rect x="-9" y="-12" width="18" height="44" rx="6" fill="#7a4300" fill-opacity=".28" stroke-opacity=".28"/><rect x="20" y="-32" width="18" height="64" rx="6" fill="#7a4300" fill-opacity=".28" stroke-opacity=".28"/></g><rect x="-38" y="6" width="18" height="26" rx="6" fill="#ffffff"/><rect x="-9" y="-12" width="18" height="44" rx="6" fill="#ffffff"/><rect x="20" y="-32" width="18" height="64" rx="6" fill="#ffffff"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/solid/24/mimetypes/x-office-spreadsheet.svg b/crates/qamra-look/assets/icons/solid/24/mimetypes/x-office-spreadsheet.svg
+new file mode 100644
+index 00000000..a72a807a
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/solid/24/mimetypes/x-office-spreadsheet.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="dg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#74e0a0"/><stop offset="1" stop-color="#27ac68"/></linearGradient><linearGradient id="dw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e3e9f2"/></linearGradient><linearGradient id="hi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".7"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs><path d="M46 48 Q46 24 70 24 H150 L212 86 V214 Q212 238 188 238 H70 Q46 238 46 214Z" fill="#aab6c6"/><path d="M46 36 Q46 12 70 12 H150 L212 74 V202 Q212 226 188 226 H70 Q46 226 46 202Z" fill="url(#dw)"/><path d="M150 12 L212 74 H174 Q150 74 150 50Z" fill="#187745"/><rect x="64" y="102" width="130" height="104" rx="24" fill="#187745"/><rect x="64" y="92" width="130" height="104" rx="24" fill="url(#dg)"/><rect x="72" y="98" width="114" height="43.68" rx="17" fill="url(#hi)"/><g transform="translate(129 145) scale(1.05)"><g transform="translate(0 5) scale(1)"><rect x="-36" y="-32" width="32" height="20" rx="5" fill="#7a4300" fill-opacity=".28" stroke-opacity=".28"/><rect x="-36" y="-6" width="32" height="20" rx="5" fill="#7a4300" fill-opacity=".28" stroke-opacity=".28"/><rect x="-36" y="20" width="32" height="20" rx="5" fill="#7a4300" fill-opacity=".28" stroke-opacity=".28"/><rect x="4" y="-32" width="32" height="20" rx="5" fill="#7a4300" fill-opacity=".28" stroke-opacity=".28"/><rect x="4" y="-6" width="32" height="20" rx="5" fill="#7a4300" fill-opacity=".28" stroke-opacity=".28"/><rect x="4" y="20" width="32" height="20" rx="5" fill="#7a4300" fill-opacity=".28" stroke-opacity=".28"/></g><rect x="-36" y="-32" width="32" height="20" rx="5" fill="#ffffff"/><rect x="-36" y="-6" width="32" height="20" rx="5" fill="#ffffff"/><rect x="-36" y="20" width="32" height="20" rx="5" fill="#ffffff"/><rect x="4" y="-32" width="32" height="20" rx="5" fill="#ffffff"/><rect x="4" y="-6" width="32" height="20" rx="5" fill="#ffffff"/><rect x="4" y="20" width="32" height="20" rx="5" fill="#ffffff"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/solid/24/places/folder-documents.svg b/crates/qamra-look/assets/icons/solid/24/places/folder-documents.svg
+new file mode 100644
+index 00000000..bb98c960
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/solid/24/places/folder-documents.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="db" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fc0ff"/><stop offset="1" stop-color="#2f86ee"/></linearGradient><linearGradient id="hi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".7"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs><path d="M24 62 Q24 38 48 38 H92 Q102 38 109 46 L122 62 H210 Q232 62 232 84 V170 H24Z" fill="#1b5bb5"/><rect x="40" y="66" width="176" height="80" rx="12" fill="#ffffff"/><rect x="40" y="78" width="176" height="70" rx="10" fill="#dfe7f1"/><rect x="14" y="108" width="228" height="120" rx="26" fill="#1b5bb5"/><rect x="14" y="92" width="228" height="120" rx="26" fill="url(#db)"/><rect x="22" y="98" width="212" height="46" rx="19" fill="url(#hi)"/><g transform="translate(128 154) scale(1.14)"><g transform="translate(0 5) scale(1)"><path d="M-34 -22 H34 M-34 2 H34 M-34 26 H8" fill="none" stroke="#7a4300" fill-opacity=".28" stroke-opacity=".28" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M-34 -22 H34 M-34 2 H34 M-34 26 H8" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/solid/24/places/folder-downloads.svg b/crates/qamra-look/assets/icons/solid/24/places/folder-downloads.svg
+new file mode 100644
+index 00000000..51fa0551
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/solid/24/places/folder-downloads.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="dg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#74e0a0"/><stop offset="1" stop-color="#27ac68"/></linearGradient><linearGradient id="hi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".7"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs><path d="M24 62 Q24 38 48 38 H92 Q102 38 109 46 L122 62 H210 Q232 62 232 84 V170 H24Z" fill="#187745"/><rect x="40" y="66" width="176" height="80" rx="12" fill="#ffffff"/><rect x="40" y="78" width="176" height="70" rx="10" fill="#dfe7f1"/><rect x="14" y="108" width="228" height="120" rx="26" fill="#187745"/><rect x="14" y="92" width="228" height="120" rx="26" fill="url(#dg)"/><rect x="22" y="98" width="212" height="46" rx="19" fill="url(#hi)"/><g transform="translate(128 154) scale(1.14)"><g transform="translate(0 5) scale(1)"><path d="M0 -36 V8 M-20 -12 L0 9 L20 -12 M-34 32 H34" fill="none" stroke="#7a4300" fill-opacity=".28" stroke-opacity=".28" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M0 -36 V8 M-20 -12 L0 9 L20 -12 M-34 32 H34" fill="none" stroke="#ffffff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/solid/24/places/folder-music.svg b/crates/qamra-look/assets/icons/solid/24/places/folder-music.svg
+new file mode 100644
+index 00000000..38900a2d
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/solid/24/places/folder-music.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="dp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffa8cf"/><stop offset="1" stop-color="#ec5b9d"/></linearGradient><linearGradient id="hi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".7"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs><path d="M24 62 Q24 38 48 38 H92 Q102 38 109 46 L122 62 H210 Q232 62 232 84 V170 H24Z" fill="#b0366f"/><rect x="40" y="66" width="176" height="80" rx="12" fill="#ffffff"/><rect x="40" y="78" width="176" height="70" rx="10" fill="#dfe7f1"/><rect x="14" y="108" width="228" height="120" rx="26" fill="#b0366f"/><rect x="14" y="92" width="228" height="120" rx="26" fill="url(#dp)"/><rect x="22" y="98" width="212" height="46" rx="19" fill="url(#hi)"/><g transform="translate(128 154) scale(1.14)"><g transform="translate(0 5) scale(1)"><path d="M-14 24 V-28 L24 -36 V16" fill="none" stroke="#7a4300" fill-opacity=".28" stroke-opacity=".28" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="-25" cy="25" rx="14" ry="11" fill="#7a4300" fill-opacity=".28" stroke-opacity=".28"/><ellipse cx="13" cy="17" rx="14" ry="11" fill="#7a4300" fill-opacity=".28" stroke-opacity=".28"/></g><path d="M-14 24 V-28 L24 -36 V16" fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="-25" cy="25" rx="14" ry="11" fill="#ffffff"/><ellipse cx="13" cy="17" rx="14" ry="11" fill="#ffffff"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/solid/24/places/folder-pictures.svg b/crates/qamra-look/assets/icons/solid/24/places/folder-pictures.svg
+new file mode 100644
+index 00000000..0742efd6
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/solid/24/places/folder-pictures.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="dt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fe3e6"/><stop offset="1" stop-color="#1fa9b5"/></linearGradient><linearGradient id="hi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".7"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs><path d="M24 62 Q24 38 48 38 H92 Q102 38 109 46 L122 62 H210 Q232 62 232 84 V170 H24Z" fill="#127682"/><rect x="40" y="66" width="176" height="80" rx="12" fill="#ffffff"/><rect x="40" y="78" width="176" height="70" rx="10" fill="#dfe7f1"/><rect x="14" y="108" width="228" height="120" rx="26" fill="#127682"/><rect x="14" y="92" width="228" height="120" rx="26" fill="url(#dt)"/><rect x="22" y="98" width="212" height="46" rx="19" fill="url(#hi)"/><g transform="translate(128 154) scale(1.14)"><g transform="translate(0 5) scale(1)"><circle cx="-22" cy="-20" r="11" fill="#7a4300" fill-opacity=".28" stroke-opacity=".28"/><path d="M-46 32 Q-50 32 -46 26 L-16 -6 Q-12 -10 -8 -6 L10 12 L18 5 Q22 1 26 5 L47 26 Q50 32 46 32Z" fill="#7a4300" fill-opacity=".28" stroke-opacity=".28"/></g><circle cx="-22" cy="-20" r="11" fill="#ffffff"/><path d="M-46 32 Q-50 32 -46 26 L-16 -6 Q-12 -10 -8 -6 L10 12 L18 5 Q22 1 26 5 L47 26 Q50 32 46 32Z" fill="#ffffff"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/solid/24/places/folder-videos.svg b/crates/qamra-look/assets/icons/solid/24/places/folder-videos.svg
+new file mode 100644
+index 00000000..f2ca8635
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/solid/24/places/folder-videos.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="dv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfa2ff"/><stop offset="1" stop-color="#8157ea"/></linearGradient><linearGradient id="hi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".7"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs><path d="M24 62 Q24 38 48 38 H92 Q102 38 109 46 L122 62 H210 Q232 62 232 84 V170 H24Z" fill="#5735b0"/><rect x="40" y="66" width="176" height="80" rx="12" fill="#ffffff"/><rect x="40" y="78" width="176" height="70" rx="10" fill="#dfe7f1"/><rect x="14" y="108" width="228" height="120" rx="26" fill="#5735b0"/><rect x="14" y="92" width="228" height="120" rx="26" fill="url(#dv)"/><rect x="22" y="98" width="212" height="46" rx="19" fill="url(#hi)"/><g transform="translate(128 154) scale(1.14)"><g transform="translate(0 5) scale(1)"><path d="M-22 -30 Q-22 -38 -15 -34 L34 -5 Q41 0 34 5 L-15 34 Q-22 38 -22 30Z" fill="#7a4300" fill-opacity=".28" stroke-opacity=".28"/></g><path d="M-22 -30 Q-22 -38 -15 -34 L34 -5 Q41 0 34 5 L-15 34 Q-22 38 -22 30Z" fill="#ffffff"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/solid/24/places/folder.svg b/crates/qamra-look/assets/icons/solid/24/places/folder.svg
+new file mode 100644
+index 00000000..c2ae010e
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/solid/24/places/folder.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="dy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd65c"/><stop offset="1" stop-color="#f7a823"/></linearGradient><linearGradient id="hi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".7"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs><path d="M24 62 Q24 38 48 38 H92 Q102 38 109 46 L122 62 H210 Q232 62 232 84 V170 H24Z" fill="#c97a10"/><rect x="40" y="66" width="176" height="80" rx="12" fill="#ffffff"/><rect x="40" y="78" width="176" height="70" rx="10" fill="#dfe7f1"/><rect x="14" y="108" width="228" height="120" rx="26" fill="#c97a10"/><rect x="14" y="92" width="228" height="120" rx="26" fill="url(#dy)"/><rect x="22" y="98" width="212" height="46" rx="19" fill="url(#hi)"/><g transform="translate(128 154) scale(1.14)"></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/solid/24/places/user-desktop.svg b/crates/qamra-look/assets/icons/solid/24/places/user-desktop.svg
+new file mode 100644
+index 00000000..c52c62f3
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/solid/24/places/user-desktop.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="db" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fc0ff"/><stop offset="1" stop-color="#2f86ee"/></linearGradient><linearGradient id="dk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fa2b8"/><stop offset="1" stop-color="#53667d"/></linearGradient><linearGradient id="hi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".7"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs><rect x="104" y="176" width="48" height="40" rx="6" fill="#34445a"/><rect x="70" y="214" width="116" height="16" rx="8" fill="#34445a"/><rect x="70" y="206" width="116" height="16" rx="8" fill="url(#dk)"/><rect x="14" y="42" width="228" height="146" rx="24" fill="#34445a"/><rect x="14" y="30" width="228" height="146" rx="24" fill="url(#dk)"/><rect x="30" y="46" width="196" height="114" rx="12" fill="url(#db)"/><rect x="30" y="46" width="196" height="44" rx="12" fill="url(#hi)"/><g transform="translate(128 103) scale(1.1)"><g transform="translate(0 0) scale(1)"><path d="M13 30.4A33 33 0 1 1 30.4 13" fill="none" stroke="#ffffff" stroke-width="13"/><path d="M0 0 L38 38" fill="none" stroke="#ffd65c" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></g></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/solid/24/places/user-home.svg b/crates/qamra-look/assets/icons/solid/24/places/user-home.svg
+new file mode 100644
+index 00000000..9622e486
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/solid/24/places/user-home.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="db" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fc0ff"/><stop offset="1" stop-color="#2f86ee"/></linearGradient><linearGradient id="dw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e3e9f2"/></linearGradient><linearGradient id="hi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".7"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs><path d="M46 116 L128 44 L210 116Z" fill="#ffffff"/><rect x="46" y="116" width="164" height="112" rx="20" fill="#aab6c6"/><rect x="46" y="104" width="164" height="112" rx="20" fill="url(#dw)"/><rect x="102" y="150" width="52" height="66" rx="16" fill="#1b5bb5"/><rect x="102" y="150" width="52" height="66" rx="16" fill="url(#db)"/><rect x="110" y="156" width="36" height="27.72" rx="9" fill="url(#hi)"/><path d="M28 124 L128 42 L228 124" fill="none" stroke="#ad2a25" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 112 L128 30 L228 112" fill="none" stroke="#e8483f" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 98 L128 26" fill="none" stroke="#ffb3ab" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/solid/24/places/user-trash.svg b/crates/qamra-look/assets/icons/solid/24/places/user-trash.svg
+new file mode 100644
+index 00000000..bfa003fa
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/solid/24/places/user-trash.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="dt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fe3e6"/><stop offset="1" stop-color="#1fa9b5"/></linearGradient><linearGradient id="hi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".7"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs><path d="M50 84 H206 L194 214 Q192 234 172 234 H84 Q64 234 62 214Z" fill="#127682"/><path d="M50 78 H206 L195 200 Q193 220 172 220 H84 Q63 220 61 200Z" fill="url(#dt)"/><path d="M92 112 L97 188" fill="none" stroke="#ffffff" stroke-opacity=".6" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M128 112 L128 188" fill="none" stroke="#ffffff" stroke-opacity=".6" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M164 112 L159 188" fill="none" stroke="#ffffff" stroke-opacity=".6" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 48 V36 Q100 24 112 24 H144 Q156 24 156 36 V48" fill="none" stroke="#127682" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><rect x="32" y="56" width="192" height="30" rx="15" fill="#127682"/><rect x="32" y="46" width="192" height="30" rx="15" fill="url(#dt)"/><rect x="40" y="52" width="176" height="12.6" rx="8" fill="url(#hi)"/></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/solid/index.theme b/crates/qamra-look/assets/icons/solid/index.theme
+new file mode 100644
+index 00000000..8bb7e094
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/solid/index.theme
+@@ -0,0 +1,46 @@
++[Icon Theme]
++Name=Qomra 3D
++Comment=Original artwork for Qamra
++Directories=scalable/places,scalable/devices,scalable/mimetypes,24/places,24/devices,24/mimetypes
++
++[scalable/places]
++Context=Places
++Size=128
++MinSize=32
++MaxSize=512
++Type=Scalable
++
++[scalable/devices]
++Context=Devices
++Size=128
++MinSize=32
++MaxSize=512
++Type=Scalable
++
++[scalable/mimetypes]
++Context=MimeTypes
++Size=128
++MinSize=32
++MaxSize=512
++Type=Scalable
++
++[24/places]
++Context=Places
++Size=24
++MinSize=16
++MaxSize=31
++Type=Scalable
++
++[24/devices]
++Context=Devices
++Size=24
++MinSize=16
++MaxSize=31
++Type=Scalable
++
++[24/mimetypes]
++Context=MimeTypes
++Size=24
++MinSize=16
++MaxSize=31
++Type=Scalable
+diff --git a/crates/qamra-look/assets/icons/solid/scalable/devices/drive-harddisk.svg b/crates/qamra-look/assets/icons/solid/scalable/devices/drive-harddisk.svg
+new file mode 100644
+index 00000000..143f71c9
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/solid/scalable/devices/drive-harddisk.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="dk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fa2b8"/><stop offset="1" stop-color="#53667d"/></linearGradient><linearGradient id="hi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".7"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs><ellipse cx="128" cy="238" rx="92" ry="9" fill="#0b151b" fill-opacity=".18"/><rect x="16" y="92" width="224" height="118" rx="30" fill="#34445a"/><rect x="16" y="72" width="224" height="118" rx="30" fill="url(#dk)"/><rect x="24" y="78" width="208" height="46" rx="23" fill="url(#hi)"/><g transform="translate(76 130) scale(0.82)"><g transform="translate(0 0) scale(1)"><path d="M13 30.4A33 33 0 1 1 30.4 13" fill="none" stroke="#ffffff" stroke-width="14"/><path d="M0 0 L38 38" fill="none" stroke="#ffd65c" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></g></g><circle cx="202" cy="152" r="12" fill="#74e0a0"/><path d="M130 112 H206 M130 134 H168" fill="none" stroke="#c9d4e0" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/solid/scalable/devices/drive-removable-media.svg b/crates/qamra-look/assets/icons/solid/scalable/devices/drive-removable-media.svg
+new file mode 100644
+index 00000000..efe7c9e4
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/solid/scalable/devices/drive-removable-media.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="dv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfa2ff"/><stop offset="1" stop-color="#8157ea"/></linearGradient><linearGradient id="dw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e3e9f2"/></linearGradient><linearGradient id="hi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".7"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs><ellipse cx="128" cy="238" rx="58" ry="9" fill="#0b151b" fill-opacity=".18"/><rect x="92" y="20" width="72" height="66" rx="10" fill="#aab6c6"/><rect x="92" y="14" width="72" height="66" rx="10" fill="url(#dw)"/><rect x="108" y="34" width="14" height="18" rx="3" fill="#34445a"/><rect x="134" y="34" width="14" height="18" rx="3" fill="#34445a"/><rect x="68" y="88" width="120" height="146" rx="34" fill="#5735b0"/><rect x="68" y="72" width="120" height="146" rx="34" fill="url(#dv)"/><rect x="76" y="78" width="104" height="46" rx="27" fill="url(#hi)"/><g transform="translate(128 146) scale(0.95)"><g transform="translate(0 0) scale(1)"><path d="M13 30.4A33 33 0 1 1 30.4 13" fill="none" stroke="#ffffff" stroke-width="14"/><path d="M0 0 L38 38" fill="none" stroke="#ffd65c" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></g></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/solid/scalable/mimetypes/application-pdf.svg b/crates/qamra-look/assets/icons/solid/scalable/mimetypes/application-pdf.svg
+new file mode 100644
+index 00000000..d63e5a46
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/solid/scalable/mimetypes/application-pdf.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="dr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9187"/><stop offset="1" stop-color="#e8483f"/></linearGradient><linearGradient id="dw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e3e9f2"/></linearGradient><linearGradient id="hi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".7"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs><ellipse cx="128" cy="238" rx="78" ry="9" fill="#0b151b" fill-opacity=".18"/><path d="M46 48 Q46 24 70 24 H150 L212 86 V214 Q212 238 188 238 H70 Q46 238 46 214Z" fill="#aab6c6"/><path d="M46 36 Q46 12 70 12 H150 L212 74 V202 Q212 226 188 226 H70 Q46 226 46 202Z" fill="url(#dw)"/><path d="M150 12 L212 74 H174 Q150 74 150 50Z" fill="#ad2a25"/><rect x="64" y="102" width="130" height="104" rx="24" fill="#ad2a25"/><rect x="64" y="92" width="130" height="104" rx="24" fill="url(#dr)"/><rect x="72" y="98" width="114" height="43.68" rx="17" fill="url(#hi)"/><g transform="translate(129 145) scale(0.9)"><g transform="translate(0 5) scale(1)"><path d="M-46 26 V-22 H-35 Q-20 -22 -20 -8 Q-20 6 -35 6 H-46 M-7 -22 V26 H1 Q17 26 17 2 Q17 -22 1 -22Z M31 26 V-22 H48 M31 3 H44" fill="none" stroke="#7a4300" fill-opacity=".28" stroke-opacity=".28" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M-46 26 V-22 H-35 Q-20 -22 -20 -8 Q-20 6 -35 6 H-46 M-7 -22 V26 H1 Q17 26 17 2 Q17 -22 1 -22Z M31 26 V-22 H48 M31 3 H44" fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/solid/scalable/mimetypes/application-x-executable.svg b/crates/qamra-look/assets/icons/solid/scalable/mimetypes/application-x-executable.svg
+new file mode 100644
+index 00000000..216bb7ca
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/solid/scalable/mimetypes/application-x-executable.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="db" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fc0ff"/><stop offset="1" stop-color="#2f86ee"/></linearGradient></defs><ellipse cx="128" cy="238" rx="92" ry="9" fill="#0b151b" fill-opacity=".18"/><rect x="18" y="46" width="220" height="184" rx="30" fill="#1b5bb5"/><rect x="18" y="30" width="220" height="184" rx="30" fill="url(#db)"/><rect x="34" y="78" width="188" height="120" rx="16" fill="#ffffff"/><circle cx="54" cy="54" r="9" fill="#ff9187"/><circle cx="82" cy="54" r="9" fill="#ffd65c"/><circle cx="110" cy="54" r="9" fill="#74e0a0"/><path d="M104 112 L78 138 L104 164 M152 112 L178 138 L152 164" fill="none" stroke="#2f86ee" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/solid/scalable/mimetypes/audio-x-generic.svg b/crates/qamra-look/assets/icons/solid/scalable/mimetypes/audio-x-generic.svg
+new file mode 100644
+index 00000000..a0acf26a
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/solid/scalable/mimetypes/audio-x-generic.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="dw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e3e9f2"/></linearGradient><linearGradient id="dp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffa8cf"/><stop offset="1" stop-color="#ec5b9d"/></linearGradient><linearGradient id="hi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".7"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs><ellipse cx="128" cy="238" rx="78" ry="9" fill="#0b151b" fill-opacity=".18"/><path d="M46 48 Q46 24 70 24 H150 L212 86 V214 Q212 238 188 238 H70 Q46 238 46 214Z" fill="#aab6c6"/><path d="M46 36 Q46 12 70 12 H150 L212 74 V202 Q212 226 188 226 H70 Q46 226 46 202Z" fill="url(#dw)"/><path d="M150 12 L212 74 H174 Q150 74 150 50Z" fill="#b0366f"/><rect x="64" y="102" width="130" height="104" rx="24" fill="#b0366f"/><rect x="64" y="92" width="130" height="104" rx="24" fill="url(#dp)"/><rect x="72" y="98" width="114" height="43.68" rx="17" fill="url(#hi)"/><g transform="translate(129 145) scale(0.9)"><g transform="translate(0 5) scale(1)"><path d="M-14 24 V-28 L24 -36 V16" fill="none" stroke="#7a4300" fill-opacity=".28" stroke-opacity=".28" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="-25" cy="25" rx="14" ry="11" fill="#7a4300" fill-opacity=".28" stroke-opacity=".28"/><ellipse cx="13" cy="17" rx="14" ry="11" fill="#7a4300" fill-opacity=".28" stroke-opacity=".28"/></g><path d="M-14 24 V-28 L24 -36 V16" fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="-25" cy="25" rx="14" ry="11" fill="#ffffff"/><ellipse cx="13" cy="17" rx="14" ry="11" fill="#ffffff"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/solid/scalable/mimetypes/image-x-generic.svg b/crates/qamra-look/assets/icons/solid/scalable/mimetypes/image-x-generic.svg
+new file mode 100644
+index 00000000..8d4ad653
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/solid/scalable/mimetypes/image-x-generic.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="dt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fe3e6"/><stop offset="1" stop-color="#1fa9b5"/></linearGradient><linearGradient id="dw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e3e9f2"/></linearGradient><linearGradient id="hi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".7"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs><ellipse cx="128" cy="238" rx="78" ry="9" fill="#0b151b" fill-opacity=".18"/><path d="M46 48 Q46 24 70 24 H150 L212 86 V214 Q212 238 188 238 H70 Q46 238 46 214Z" fill="#aab6c6"/><path d="M46 36 Q46 12 70 12 H150 L212 74 V202 Q212 226 188 226 H70 Q46 226 46 202Z" fill="url(#dw)"/><path d="M150 12 L212 74 H174 Q150 74 150 50Z" fill="#127682"/><rect x="64" y="102" width="130" height="104" rx="24" fill="#127682"/><rect x="64" y="92" width="130" height="104" rx="24" fill="url(#dt)"/><rect x="72" y="98" width="114" height="43.68" rx="17" fill="url(#hi)"/><g transform="translate(129 145) scale(0.9)"><g transform="translate(0 5) scale(1)"><circle cx="-22" cy="-20" r="11" fill="#7a4300" fill-opacity=".28" stroke-opacity=".28"/><path d="M-46 32 Q-50 32 -46 26 L-16 -6 Q-12 -10 -8 -6 L10 12 L18 5 Q22 1 26 5 L47 26 Q50 32 46 32Z" fill="#7a4300" fill-opacity=".28" stroke-opacity=".28"/></g><circle cx="-22" cy="-20" r="11" fill="#ffffff"/><path d="M-46 32 Q-50 32 -46 26 L-16 -6 Q-12 -10 -8 -6 L10 12 L18 5 Q22 1 26 5 L47 26 Q50 32 46 32Z" fill="#ffffff"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/solid/scalable/mimetypes/package-x-generic.svg b/crates/qamra-look/assets/icons/solid/scalable/mimetypes/package-x-generic.svg
+new file mode 100644
+index 00000000..cf0c9e95
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/solid/scalable/mimetypes/package-x-generic.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="dy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd65c"/><stop offset="1" stop-color="#f7a823"/></linearGradient><linearGradient id="do" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb27a"/><stop offset="1" stop-color="#f3752f"/></linearGradient><linearGradient id="dw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e3e9f2"/></linearGradient><linearGradient id="hi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".7"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs><ellipse cx="128" cy="238" rx="92" ry="9" fill="#0b151b" fill-opacity=".18"/><rect x="30" y="100" width="196" height="130" rx="22" fill="#b84e14"/><rect x="30" y="84" width="196" height="130" rx="22" fill="url(#do)"/><rect x="38" y="90" width="180" height="46" rx="15" fill="url(#hi)"/><rect x="18" y="52" width="220" height="52" rx="20" fill="#c97a10"/><rect x="18" y="42" width="220" height="52" rx="20" fill="url(#dy)"/><rect x="26" y="48" width="204" height="21.84" rx="13" fill="url(#hi)"/><rect x="92" y="130" width="72" height="42" rx="14" fill="#aab6c6"/><rect x="92" y="124" width="72" height="42" rx="14" fill="url(#dw)"/></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/solid/scalable/mimetypes/video-x-generic.svg b/crates/qamra-look/assets/icons/solid/scalable/mimetypes/video-x-generic.svg
+new file mode 100644
+index 00000000..2ad5f86d
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/solid/scalable/mimetypes/video-x-generic.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="dv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfa2ff"/><stop offset="1" stop-color="#8157ea"/></linearGradient><linearGradient id="dw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e3e9f2"/></linearGradient><linearGradient id="hi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".7"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs><ellipse cx="128" cy="238" rx="78" ry="9" fill="#0b151b" fill-opacity=".18"/><path d="M46 48 Q46 24 70 24 H150 L212 86 V214 Q212 238 188 238 H70 Q46 238 46 214Z" fill="#aab6c6"/><path d="M46 36 Q46 12 70 12 H150 L212 74 V202 Q212 226 188 226 H70 Q46 226 46 202Z" fill="url(#dw)"/><path d="M150 12 L212 74 H174 Q150 74 150 50Z" fill="#5735b0"/><rect x="64" y="102" width="130" height="104" rx="24" fill="#5735b0"/><rect x="64" y="92" width="130" height="104" rx="24" fill="url(#dv)"/><rect x="72" y="98" width="114" height="43.68" rx="17" fill="url(#hi)"/><g transform="translate(129 145) scale(0.9)"><g transform="translate(0 5) scale(1)"><path d="M-22 -30 Q-22 -38 -15 -34 L34 -5 Q41 0 34 5 L-15 34 Q-22 38 -22 30Z" fill="#7a4300" fill-opacity=".28" stroke-opacity=".28"/></g><path d="M-22 -30 Q-22 -38 -15 -34 L34 -5 Q41 0 34 5 L-15 34 Q-22 38 -22 30Z" fill="#ffffff"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/solid/scalable/mimetypes/x-office-document.svg b/crates/qamra-look/assets/icons/solid/scalable/mimetypes/x-office-document.svg
+new file mode 100644
+index 00000000..cfb2e561
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/solid/scalable/mimetypes/x-office-document.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="db" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fc0ff"/><stop offset="1" stop-color="#2f86ee"/></linearGradient><linearGradient id="dw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e3e9f2"/></linearGradient><linearGradient id="hi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".7"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs><ellipse cx="128" cy="238" rx="78" ry="9" fill="#0b151b" fill-opacity=".18"/><path d="M46 48 Q46 24 70 24 H150 L212 86 V214 Q212 238 188 238 H70 Q46 238 46 214Z" fill="#aab6c6"/><path d="M46 36 Q46 12 70 12 H150 L212 74 V202 Q212 226 188 226 H70 Q46 226 46 202Z" fill="url(#dw)"/><path d="M150 12 L212 74 H174 Q150 74 150 50Z" fill="#1b5bb5"/><rect x="64" y="102" width="130" height="104" rx="24" fill="#1b5bb5"/><rect x="64" y="92" width="130" height="104" rx="24" fill="url(#db)"/><rect x="72" y="98" width="114" height="43.68" rx="17" fill="url(#hi)"/><g transform="translate(129 145) scale(0.9)"><g transform="translate(0 5) scale(1)"><path d="M-34 -22 H34 M-34 2 H34 M-34 26 H8" fill="none" stroke="#7a4300" fill-opacity=".28" stroke-opacity=".28" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M-34 -22 H34 M-34 2 H34 M-34 26 H8" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/solid/scalable/mimetypes/x-office-presentation.svg b/crates/qamra-look/assets/icons/solid/scalable/mimetypes/x-office-presentation.svg
+new file mode 100644
+index 00000000..6ccfe1c5
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/solid/scalable/mimetypes/x-office-presentation.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="do" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb27a"/><stop offset="1" stop-color="#f3752f"/></linearGradient><linearGradient id="dw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e3e9f2"/></linearGradient><linearGradient id="hi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".7"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs><ellipse cx="128" cy="238" rx="78" ry="9" fill="#0b151b" fill-opacity=".18"/><path d="M46 48 Q46 24 70 24 H150 L212 86 V214 Q212 238 188 238 H70 Q46 238 46 214Z" fill="#aab6c6"/><path d="M46 36 Q46 12 70 12 H150 L212 74 V202 Q212 226 188 226 H70 Q46 226 46 202Z" fill="url(#dw)"/><path d="M150 12 L212 74 H174 Q150 74 150 50Z" fill="#b84e14"/><rect x="64" y="102" width="130" height="104" rx="24" fill="#b84e14"/><rect x="64" y="92" width="130" height="104" rx="24" fill="url(#do)"/><rect x="72" y="98" width="114" height="43.68" rx="17" fill="url(#hi)"/><g transform="translate(129 145) scale(0.9)"><g transform="translate(0 5) scale(1)"><rect x="-38" y="6" width="18" height="26" rx="6" fill="#7a4300" fill-opacity=".28" stroke-opacity=".28"/><rect x="-9" y="-12" width="18" height="44" rx="6" fill="#7a4300" fill-opacity=".28" stroke-opacity=".28"/><rect x="20" y="-32" width="18" height="64" rx="6" fill="#7a4300" fill-opacity=".28" stroke-opacity=".28"/></g><rect x="-38" y="6" width="18" height="26" rx="6" fill="#ffffff"/><rect x="-9" y="-12" width="18" height="44" rx="6" fill="#ffffff"/><rect x="20" y="-32" width="18" height="64" rx="6" fill="#ffffff"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/solid/scalable/mimetypes/x-office-spreadsheet.svg b/crates/qamra-look/assets/icons/solid/scalable/mimetypes/x-office-spreadsheet.svg
+new file mode 100644
+index 00000000..57370bad
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/solid/scalable/mimetypes/x-office-spreadsheet.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="dg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#74e0a0"/><stop offset="1" stop-color="#27ac68"/></linearGradient><linearGradient id="dw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e3e9f2"/></linearGradient><linearGradient id="hi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".7"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs><ellipse cx="128" cy="238" rx="78" ry="9" fill="#0b151b" fill-opacity=".18"/><path d="M46 48 Q46 24 70 24 H150 L212 86 V214 Q212 238 188 238 H70 Q46 238 46 214Z" fill="#aab6c6"/><path d="M46 36 Q46 12 70 12 H150 L212 74 V202 Q212 226 188 226 H70 Q46 226 46 202Z" fill="url(#dw)"/><path d="M150 12 L212 74 H174 Q150 74 150 50Z" fill="#187745"/><rect x="64" y="102" width="130" height="104" rx="24" fill="#187745"/><rect x="64" y="92" width="130" height="104" rx="24" fill="url(#dg)"/><rect x="72" y="98" width="114" height="43.68" rx="17" fill="url(#hi)"/><g transform="translate(129 145) scale(0.9)"><g transform="translate(0 5) scale(1)"><rect x="-36" y="-32" width="32" height="20" rx="5" fill="#7a4300" fill-opacity=".28" stroke-opacity=".28"/><rect x="-36" y="-6" width="32" height="20" rx="5" fill="#7a4300" fill-opacity=".28" stroke-opacity=".28"/><rect x="-36" y="20" width="32" height="20" rx="5" fill="#7a4300" fill-opacity=".28" stroke-opacity=".28"/><rect x="4" y="-32" width="32" height="20" rx="5" fill="#7a4300" fill-opacity=".28" stroke-opacity=".28"/><rect x="4" y="-6" width="32" height="20" rx="5" fill="#7a4300" fill-opacity=".28" stroke-opacity=".28"/><rect x="4" y="20" width="32" height="20" rx="5" fill="#7a4300" fill-opacity=".28" stroke-opacity=".28"/></g><rect x="-36" y="-32" width="32" height="20" rx="5" fill="#ffffff"/><rect x="-36" y="-6" width="32" height="20" rx="5" fill="#ffffff"/><rect x="-36" y="20" width="32" height="20" rx="5" fill="#ffffff"/><rect x="4" y="-32" width="32" height="20" rx="5" fill="#ffffff"/><rect x="4" y="-6" width="32" height="20" rx="5" fill="#ffffff"/><rect x="4" y="20" width="32" height="20" rx="5" fill="#ffffff"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/solid/scalable/places/folder-documents.svg b/crates/qamra-look/assets/icons/solid/scalable/places/folder-documents.svg
+new file mode 100644
+index 00000000..9e3cb1a2
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/solid/scalable/places/folder-documents.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="db" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fc0ff"/><stop offset="1" stop-color="#2f86ee"/></linearGradient><linearGradient id="hi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".7"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs><ellipse cx="128" cy="238" rx="92" ry="9" fill="#0b151b" fill-opacity=".18"/><path d="M24 62 Q24 38 48 38 H92 Q102 38 109 46 L122 62 H210 Q232 62 232 84 V170 H24Z" fill="#1b5bb5"/><rect x="40" y="66" width="176" height="80" rx="12" fill="#ffffff"/><rect x="40" y="78" width="176" height="70" rx="10" fill="#dfe7f1"/><rect x="14" y="108" width="228" height="120" rx="26" fill="#1b5bb5"/><rect x="14" y="92" width="228" height="120" rx="26" fill="url(#db)"/><rect x="22" y="98" width="212" height="46" rx="19" fill="url(#hi)"/><g transform="translate(128 154) scale(0.98)"><g transform="translate(0 5) scale(1)"><path d="M-34 -22 H34 M-34 2 H34 M-34 26 H8" fill="none" stroke="#7a4300" fill-opacity=".28" stroke-opacity=".28" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M-34 -22 H34 M-34 2 H34 M-34 26 H8" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/solid/scalable/places/folder-downloads.svg b/crates/qamra-look/assets/icons/solid/scalable/places/folder-downloads.svg
+new file mode 100644
+index 00000000..264bde59
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/solid/scalable/places/folder-downloads.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="dg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#74e0a0"/><stop offset="1" stop-color="#27ac68"/></linearGradient><linearGradient id="hi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".7"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs><ellipse cx="128" cy="238" rx="92" ry="9" fill="#0b151b" fill-opacity=".18"/><path d="M24 62 Q24 38 48 38 H92 Q102 38 109 46 L122 62 H210 Q232 62 232 84 V170 H24Z" fill="#187745"/><rect x="40" y="66" width="176" height="80" rx="12" fill="#ffffff"/><rect x="40" y="78" width="176" height="70" rx="10" fill="#dfe7f1"/><rect x="14" y="108" width="228" height="120" rx="26" fill="#187745"/><rect x="14" y="92" width="228" height="120" rx="26" fill="url(#dg)"/><rect x="22" y="98" width="212" height="46" rx="19" fill="url(#hi)"/><g transform="translate(128 154) scale(0.98)"><g transform="translate(0 5) scale(1)"><path d="M0 -36 V8 M-20 -12 L0 9 L20 -12 M-34 32 H34" fill="none" stroke="#7a4300" fill-opacity=".28" stroke-opacity=".28" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M0 -36 V8 M-20 -12 L0 9 L20 -12 M-34 32 H34" fill="none" stroke="#ffffff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/solid/scalable/places/folder-music.svg b/crates/qamra-look/assets/icons/solid/scalable/places/folder-music.svg
+new file mode 100644
+index 00000000..196d7faa
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/solid/scalable/places/folder-music.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="dp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffa8cf"/><stop offset="1" stop-color="#ec5b9d"/></linearGradient><linearGradient id="hi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".7"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs><ellipse cx="128" cy="238" rx="92" ry="9" fill="#0b151b" fill-opacity=".18"/><path d="M24 62 Q24 38 48 38 H92 Q102 38 109 46 L122 62 H210 Q232 62 232 84 V170 H24Z" fill="#b0366f"/><rect x="40" y="66" width="176" height="80" rx="12" fill="#ffffff"/><rect x="40" y="78" width="176" height="70" rx="10" fill="#dfe7f1"/><rect x="14" y="108" width="228" height="120" rx="26" fill="#b0366f"/><rect x="14" y="92" width="228" height="120" rx="26" fill="url(#dp)"/><rect x="22" y="98" width="212" height="46" rx="19" fill="url(#hi)"/><g transform="translate(128 154) scale(0.98)"><g transform="translate(0 5) scale(1)"><path d="M-14 24 V-28 L24 -36 V16" fill="none" stroke="#7a4300" fill-opacity=".28" stroke-opacity=".28" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="-25" cy="25" rx="14" ry="11" fill="#7a4300" fill-opacity=".28" stroke-opacity=".28"/><ellipse cx="13" cy="17" rx="14" ry="11" fill="#7a4300" fill-opacity=".28" stroke-opacity=".28"/></g><path d="M-14 24 V-28 L24 -36 V16" fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="-25" cy="25" rx="14" ry="11" fill="#ffffff"/><ellipse cx="13" cy="17" rx="14" ry="11" fill="#ffffff"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/solid/scalable/places/folder-pictures.svg b/crates/qamra-look/assets/icons/solid/scalable/places/folder-pictures.svg
+new file mode 100644
+index 00000000..bbea7027
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/solid/scalable/places/folder-pictures.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="dt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fe3e6"/><stop offset="1" stop-color="#1fa9b5"/></linearGradient><linearGradient id="hi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".7"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs><ellipse cx="128" cy="238" rx="92" ry="9" fill="#0b151b" fill-opacity=".18"/><path d="M24 62 Q24 38 48 38 H92 Q102 38 109 46 L122 62 H210 Q232 62 232 84 V170 H24Z" fill="#127682"/><rect x="40" y="66" width="176" height="80" rx="12" fill="#ffffff"/><rect x="40" y="78" width="176" height="70" rx="10" fill="#dfe7f1"/><rect x="14" y="108" width="228" height="120" rx="26" fill="#127682"/><rect x="14" y="92" width="228" height="120" rx="26" fill="url(#dt)"/><rect x="22" y="98" width="212" height="46" rx="19" fill="url(#hi)"/><g transform="translate(128 154) scale(0.98)"><g transform="translate(0 5) scale(1)"><circle cx="-22" cy="-20" r="11" fill="#7a4300" fill-opacity=".28" stroke-opacity=".28"/><path d="M-46 32 Q-50 32 -46 26 L-16 -6 Q-12 -10 -8 -6 L10 12 L18 5 Q22 1 26 5 L47 26 Q50 32 46 32Z" fill="#7a4300" fill-opacity=".28" stroke-opacity=".28"/></g><circle cx="-22" cy="-20" r="11" fill="#ffffff"/><path d="M-46 32 Q-50 32 -46 26 L-16 -6 Q-12 -10 -8 -6 L10 12 L18 5 Q22 1 26 5 L47 26 Q50 32 46 32Z" fill="#ffffff"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/solid/scalable/places/folder-videos.svg b/crates/qamra-look/assets/icons/solid/scalable/places/folder-videos.svg
+new file mode 100644
+index 00000000..5b03c3cc
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/solid/scalable/places/folder-videos.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="dv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfa2ff"/><stop offset="1" stop-color="#8157ea"/></linearGradient><linearGradient id="hi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".7"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs><ellipse cx="128" cy="238" rx="92" ry="9" fill="#0b151b" fill-opacity=".18"/><path d="M24 62 Q24 38 48 38 H92 Q102 38 109 46 L122 62 H210 Q232 62 232 84 V170 H24Z" fill="#5735b0"/><rect x="40" y="66" width="176" height="80" rx="12" fill="#ffffff"/><rect x="40" y="78" width="176" height="70" rx="10" fill="#dfe7f1"/><rect x="14" y="108" width="228" height="120" rx="26" fill="#5735b0"/><rect x="14" y="92" width="228" height="120" rx="26" fill="url(#dv)"/><rect x="22" y="98" width="212" height="46" rx="19" fill="url(#hi)"/><g transform="translate(128 154) scale(0.98)"><g transform="translate(0 5) scale(1)"><path d="M-22 -30 Q-22 -38 -15 -34 L34 -5 Q41 0 34 5 L-15 34 Q-22 38 -22 30Z" fill="#7a4300" fill-opacity=".28" stroke-opacity=".28"/></g><path d="M-22 -30 Q-22 -38 -15 -34 L34 -5 Q41 0 34 5 L-15 34 Q-22 38 -22 30Z" fill="#ffffff"/></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/solid/scalable/places/folder.svg b/crates/qamra-look/assets/icons/solid/scalable/places/folder.svg
+new file mode 100644
+index 00000000..0857914d
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/solid/scalable/places/folder.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="dy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd65c"/><stop offset="1" stop-color="#f7a823"/></linearGradient><linearGradient id="hi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".7"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs><ellipse cx="128" cy="238" rx="92" ry="9" fill="#0b151b" fill-opacity=".18"/><path d="M24 62 Q24 38 48 38 H92 Q102 38 109 46 L122 62 H210 Q232 62 232 84 V170 H24Z" fill="#c97a10"/><rect x="40" y="66" width="176" height="80" rx="12" fill="#ffffff"/><rect x="40" y="78" width="176" height="70" rx="10" fill="#dfe7f1"/><rect x="14" y="108" width="228" height="120" rx="26" fill="#c97a10"/><rect x="14" y="92" width="228" height="120" rx="26" fill="url(#dy)"/><rect x="22" y="98" width="212" height="46" rx="19" fill="url(#hi)"/><g transform="translate(128 154) scale(0.98)"></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/solid/scalable/places/user-desktop.svg b/crates/qamra-look/assets/icons/solid/scalable/places/user-desktop.svg
+new file mode 100644
+index 00000000..76a0b2c7
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/solid/scalable/places/user-desktop.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="db" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fc0ff"/><stop offset="1" stop-color="#2f86ee"/></linearGradient><linearGradient id="dk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fa2b8"/><stop offset="1" stop-color="#53667d"/></linearGradient><linearGradient id="hi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".7"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs><ellipse cx="128" cy="238" rx="92" ry="9" fill="#0b151b" fill-opacity=".18"/><rect x="104" y="176" width="48" height="40" rx="6" fill="#34445a"/><rect x="70" y="214" width="116" height="16" rx="8" fill="#34445a"/><rect x="70" y="206" width="116" height="16" rx="8" fill="url(#dk)"/><rect x="14" y="42" width="228" height="146" rx="24" fill="#34445a"/><rect x="14" y="30" width="228" height="146" rx="24" fill="url(#dk)"/><rect x="30" y="46" width="196" height="114" rx="12" fill="url(#db)"/><rect x="30" y="46" width="196" height="44" rx="12" fill="url(#hi)"/><g transform="translate(128 103) scale(1.1)"><g transform="translate(0 0) scale(1)"><path d="M13 30.4A33 33 0 1 1 30.4 13" fill="none" stroke="#ffffff" stroke-width="13"/><path d="M0 0 L38 38" fill="none" stroke="#ffd65c" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></g></g></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/solid/scalable/places/user-home.svg b/crates/qamra-look/assets/icons/solid/scalable/places/user-home.svg
+new file mode 100644
+index 00000000..b6353df9
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/solid/scalable/places/user-home.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="db" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fc0ff"/><stop offset="1" stop-color="#2f86ee"/></linearGradient><linearGradient id="dw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e3e9f2"/></linearGradient><linearGradient id="hi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".7"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs><ellipse cx="128" cy="238" rx="92" ry="9" fill="#0b151b" fill-opacity=".18"/><path d="M46 116 L128 44 L210 116Z" fill="#ffffff"/><rect x="46" y="116" width="164" height="112" rx="20" fill="#aab6c6"/><rect x="46" y="104" width="164" height="112" rx="20" fill="url(#dw)"/><rect x="102" y="150" width="52" height="66" rx="16" fill="#1b5bb5"/><rect x="102" y="150" width="52" height="66" rx="16" fill="url(#db)"/><rect x="110" y="156" width="36" height="27.72" rx="9" fill="url(#hi)"/><path d="M28 124 L128 42 L228 124" fill="none" stroke="#ad2a25" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 112 L128 30 L228 112" fill="none" stroke="#e8483f" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 98 L128 26" fill="none" stroke="#ffb3ab" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+\ No newline at end of file
+diff --git a/crates/qamra-look/assets/icons/solid/scalable/places/user-trash.svg b/crates/qamra-look/assets/icons/solid/scalable/places/user-trash.svg
+new file mode 100644
+index 00000000..50b76037
+--- /dev/null
++++ b/crates/qamra-look/assets/icons/solid/scalable/places/user-trash.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><linearGradient id="dt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fe3e6"/><stop offset="1" stop-color="#1fa9b5"/></linearGradient><linearGradient id="hi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".7"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs><ellipse cx="128" cy="238" rx="70" ry="9" fill="#0b151b" fill-opacity=".18"/><path d="M50 84 H206 L194 214 Q192 234 172 234 H84 Q64 234 62 214Z" fill="#127682"/><path d="M50 78 H206 L195 200 Q193 220 172 220 H84 Q63 220 61 200Z" fill="url(#dt)"/><path d="M92 112 L97 188" fill="none" stroke="#ffffff" stroke-opacity=".6" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M128 112 L128 188" fill="none" stroke="#ffffff" stroke-opacity=".6" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M164 112 L159 188" fill="none" stroke="#ffffff" stroke-opacity=".6" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 48 V36 Q100 24 112 24 H144 Q156 24 156 36 V48" fill="none" stroke="#127682" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><rect x="32" y="56" width="192" height="30" rx="15" fill="#127682"/><rect x="32" y="46" width="192" height="30" rx="15" fill="url(#dt)"/><rect x="40" y="52" width="176" height="12.6" rx="8" fill="url(#hi)"/></svg>
+\ No newline at end of file
 diff --git a/crates/qamra-look/src/choice.rs b/crates/qamra-look/src/choice.rs
 new file mode 100644
 index 00000000..9c5c48dc
@@ -23620,10 +24736,10 @@ index 00000000..b6e73907
 +}
 diff --git a/crates/qamra-look/src/pack.rs b/crates/qamra-look/src/pack.rs
 new file mode 100644
-index 00000000..99af2e6f
+index 00000000..70b4f2ec
 --- /dev/null
 +++ b/crates/qamra-look/src/pack.rs
-@@ -0,0 +1,339 @@
+@@ -0,0 +1,351 @@
 +//! The icon packs that ship with the app, and the business pack in a company's colours and with its logo.
 +//!
 +//! The pictures are Qomra's own (docs/AssetRegister.md). They are inside the program and are written to the packs' folder only when
@@ -23636,12 +24752,15 @@ index 00000000..99af2e6f
 +
 +#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 +pub enum Pack {
++    Qomra,
 +    Pharaonic,
 +    Business,
 +    Kids,
++    Simple,
++    Solid,
 +}
 +
-+pub const ALL: [Pack; 3] = [Pack::Pharaonic, Pack::Business, Pack::Kids];
++pub const ALL: [Pack; 6] = [Pack::Qomra, Pack::Pharaonic, Pack::Business, Pack::Kids, Pack::Simple, Pack::Solid];
 +
 +/// A picture: its place in the pack and its SVG.
 +type Art = (&'static str, &'static str);
@@ -23665,6 +24784,9 @@ index 00000000..99af2e6f
 +const PHARAONIC: &[Art] = pack!("pharaoh");
 +const BUSINESS: &[Art] = pack!("business");
 +const KIDS: &[Art] = pack!("kids");
++const QOMRA: &[Art] = pack!("qomra");
++const SIMPLE: &[Art] = pack!("simple");
++const SOLID: &[Art] = pack!("solid");
 +const INDEX: &str = include_str!("../assets/icons/business/index.theme");
 +
 +/// The files window asks for an archive by its own kind and knows no wider name for it: each gets the pack's box.
@@ -23680,6 +24802,9 @@ index 00000000..99af2e6f
 +            Pack::Pharaonic => "Qomra Pharaonic",
 +            Pack::Business => "Qomra Business",
 +            Pack::Kids => "Qomra Kids",
++            Pack::Qomra => "Qomra",
++            Pack::Simple => "Qomra Simple",
++            Pack::Solid => "Qomra 3D",
 +        }
 +    }
 +
@@ -23692,6 +24817,9 @@ index 00000000..99af2e6f
 +            Pack::Pharaonic => PHARAONIC,
 +            Pack::Business => BUSINESS,
 +            Pack::Kids => KIDS,
++            Pack::Qomra => QOMRA,
++            Pack::Simple => SIMPLE,
++            Pack::Solid => SOLID,
 +        }
 +    }
 +
@@ -116587,10 +117715,10 @@ index 00000000..1b67a537
 +}
 diff --git a/crates/rf-app/src/qamra/look.rs b/crates/rf-app/src/qamra/look.rs
 new file mode 100644
-index 00000000..5b192e35
+index 00000000..6928dbff
 --- /dev/null
 +++ b/crates/rf-app/src/qamra/look.rs
-@@ -0,0 +1,1220 @@
+@@ -0,0 +1,1227 @@
 +//! Icons and themes (SC-91), and a company's own theme from its logo, its colours or a document (SC-07). The original look is the
 +//! default: nothing changes until the user applies something, and one press brings the original back. The work is `qamra_look`.
 +
@@ -116827,6 +117955,9 @@ index 00000000..5b192e35
 +        Pack::Pharaonic => tr("فرعونية", "Pharaonic"),
 +        Pack::Business => tr("أعمال", "Business"),
 +        Pack::Kids => tr("أطفال", "Kids"),
++        Pack::Qomra => tr("قمرة", "Qomra"),
++        Pack::Simple => tr("بسيطة", "Simple"),
++        Pack::Solid => tr("ملونة 3D", "Colour 3D"),
 +    }
 +}
 +
@@ -116835,6 +117966,9 @@ index 00000000..5b192e35
 +        Pack::Pharaonic => tr("لازورد ودهب", "Lapis and gold"),
 +        Pack::Business => tr("هادية ومنظمة", "Calm and tidy"),
 +        Pack::Kids => tr("كل ملف شخصية", "Every file is a character"),
++        Pack::Qomra => tr("كهرماني وحبر", "Amber and ink"),
++        Pack::Simple => tr("خطوط بلون واحد", "Lines in one colour"),
++        Pack::Solid => tr("مجسمة وألوانها زاهية", "Solid shapes, bright colours"),
 +    }
 +}
 +
@@ -116843,6 +117977,9 @@ index 00000000..5b192e35
 +        Pack::Pharaonic => tr("معاينة الحزمة الفرعونية", "Pharaonic pack preview"),
 +        Pack::Business => tr("معاينة حزمة الأعمال", "Business pack preview"),
 +        Pack::Kids => tr("معاينة حزمة الأطفال", "Kids pack preview"),
++        Pack::Qomra => tr("معاينة حزمة قمرة", "Qomra pack preview"),
++        Pack::Simple => tr("معاينة الحزمة البسيطة", "Simple pack preview"),
++        Pack::Solid => tr("معاينة الحزمة الملونة", "Colour 3D pack preview"),
 +    }
 +}
 +
@@ -116851,6 +117988,9 @@ index 00000000..5b192e35
 +        Pack::Pharaonic => tr("الحزمة الفرعونية اتطبقت", "Pharaonic pack applied"),
 +        Pack::Business => tr("حزمة الأعمال اتطبقت", "Business pack applied"),
 +        Pack::Kids => tr("حزمة الأطفال اتطبقت", "Kids pack applied"),
++        Pack::Qomra => tr("حزمة قمرة اتطبقت", "Qomra pack applied"),
++        Pack::Simple => tr("الحزمة البسيطة اتطبقت", "Simple pack applied"),
++        Pack::Solid => tr("الحزمة الملونة اتطبقت", "Colour 3D pack applied"),
 +    }
 +}
 +
@@ -117221,10 +118361,10 @@ index 00000000..5b192e35
 +
 +    // -------------------------------------------------------- the gallery
 +
-+    /// A card of the gallery. `soon`: not in this version, and it says so.
++    /// A card of the gallery.
 +    #[allow(clippy::too_many_arguments)]
-+    fn choice_card(&self, id: &'static str, name: &'static str, about: &'static str, art: Option<AnyElement>, on: bool, soon: bool, p: &Palette, cx: &mut Context<Self>, run: impl Fn(&mut Self, &mut Window, &mut Context<Self>) + 'static) -> AnyElement {
-+        let free = !soon && !self.busy;
++    fn choice_card(&self, id: &'static str, name: &'static str, about: &'static str, art: Option<AnyElement>, on: bool, p: &Palette, cx: &mut Context<Self>, run: impl Fn(&mut Self, &mut Window, &mut Context<Self>) + 'static) -> AnyElement {
++        let free = !self.busy;
 +        let radio = div()
 +            .size(px(18.))
 +            .flex_shrink_0()
@@ -117247,7 +118387,6 @@ index 00000000..5b192e35
 +            .bg(if on { p.selection } else { p.card_bg })
 +            .border_1()
 +            .border_color(if on { p.accent } else { p.border })
-+            .when(soon, |d| d.opacity(0.6))
 +            .when(free, |d| d.cursor_pointer().tab_index(0).hover(|s| s.border_color(p.accent)).on_click(cx.listener(move |v, _, w, cx| run(v, w, cx))))
 +            .children(art)
 +            .child(words(name, about, p))
@@ -117257,7 +118396,6 @@ index 00000000..5b192e35
 +
 +    fn gallery(&self, p: &Palette, cx: &mut Context<Self>) -> Div {
 +        let now = self.in_use(cx);
-+        let soon = tr("قريب، لسه بنرسمها", "Coming soon, still being drawn");
 +        let mut cards = h_flex().w_full().flex_wrap().gap_3();
 +        cards = cards.child(self.choice_card(
 +            "lk-original",
@@ -117265,7 +118403,6 @@ index 00000000..5b192e35
 +            if self.bare { tr("أيقونات Windows الأصلية", "Original Windows icons") } else { tr("أيقونات Windows وشكل قمرة العادي", "Windows icons and the normal look") },
 +            None,
 +            now == InUse::Original,
-+            false,
 +            p,
 +            cx,
 +            move |v, w, cx| {
@@ -117274,16 +118411,17 @@ index 00000000..5b192e35
 +                }
 +            },
 +        ));
-+        let later = [("lk-qamra", tr("قمرة", "Qomra")), ("lk-simple", tr("بسيطة", "Simple")), ("lk-3d", tr("ملونة 3D", "Colour 3D"))]
-+            .map(|(id, name)| self.choice_card(id, name, soon, None, false, true, p, cx, |_, _, _| {}));
 +        for which in pack::ALL {
 +            let art = self.small.get(which.folder()).map(|i| img_of(i, 36.));
 +            let id = match which {
 +                Pack::Pharaonic => "lk-pharaonic",
 +                Pack::Business => "lk-business",
 +                Pack::Kids => "lk-kids",
++                Pack::Qomra => "lk-qamra",
++                Pack::Simple => "lk-simple",
++                Pack::Solid => "lk-3d",
 +            };
-+            cards = cards.child(self.choice_card(id, pack_name(which), pack_about(which), art, now == InUse::Pack(which), false, p, cx, move |v, w, cx| v.preview(which, w, cx)));
++            cards = cards.child(self.choice_card(id, pack_name(which), pack_about(which), art, now == InUse::Pack(which), p, cx, move |v, w, cx| v.preview(which, w, cx)));
 +        }
 +        let has = self.choice.company.is_some();
 +        cards = cards.child(self.choice_card(
@@ -117292,13 +118430,10 @@ index 00000000..5b192e35
 +            tr("لوجو أو ألوان أو مستند", "Logo, colours or document"),
 +            Some(Icon::new(L::Building2).size(px(28.)).text_color(p.text_secondary).into_any_element()),
 +            now == InUse::Company,
-+            false,
 +            p,
 +            cx,
 +            move |v, _, cx| v.go(if has { Part::Saved } else { Part::Give }, cx),
 +        ));
-+        // (what can be chosen now comes first)
-+        cards = cards.children(later);
 +        let link = button("lk-more", tr("اللغة والألوان والحركة", "Language, mode and motion"), Look::Link, true, p).on_click(|_, _, cx| {
 +            crate::settings_view::open_page(crate::settings_view::Page::Appearance, cx);
 +            crate::workspace::show_settings(cx);

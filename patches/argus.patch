@@ -282,6 +282,19 @@ index 071f9266..ebe02634 100644
  }
  
  #[cfg(test)]
+diff --git a/crates/argus-app/src/tasks/uac_pipe.rs b/crates/argus-app/src/tasks/uac_pipe.rs
+index b28db055..5b109d3b 100644
+--- a/crates/argus-app/src/tasks/uac_pipe.rs
++++ b/crates/argus-app/src/tasks/uac_pipe.rs
+@@ -2,7 +2,7 @@
+ //! `SYSTEM`, `TrustedInstaller`), `Enable all privileges`, and the one-shot UAC
+ //! helper used when Argus itself runs with standard user rights.
+ //!
+-//! Security boundary: the background `ArgusPrivileged` service is intentionally
++//! Security boundary: the background `QomraPrivileged` service is intentionally
+ //! never used to launch arbitrary programs (`docs/architecture/privileged-service.md`).
+ //! Elevated identities run directly when Argus is already elevated, or through
+ //! a one-shot `ShellExecuteExW("runas")` helper that receives its request over
 diff --git a/crates/argus-core/src/lib.rs b/crates/argus-core/src/lib.rs
 index dc121be3..0540f336 100644
 --- a/crates/argus-core/src/lib.rs
@@ -313,8 +326,21 @@ index 36c77504..c90af7f0 100644
      ] {
          app_resource::configure(&app_resource::Program {
              bin,
+diff --git a/crates/argus-service/src/admin/commit.rs b/crates/argus-service/src/admin/commit.rs
+index 788c83bc..26cffe92 100644
+--- a/crates/argus-service/src/admin/commit.rs
++++ b/crates/argus-service/src/admin/commit.rs
+@@ -5,7 +5,7 @@
+ //!
+ //! Two things hold throughout: the task starts a copy that is there, and the
+ //! records the launcher reads (`located`) name a copy that is there. Argus 0.5
+-//! and earlier kept the account's folder in `Program Files\Argus Runtime`:
++//! and earlier kept the account's folder in `Program Files\Qomra Runtime`:
+ //! the first grant or maintenance of this version moves it into the protected
+ //! folder, and only then deletes the old one.
+ 
 diff --git a/crates/argus-service/src/admin/links.rs b/crates/argus-service/src/admin/links.rs
-index 5a0453bb..89b5fb44 100644
+index 5a0453bb..c038eb3e 100644
 --- a/crates/argus-service/src/admin/links.rs
 +++ b/crates/argus-service/src/admin/links.rs
 @@ -110,7 +110,7 @@ fn properties(store: &IPropertyStore, id: &str, launcher: &Path, icon: &Path) ->
@@ -326,10 +352,89 @@ index 5a0453bb..89b5fb44 100644
      ] {
          unsafe { store.SetValue(key, &PROPVARIANT::from(value.as_str())) }.map_err(win)?;
      }
+@@ -468,8 +468,8 @@ mod tests {
+     fn only_what_starts_the_moved_launcher_follows_it() {
+         let id = "dev.argus.taskmanager";
+         let account = r"dev.argus.taskmanager\S-1-5-21-1-2-3-1001\argus-launcher.exe";
+-        let moved = PathBuf::from(r"C:\Program Files\Argus Runtime").join(account);
+-        let launcher = PathBuf::from(r"C:\Program Files\Argus Privileged\runtime").join(account);
++        let moved = PathBuf::from(r"C:\Program Files\Qomra Runtime").join(account);
++        let launcher = PathBuf::from(r"C:\Program Files\Qomra Privileged\runtime").join(account);
+         let entry =
+             |program: &Path| format!("\"{}\" --argus-launch {id} --hidden", program.display());
+         assert_eq!(
+diff --git a/crates/argus-service/src/admin/mod.rs b/crates/argus-service/src/admin/mod.rs
+index f6a3d11e..d1ccecdc 100644
+--- a/crates/argus-service/src/admin/mod.rs
++++ b/crates/argus-service/src/admin/mod.rs
+@@ -147,7 +147,7 @@ fn root(id: &str) -> Result<PathBuf> {
+     }
+     Ok(crate::layout::runtime()?.join(id))
+ }
+-/// Where Argus 0.5 and earlier kept them: `Program Files\Argus Runtime\<id>`.
++/// Where Argus 0.5 and earlier kept them: `Program Files\Qomra Runtime\<id>`.
+ fn legacy_root(id: &str) -> Result<PathBuf> {
+     if !valid_id(id) {
+         return Err(87);
+@@ -1082,7 +1082,7 @@ fn remove_runtime(id: &str) -> Result<()> {
+     let mut result = Ok(());
+     for root in [root(id)?, legacy_root(id)?] {
+         result = result.and(remove_runtime_in(&root));
+-        // The shared `runtime` (`Argus Runtime`) goes with its last
++        // The shared `runtime` (`Qomra Runtime`) goes with its last
+         // identifier, including one an earlier version left empty. An empty
+         // folder never fails the uninstall.
+         remove_empty_runtime(&root);
+diff --git a/crates/argus-service/src/admin/task.rs b/crates/argus-service/src/admin/task.rs
+index 951eb3b3..adef6862 100644
+--- a/crates/argus-service/src/admin/task.rs
++++ b/crates/argus-service/src/admin/task.rs
+@@ -403,8 +403,8 @@ mod tests {
+         diagnostics::capture_helper_failures();
+ 
+         // A failed registration names the protected program, whose folder is
+-        // the account SID: `Argus Runtime\<id>\<SID>\argus-admin-<guid>.exe`.
+-        let runtime = Path::new(r"C:\Program Files\Argus Runtime\dev.argus.taskmanager")
++        // the account SID: `Qomra Runtime\<id>\<SID>\argus-admin-<guid>.exe`.
++        let runtime = Path::new(r"C:\Program Files\Qomra Runtime\dev.argus.taskmanager")
+             .join(sid)
+             .join("argus-admin-12345678-1234-1234-1234-123456789abc.exe");
+         diagnostics::warn(
+@@ -425,7 +425,7 @@ mod tests {
+             .find(|entry| entry.message.contains("registration context"))
+             .expect("registration context");
+         assert!(registration.message.contains(
+-            r"Argus Runtime\\dev.argus.taskmanager\\<SID>\\argus-admin-12345678-1234-1234-1234-123456789abc.exe"
++            r"Qomra Runtime\\dev.argus.taskmanager\\<SID>\\argus-admin-12345678-1234-1234-1234-123456789abc.exe"
+         ));
+ 
+         for field in [
+diff --git a/crates/argus-service/src/diagnostics.rs b/crates/argus-service/src/diagnostics.rs
+index 87b28b29..10b633c4 100644
+--- a/crates/argus-service/src/diagnostics.rs
++++ b/crates/argus-service/src/diagnostics.rs
+@@ -121,7 +121,7 @@ fn identity(process: HANDLE) -> Result<(u32, u64)> {
+ }
+ 
+ /// Beside the sensor driver's setup, in the protected folder. Argus 0.5 and
+-/// earlier kept them in `Argus Sensor Setup` beside it in Program Files,
++/// earlier kept them in `Qomra Sensor Setup` beside it in Program Files,
+ /// which only the uninstaller and an installer's maintenance still clean up.
+ fn root() -> Result<PathBuf> {
+     crate::layout::setup()
 diff --git a/crates/argus-service/src/driver/mod.rs b/crates/argus-service/src/driver/mod.rs
-index ea58e38d..c54862b9 100644
+index ea58e38d..ec5eeb65 100644
 --- a/crates/argus-service/src/driver/mod.rs
 +++ b/crates/argus-service/src/driver/mod.rs
+@@ -644,7 +644,7 @@ pub(crate) fn remove_setup_folder() -> Result<()> {
+ }
+ 
+ /// Removes what the setups of Argus 0.5 and earlier left in
+-/// `Program Files\Argus Sensor Setup`, as `remove_setup_folder` does: this
++/// `Program Files\Qomra Sensor Setup`, as `remove_setup_folder` does: this
+ /// version keeps it in the protected folder. An installer's maintenance and
+ /// the uninstaller run it.
+ pub(crate) fn retire_legacy_setup() -> Result<()> {
 @@ -745,6 +745,9 @@ fn elevate_and_prepare(
      replace: bool,
  ) -> std::result::Result<(), DriverError> {
@@ -340,6 +445,37 @@ index ea58e38d..c54862b9 100644
      if argus_core::privilege::is_elevated() {
          run_helper(replace).map_err(map_code)?;
      } else {
+@@ -1191,7 +1194,7 @@ mod tests {
+     fn unsafe_driver_paths_report_the_driver_instead_of_the_argus_service() {
+         let windows = Path::new(r"C:\Windows");
+         let programs = Path::new(r"C:\Program Files");
+-        let install_dir = programs.join("Argus Privileged");
++        let install_dir = programs.join("Qomra Privileged");
+         let driver_store = Path::new(r"C:\WINDOWS\System32\DriverStore");
+         let repository = Path::new(r"C:\WINDOWS\System32\DriverStore\FileRepository");
+ 
+@@ -1532,7 +1535,7 @@ mod tests {
+     fn missing_registered_driver_image_plans_repair_only_when_stopped_and_ancestors_pass() {
+         let windows = Path::new(r"C:\Windows");
+         let programs = Path::new(r"C:\Program Files");
+-        let install_dir = programs.join("Argus Privileged");
++        let install_dir = programs.join("Qomra Privileged");
+         let system32_image = Path::new(r"C:\Windows\System32\drivers\PawnIO.sys");
+         let store_dir =
+             Path::new(r"C:\Windows\System32\DriverStore\FileRepository\pawnio.inf_amd64_a");
+diff --git a/crates/argus-service/src/install.rs b/crates/argus-service/src/install.rs
+index a94accef..377a7567 100644
+--- a/crates/argus-service/src/install.rs
++++ b/crates/argus-service/src/install.rs
+@@ -169,7 +169,7 @@ mod tests {
+             Self(root)
+         }
+         fn dir(&self) -> PathBuf {
+-            self.0.join("Argus Privileged")
++            self.0.join("Qomra Privileged")
+         }
+         fn image(&self) -> PathBuf {
+             self.dir().join(IMAGE)
 diff --git a/crates/argus-service/src/install/uac.rs b/crates/argus-service/src/install/uac.rs
 index c341831b..d52a0912 100644
 --- a/crates/argus-service/src/install/uac.rs
@@ -354,6 +490,220 @@ index c341831b..d52a0912 100644
      if MANAGING.swap(true, Ordering::AcqRel) {
          return Err(ServiceIssue::Busy);
      }
+diff --git a/crates/argus-service/src/layout.rs b/crates/argus-service/src/layout.rs
+index 9e50a519..1122c33c 100644
+--- a/crates/argus-service/src/layout.rs
++++ b/crates/argus-service/src/layout.rs
+@@ -1,5 +1,5 @@
+ //! Where Argus keeps what runs with elevated rights: one folder in Program
+-//! Files, `Argus Privileged` (`Argus Privileged Dev` for a development build),
++//! Files, `Qomra Privileged` (`Qomra Privileged Dev` for a development build),
+ //! whose programs have fixed names. The service and the task manager
+ //! replacement live at its top, administrator startup in `runtime`, and the
+ //! sensor driver's setup in `setup`.
+@@ -36,11 +36,11 @@ pub(crate) const RUNTIME: &str = "runtime";
+ pub(crate) const SETUP: &str = "setup";
+ pub(crate) use crate::util::LEGACY_RUNTIME;
+ /// Where Argus 0.5 and earlier kept the sensor driver's setup.
+-pub(crate) const LEGACY_SETUP: &str = "Argus Sensor Setup";
++pub(crate) const LEGACY_SETUP: &str = "Qomra Sensor Setup";
+ /// How many replaced programs of one name may still be running.
+ const ASIDE_LIMIT: u32 = 9;
+ 
+-/// The folder itself: `Argus Privileged` in Program Files, or `Argus
++/// The folder itself: `Qomra Privileged` in Program Files, or `Argus
+ /// Privileged Dev` for a development build.
+ pub(crate) fn root() -> Result<PathBuf> {
+     let raw = unsafe { SHGetKnownFolderPath(&FOLDERID_ProgramFiles, KF_FLAG_DEFAULT, None) }
+@@ -50,9 +50,9 @@ pub(crate) fn root() -> Result<PathBuf> {
+         CoTaskMemFree(Some(raw.0.cast()));
+     }
+     Ok(PathBuf::from(base?).join(if cfg!(debug_assertions) {
+-        "Argus Privileged Dev"
++        "Qomra Privileged Dev"
+     } else {
+-        "Argus Privileged"
++        "Qomra Privileged"
+     }))
+ }
+ 
+diff --git a/crates/argus-service/src/lib.rs b/crates/argus-service/src/lib.rs
+index 965cc836..e8a9327c 100644
+--- a/crates/argus-service/src/lib.rs
++++ b/crates/argus-service/src/lib.rs
+@@ -48,20 +48,20 @@ pub use sensors::{MAX_SENSOR_POLL, SensorClient};
+ pub use util::{ServiceIssue, UnsafeReason, issue_for_path};
+ 
+ pub const SERVICE_NAME: &str = if cfg!(debug_assertions) {
+-    "ArgusPrivilegedDev"
++    "QomraPrivilegedDev"
+ } else {
+-    "ArgusPrivileged"
++    "QomraPrivileged"
+ };
+ 
+ /// Whether `name` is the privileged service of either build, which only
+ /// its own install and uninstall change.
+ pub fn is_own_service(name: &str) -> bool {
+-    name.eq_ignore_ascii_case("ArgusPrivileged") || name.eq_ignore_ascii_case("ArgusPrivilegedDev")
++    name.eq_ignore_ascii_case("QomraPrivileged") || name.eq_ignore_ascii_case("QomraPrivilegedDev")
+ }
+ const PIPE_NAME: &str = if cfg!(debug_assertions) {
+-    r"\\.\pipe\Argus.Privileged.Dev.v1"
++    r"\\.\pipe\Qomra.Privileged.Dev.v1"
+ } else {
+-    r"\\.\pipe\Argus.Privileged.v1"
++    r"\\.\pipe\Qomra.Privileged.v1"
+ };
+ const SERVICE_ARG: &str = "--argus-service";
+ const INSTALL_ARG: &str = "--argus-service-manage";
+diff --git a/crates/argus-service/src/network.rs b/crates/argus-service/src/network.rs
+index b370f355..77a310b4 100644
+--- a/crates/argus-service/src/network.rs
++++ b/crates/argus-service/src/network.rs
+@@ -19,9 +19,9 @@ const RETAIN: Duration = Duration::from_secs(30);
+ /// The most a reply holds with every counter at its largest.
+ pub(crate) const MAX_COUNTERS: usize = 7168;
+ pub(crate) const SESSION: &str = if cfg!(debug_assertions) {
+-    "Argus Service Network (dev)"
++    "Qomra Service Network (dev)"
+ } else {
+-    "Argus Service Network"
++    "Qomra Service Network"
+ };
+ 
+ /// Tuples keep a bounded, large process set comfortably below the reply limit.
+diff --git a/crates/argus-service/src/portable_cleanup.rs b/crates/argus-service/src/portable_cleanup.rs
+index 6fa5ebd3..68ef1fed 100644
+--- a/crates/argus-service/src/portable_cleanup.rs
++++ b/crates/argus-service/src/portable_cleanup.rs
+@@ -12,10 +12,10 @@ use crate::util::{Result, ServiceIssue, issue};
+ /// Outcome of the elevated portable cleanup routine.
+ #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+ pub struct ElevatedOutcome {
+-    /// The `ArgusPrivileged` service was marked for deletion and will clear
++    /// The `QomraPrivileged` service was marked for deletion and will clear
+     /// once programs holding a handle to it close or Windows restarts.
+     pub delete_pending: bool,
+-    /// A running administrator/taskmgr copy inside `Argus Privileged` was
++    /// A running administrator/taskmgr copy inside `Qomra Privileged` was
+     /// locked and scheduled for deletion on the next Windows restart.
+     pub copy_locked: bool,
+ }
+@@ -115,7 +115,7 @@ pub fn run_elevated_code(id: &str, account: &str) -> Result<ElevatedOutcome> {
+     crate::security::validate_sid(account)?;
+     // 1. Restore Windows Task Manager if IFEO currently points to Argus.
+     crate::taskmgr::restore_for_cleanup()?;
+-    // 2. Stop and uninstall ArgusPrivileged (and leftover service files).
++    // 2. Stop and uninstall QomraPrivileged (and leftover service files).
+     crate::install::run_helper("uninstall", "")?;
+     let delete_pending =
+         crate::install::status().is_ok_and(|status| status.state == ServiceState::DeletePending);
+diff --git a/crates/argus-service/src/protocol.rs b/crates/argus-service/src/protocol.rs
+index 338d2b05..95bf7729 100644
+--- a/crates/argus-service/src/protocol.rs
++++ b/crates/argus-service/src/protocol.rs
+@@ -338,8 +338,8 @@ mod tests {
+         };
+         for name in [
+             "",
+-            "ArgusPrivileged",
+-            "argusprivilegeddev",
++            "QomraPrivileged",
++            "qomraprivilegeddev",
+             r"Foo\..\Bar",
+             "a/b",
+             "x\0",
+@@ -637,7 +637,7 @@ mod tests {
+         );
+         assert!(
+             Operation::ControlService {
+-                name: "argusprivilegedDEV".into(),
++                name: "qomraprivilegedDEV".into(),
+                 action: ServiceAction::Stop
+             }
+             .validate()
+@@ -652,7 +652,7 @@ mod tests {
+             .is_err()
+         );
+         // Argus's own service is never deleted through itself.
+-        for name in ["ArgusPrivileged", "argusprivilegeddev", "", r"a\b"] {
++        for name in ["QomraPrivileged", "qomraprivilegeddev", "", r"a\b"] {
+             assert!(
+                 Operation::DeleteService { name: name.into() }
+                     .validate()
+diff --git a/crates/argus-service/src/security.rs b/crates/argus-service/src/security.rs
+index f77bd379..c51cb75c 100644
+--- a/crates/argus-service/src/security.rs
++++ b/crates/argus-service/src/security.rs
+@@ -924,7 +924,7 @@ pub(crate) mod tests {
+ 
+     #[test]
+     fn path_failures_preserve_the_existing_service_error_codes() {
+-        let install_dir = Path::new(r"C:\Program Files\Argus Privileged");
++        let install_dir = Path::new(r"C:\Program Files\Qomra Privileged");
+         assert_eq!(PathError::Os(5).code(), 5);
+         assert_eq!(
+             PathError::Os(5).code_for(Path::new(r"C:\Program Files"), install_dir),
+@@ -946,13 +946,13 @@ pub(crate) mod tests {
+ 
+     #[test]
+     fn protected_paths_encode_their_exact_location_and_failure_reason() {
+-        let root = Path::new(r"C:\Program Files\Argus Privileged");
+-        let legacy = Path::new(r"C:\Program Files\Argus Runtime");
++        let root = Path::new(r"C:\Program Files\Qomra Privileged");
++        let legacy = Path::new(r"C:\Program Files\Qomra Runtime");
+         for (path, expected) in [
+             (r"C:\Program Files", Some(UnsafeTarget::ProgramFiles)),
+             (r"c:\program files", Some(UnsafeTarget::ProgramFiles)),
+             (
+-                r"C:\Program Files\Argus Privileged",
++                r"C:\Program Files\Qomra Privileged",
+                 Some(UnsafeTarget::ProtectedDir),
+             ),
+             (
+@@ -960,23 +960,23 @@ pub(crate) mod tests {
+                 Some(UnsafeTarget::ProtectedDir),
+             ),
+             (
+-                r"C:\Program Files\Argus Privileged\owner.sid",
++                r"C:\Program Files\Qomra Privileged\owner.sid",
+                 Some(UnsafeTarget::ProtectedItem),
+             ),
+             (
+-                r"C:\Program Files\Argus Privileged\runtime\dev.argus\S-1-5-21-1-2-3-1001",
++                r"C:\Program Files\Qomra Privileged\runtime\dev.argus\S-1-5-21-1-2-3-1001",
+                 Some(UnsafeTarget::ProtectedItem),
+             ),
+             (
+-                r"C:\Program Files\Argus Runtime",
++                r"C:\Program Files\Qomra Runtime",
+                 Some(UnsafeTarget::LegacyRuntimeDir),
+             ),
+             (
+-                r"C:\Program Files\Argus Runtime\dev.argus\S-1-5-21-1-2-3-1001",
++                r"C:\Program Files\Qomra Runtime\dev.argus\S-1-5-21-1-2-3-1001",
+                 Some(UnsafeTarget::LegacyRuntimeItem),
+             ),
+             (r"C:\Program Files\Other App", None),
+-            (r"C:\Program Files\Argus Privileged 2", None),
++            (r"C:\Program Files\Qomra Privileged 2", None),
+             (r"D:\Tools\Argus", None),
+         ] {
+             assert_eq!(
+diff --git a/crates/argus-service/src/sensors/guard.rs b/crates/argus-service/src/sensors/guard.rs
+index e98b214c..6609d39b 100644
+--- a/crates/argus-service/src/sensors/guard.rs
++++ b/crates/argus-service/src/sensors/guard.rs
+@@ -466,7 +466,7 @@ mod tests {
+ 
+     impl Folder {
+         fn record(&self) -> PathBuf {
+-            PathBuf::from(r"C:\Program Files\Argus Privileged").join(FILES[0])
++            PathBuf::from(r"C:\Program Files\Qomra Privileged").join(FILES[0])
+         }
+ 
+         fn start(&self, release: &'static str) -> Guard {
 diff --git a/crates/argus-service/src/taskmgr/entrypoints.rs b/crates/argus-service/src/taskmgr/entrypoints.rs
 index c1cb9aca..9f015a8a 100644
 --- a/crates/argus-service/src/taskmgr/entrypoints.rs
@@ -368,6 +718,45 @@ index c1cb9aca..9f015a8a 100644
      let install_dir = crate::layout::root().ok();
      match action {
          ManageTaskmgrAction::Restore => {
+diff --git a/crates/argus-service/src/taskmgr/mod.rs b/crates/argus-service/src/taskmgr/mod.rs
+index 240aff39..a6e7ce4e 100644
+--- a/crates/argus-service/src/taskmgr/mod.rs
++++ b/crates/argus-service/src/taskmgr/mod.rs
+@@ -147,7 +147,7 @@ mod tests {
+ 
+     #[test]
+     fn a_conflict_is_described_for_the_window_and_classified_for_the_log() {
+-        let ours = replacement(Path::new(r"C:\Program Files\Argus Privileged"));
++        let ours = replacement(Path::new(r"C:\Program Files\Qomra Privileged"));
+         let other = r"C:\Users\Someone Private\tools\procexp64.exe";
+         let found = registry::Found {
+             debugger: Some(Value::string(other)),
+diff --git a/crates/argus-service/src/taskmgr/registry.rs b/crates/argus-service/src/taskmgr/registry.rs
+index c9eb3ae9..20a5ce73 100644
+--- a/crates/argus-service/src/taskmgr/registry.rs
++++ b/crates/argus-service/src/taskmgr/registry.rs
+@@ -699,7 +699,7 @@ mod tests {
+     fn recovery_revokes_only_the_exact_argus_value_without_runtime_records() {
+         let scratch = Scratch::new();
+         let path = format!(r"{}\taskmgr.exe", scratch.0);
+-        let expected = super::super::replacement(Path::new(r"C:\Program Files\Argus Privileged"));
++        let expected = super::super::replacement(Path::new(r"C:\Program Files\Qomra Privileged"));
+         // An absent key stays absent, including repeated recovery attempts.
+         remove_owned_in(HKEY_CURRENT_USER, &path, &expected).unwrap();
+         assert!(
+diff --git a/crates/argus-service/src/taskmgr/status.rs b/crates/argus-service/src/taskmgr/status.rs
+index eeebdba6..de4c18ca 100644
+--- a/crates/argus-service/src/taskmgr/status.rs
++++ b/crates/argus-service/src/taskmgr/status.rs
+@@ -529,7 +529,7 @@ pub(super) fn make_status(
+         state,
+         can_enable: false,
+         can_restore: false,
+-        recovery_path: r"C:\Program Files\Argus Privileged".into(),
++        recovery_path: r"C:\Program Files\Qomra Privileged".into(),
+         detail,
+         found,
+         leftovers,
 diff --git a/crates/argus-service/src/uac.rs b/crates/argus-service/src/uac.rs
 index 71896e1a..75a30936 100644
 --- a/crates/argus-service/src/uac.rs
@@ -383,6 +772,19 @@ index 71896e1a..75a30936 100644
      let exe = wide(&req.exe.to_string_lossy());
      let parameters = wide(req.parameters);
      let directory = req.directory.map(|dir| wide(&dir.to_string_lossy()));
+diff --git a/crates/argus-service/src/util.rs b/crates/argus-service/src/util.rs
+index c1aa86c0..7d27a947 100644
+--- a/crates/argus-service/src/util.rs
++++ b/crates/argus-service/src/util.rs
+@@ -40,7 +40,7 @@ const UNSAFE_PATH_BASE: u32 = 0x2000_0020;
+ /// Where Argus 0.5 and earlier kept administrator startup, beside the
+ /// service's folder in Program Files (`layout`). Here because the issue for
+ /// an unsafe path names it, and the folders' module is built on this one.
+-pub(crate) const LEGACY_RUNTIME: &str = "Argus Runtime";
++pub(crate) const LEGACY_RUNTIME: &str = "Qomra Runtime";
+ 
+ #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+ pub(crate) enum UnsafeTarget {
 diff --git a/locales/ar-SA/actions.json b/locales/ar-SA/actions.json
 index cb64c6ff..827913e0 100644
 --- a/locales/ar-SA/actions.json
@@ -652,7 +1054,7 @@ index 16eedaf6..3636b352 100644
    "ArgusCopyFailed": "لم يكتمل تحديث ملف البرنامج. رمز الخطأ: {code}. أعد المحاولة أو اخرج من الإعداد.",
    "ArgusWrongArchArm64": "برنامج التثبيت هذا مخصص لنظام Windows ARM64 ولا يمكن تشغيله على هذا الكمبيوتر. نزّل برنامج تثبيت x64 بدلًا منه.",
 diff --git a/locales/ar-SA/native.json b/locales/ar-SA/native.json
-index 2213b104..e730f87a 100644
+index 2213b104..e84e53f5 100644
 --- a/locales/ar-SA/native.json
 +++ b/locales/ar-SA/native.json
 @@ -1,14 +1,14 @@
@@ -843,6 +1245,15 @@ index 2213b104..e730f87a 100644
      "download": "تعذّر تنزيل برنامج تثبيت PawnIO الرسمي. تحقق من اتصال الشبكة، أو ثبّته من موقع PawnIO وأعد المحاولة.",
      "packageInvalid": "لم يطابق حجم برنامج تثبيت PawnIO أو SHA-256 المتوقع. تم إيقاف التثبيت.",
      "signatureInvalid": "تعذّر على Windows التحقق من توقيع برنامج تثبيت PawnIO. تم إيقاف التثبيت.",
+@@ -272,7 +273,7 @@
+     "legacyLayout": "عُثر على برنامج تشغيل PawnIO أقدم، لكن موقعه أو معلومات إلغاء تثبيته لا تطابق التثبيت الافتراضي الرسمي. تم إيقاف الترحيل التلقائي. ألغِ تثبيت الإصدار القديم من «التطبيقات» في Windows، ثم ثبّت أحدث إصدار من موقع PawnIO.",
+     "driverInUse": "لا يستطيع PawnIO التوقف حاليًا أو ما زال قيد الاستخدام من تطبيق آخر. تم إيقاف الترقية. أغلق التطبيقات الأخرى التي تستخدم مستشعرات العتاد وأعد المحاولة؛ وإذا استمر الفشل، فأعد تشغيل Windows وأعد المحاولة.",
+     "writableDriverStore": "يسمح مجلد مخزن برامج التشغيل في Windows، DriverStore\\FileRepository، للمستخدمين القياسيين بالكتابة. لم يُمكَّن PawnIO. اطلب من المسؤول استعادة أذونات هذا المجلد ثم أعد المحاولة.",
+-    "unsafeSetupPath": "فشل مجلد تجهيز برنامج تثبيت PawnIO في فحص الملكية أو الأذونات أو الروابط. تم إيقاف العملية. اطلب من المسؤول فحص Program Files\\Argus Privileged\\setup ومجلده الأصل.",
++    "unsafeSetupPath": "فشل مجلد تجهيز برنامج تثبيت PawnIO في فحص الملكية أو الأذونات أو الروابط. تم إيقاف العملية. اطلب من المسؤول فحص Program Files\\Qomra Privileged\\setup ومجلده الأصل.",
+     "notReady": "PawnIO لا يعمل بشكل صحيح. تبقى مستشعرات النواة متوقفة. تحقق من حالة برنامج التشغيل أو رسائل النظام وأعد المحاولة.",
+     "deviceDisabled": "جهاز PawnIO معطّل في Windows. تبقى مستشعرات النواة متوقفة. فعّل PawnIO في إدارة الأجهزة وأعد المحاولة.",
+     "storeImageMissing": "ملف PawnIO.sys مفقود من حزمة PawnIO في مخزن برامج تشغيل Windows. اتبع دليل استكشاف الأخطاء لإزالة الحزمة التالفة، ثم أعد تشغيل مستشعرات النواة.",
 @@ -287,12 +288,12 @@
    },
    "admin": {
@@ -1034,7 +1445,7 @@ index a6479381..b4cd14a7 100644
    }
  }
 diff --git a/locales/ar-SA/settings.json b/locales/ar-SA/settings.json
-index fc318185..bec112c5 100644
+index fc318185..378f93b5 100644
 --- a/locales/ar-SA/settings.json
 +++ b/locales/ar-SA/settings.json
 @@ -41,14 +41,14 @@
@@ -1117,7 +1528,7 @@ index fc318185..bec112c5 100644
      "state": {
        "busy": "في انتظار إذن المسؤول أو جارٍ العمل على الخدمة…",
        "checking": "جارٍ التحقق من حالة الخدمة…",
-@@ -213,8 +213,8 @@
+@@ -213,23 +213,23 @@
        "broken": "تالفة",
        "deletePending": "قيد الإزالة"
      },
@@ -1128,7 +1539,9 @@ index fc318185..bec112c5 100644
      "install": {
        "title": "هل تريد تمكين الخدمة ذات الامتيازات؟",
        "body": "تبدأ الخدمة الخلفية مع Windows، وتتيح لحساب Windows الحالي، دون طلب الإذن مرة أخرى:\n· إنهاء عمليات أي مستخدم أو تعليقها أو استئنافها (عدا عمليات النظام الحرجة) وتغيير أولويتها وأنوية CPU ووضع الكفاءة؛\n· بدء أي خدمة Windows وإيقافها وحذفها وتغيير نوع بدء تشغيلها، بما في ذلك خدمات برامج الأمان وWindows Update؛\n· إغلاق أي اتصال IPv4 TCP، ورؤية أقفال الملفات وحركة الشبكة وقراءات القرص وكتاباته لكل عملية؛\n· الاستعلام عن بيانات SMART للأقراص ومستشعرات النواة للقراءة فقط.\n\nيمكن للبرامج الأخرى ضمن هذا الحساب استدعاء هذه الخدمة أيضًا، وهو ما يعادل جزءًا من صلاحيات المسؤول؛ ثبّتها على حسابك الشخصي فقط. يتطلب التثبيت إذن المسؤول ويمكن إلغاؤه في أي وقت من الإعدادات.",
-@@ -223,13 +223,13 @@
+-      "portableWarning": "أنت تستخدم النسخة المحمولة التي لا تتضمن إدخال إلغاء تثبيت في Windows. يسجّل التثبيت خدمة تبدأ تلقائيًا ضمن Program Files\\Argus Privileged؛ قبل حذف هذا الملف أزل الخدمة أو استخدم «تنظيف مكونات النظام» في الإعدادات. يُنصح بالإصدار المثبَّت للاستخدام اليومي.",
++      "portableWarning": "أنت تستخدم النسخة المحمولة التي لا تتضمن إدخال إلغاء تثبيت في Windows. يسجّل التثبيت خدمة تبدأ تلقائيًا ضمن Program Files\\Qomra Privileged؛ قبل حذف هذا الملف أزل الخدمة أو استخدم «تنظيف مكونات النظام» في الإعدادات. يُنصح بالإصدار المثبَّت للاستخدام اليومي.",
+       "action": "التثبيت والتمكين"
      },
      "uninstall": {
        "title": "هل تريد إلغاء تثبيت الخدمة ذات الامتيازات؟",
@@ -1295,7 +1708,7 @@ index fc318185..bec112c5 100644
        "windows": "إصدار Windows",
        "build": "نوع الإصدار",
        "installation": "التثبيت",
-@@ -716,15 +720,15 @@
+@@ -716,18 +720,18 @@
    "administrator": {
      "title": "التشغيل كمسؤول",
      "allow": "السماح بالتشغيل كمسؤول",
@@ -1313,7 +1726,11 @@ index fc318185..bec112c5 100644
 +    "afterOnboarding": "تابع الإعداد بعد التخويل. يُعاد تشغيل قمرة بالصلاحيات المحددة عند انتهاء الإعداد.",
      "portableConfirm": {
        "title": "تفعيل التشغيل كمسؤول في النسخة المحمولة؟",
-       "body": "يسجّل هذا الخيار مهمة دائمة في مجدول المهام ويحتفظ بنسخة محمية ضمن Program Files\\Argus Privileged. لا تتضمن النسخة المحمولة إدخال إلغاء تثبيت؛ أوقف هذا الخيار أو استخدم «تنظيف مكونات النظام» قبل نقل الملف أو حذفه. يُنصح بالإصدار المثبَّت للاستخدام اليومي.",
+-      "body": "يسجّل هذا الخيار مهمة دائمة في مجدول المهام ويحتفظ بنسخة محمية ضمن Program Files\\Argus Privileged. لا تتضمن النسخة المحمولة إدخال إلغاء تثبيت؛ أوقف هذا الخيار أو استخدم «تنظيف مكونات النظام» قبل نقل الملف أو حذفه. يُنصح بالإصدار المثبَّت للاستخدام اليومي.",
++      "body": "يسجّل هذا الخيار مهمة دائمة في مجدول المهام ويحتفظ بنسخة محمية ضمن Program Files\\Qomra Privileged. لا تتضمن النسخة المحمولة إدخال إلغاء تثبيت؛ أوقف هذا الخيار أو استخدم «تنظيف مكونات النظام» قبل نقل الملف أو حذفه. يُنصح بالإصدار المثبَّت للاستخدام اليومي.",
+       "confirm": "تفعيل على أي حال"
+     }
+   },
 @@ -780,7 +784,7 @@
      },
      "client": {
@@ -1822,7 +2239,7 @@ index aa4bf161..b33d4132 100644
    "ArgusCopyFailed": "Die Programmdatei konnte nicht vollständig aktualisiert werden. Fehlercode: {code}. Erneut versuchen oder die Installation beenden.",
    "ArgusWrongArchArm64": "Dieses Installationsprogramm ist für Windows ARM64 bestimmt und kann auf diesem PC nicht ausgeführt werden. Bitte das x64-Installationsprogramm herunterladen.",
 diff --git a/locales/de-DE/native.json b/locales/de-DE/native.json
-index b7af4ccf..1608e5c4 100644
+index b7af4ccf..91134195 100644
 --- a/locales/de-DE/native.json
 +++ b/locales/de-DE/native.json
 @@ -1,14 +1,14 @@
@@ -2013,6 +2430,15 @@ index b7af4ccf..1608e5c4 100644
      "download": "Das offizielle PawnIO-Installationsprogramm konnte nicht heruntergeladen werden. Überprüfen Sie die Netzwerkverbindung oder installieren Sie es von der PawnIO-Website und versuchen Sie es erneut.",
      "packageInvalid": "Die Größe oder SHA-256-Prüfsumme des PawnIO-Installationsprogramms stimmt nicht mit dem erwarteten Wert überein. Die Installation wurde gestoppt.",
      "signatureInvalid": "Windows konnte die Signatur des PawnIO-Installationsprogramms nicht überprüfen. Die Installation wurde gestoppt.",
+@@ -268,7 +269,7 @@
+     "legacyLayout": "Ein älterer PawnIO-Treiber wurde gefunden, aber sein Speicherort oder seine Deinstallationsinformationen stimmen nicht mit der offiziellen Standardinstallation überein. Die automatische Migration wurde gestoppt. Deinstallieren Sie die alte Version mit Windows Apps und installieren Sie dann die neueste Version von der PawnIO-Website.",
+     "driverInUse": "PawnIO kann derzeit nicht gestoppt werden oder wird noch von einer anderen Anwendung verwendet. Das Upgrade wurde gestoppt. Schließen Sie andere Anwendungen, die Hardwaresensoren verwenden, und versuchen Sie es erneut. Wenn es immer noch fehlschlägt, starten Sie Windows neu und versuchen Sie es erneut.",
+     "writableDriverStore": "Das Windows-Treiberspeicherverzeichnis DriverStore\\FileRepository ermöglicht Standardbenutzern das Schreiben. PawnIO wurde nicht aktiviert. Bitten Sie einen Administrator, die Berechtigungen dieses Verzeichnisses wiederherzustellen, und versuchen Sie es dann erneut.",
+-    "unsafeSetupPath": "Das temporäre Installationsverzeichnis von PawnIO hat die Prüfung auf Eigentümer, Berechtigungen oder Verknüpfungen nicht bestanden. Der Vorgang wurde gestoppt. Ein Administrator sollte Program Files\\Argus Privileged\\setup und das übergeordnete Verzeichnis prüfen.",
++    "unsafeSetupPath": "Das temporäre Installationsverzeichnis von PawnIO hat die Prüfung auf Eigentümer, Berechtigungen oder Verknüpfungen nicht bestanden. Der Vorgang wurde gestoppt. Ein Administrator sollte Program Files\\Qomra Privileged\\setup und das übergeordnete Verzeichnis prüfen.",
+     "notReady": "PawnIO läuft nicht korrekt. Kernelsensoren bleiben ausgeschaltet. Überprüfen Sie den Treiberstatus oder die Systemmeldungen und versuchen Sie es erneut.",
+     "deviceDisabled": "Das Gerät PawnIO ist in Windows deaktiviert. Kernelsensoren bleiben ausgeschaltet. Aktivieren Sie PawnIO im Geräte-Manager und versuchen Sie es erneut.",
+     "storeImageMissing": "Im PawnIO-Paket im Windows-Treiberspeicher fehlt PawnIO.sys. Entfernen Sie das beschädigte Paket gemäß der Anleitung zur Problembehandlung und aktivieren Sie die Kernelsensoren erneut.",
 @@ -283,12 +284,12 @@
    },
    "admin": {
@@ -2204,7 +2630,7 @@ index fc599b7d..34a9ee79 100644
    }
  }
 diff --git a/locales/de-DE/settings.json b/locales/de-DE/settings.json
-index 7f5d606a..aa0a634f 100644
+index 7f5d606a..254fbddf 100644
 --- a/locales/de-DE/settings.json
 +++ b/locales/de-DE/settings.json
 @@ -41,14 +41,14 @@
@@ -2287,7 +2713,7 @@ index 7f5d606a..aa0a634f 100644
      "state": {
        "busy": "Warten auf Administratorberechtigung oder Arbeiten am Dienst…",
        "checking": "Dienststatus wird überprüft…",
-@@ -213,8 +213,8 @@
+@@ -213,12 +213,12 @@
        "broken": "Beschädigt",
        "deletePending": "Wird entfernt"
      },
@@ -2298,6 +2724,11 @@ index 7f5d606a..aa0a634f 100644
      "install": {
        "title": "Privilegierten Dienst aktivieren?",
        "body": "Der Hintergrunddienst startet mit Windows. Das aktuelle Windows-Konto kann damit ohne erneute Freigabe:\n· Prozesse beliebiger Benutzer beenden, anhalten oder fortsetzen, ausgenommen kritische Systemprozesse, und deren Priorität, CPU-Kerne und Effizienzmodus ändern;\n· beliebige Windows-Dienste starten, beenden und löschen und ihren Starttyp ändern, einschließlich Diensten von Sicherheitssoftware und Windows Update;\n· beliebige IPv4 TCP-Verbindungen schließen und Dateisperren, Netzwerkverkehr sowie Datenträger-Lese- und Schreibzugriffe aller Prozesse abfragen;\n· SMART-Daten der Datenträger und Kernelsensoren ausschließlich lesend abfragen.\n\nAndere Programme dieses Kontos können den Dienst ebenfalls nutzen, was teilweisen Administratorrechten entspricht. Installieren Sie ihn nur auf einem persönlichen Konto. Die Installation erfordert Administratorrechte und lässt sich jederzeit in den Einstellungen entfernen.",
+-      "portableWarning": "Sie nutzen die portable Version ohne Windows-Deinstallationseintrag. Die Installation registriert einen Autostart-Dienst unter Program Files\\Argus Privileged; deinstallieren Sie den Dienst oder nutzen Sie „Systemkomponenten bereinigen“ in den Einstellungen, bevor Sie diese Datei löschen. Für den Alltag wird die installierte Version empfohlen.",
++      "portableWarning": "Sie nutzen die portable Version ohne Windows-Deinstallationseintrag. Die Installation registriert einen Autostart-Dienst unter Program Files\\Qomra Privileged; deinstallieren Sie den Dienst oder nutzen Sie „Systemkomponenten bereinigen“ in den Einstellungen, bevor Sie diese Datei löschen. Für den Alltag wird die installierte Version empfohlen.",
+       "action": "Installieren und aktivieren"
+     },
+     "uninstall": {
 @@ -229,7 +229,7 @@
        "leadRestore": "Zuerst wird der Windows-Task-Manager wiederhergestellt, dann wird der Hintergrunddienst beendet und entfernt.",
        "leadNative": "Der Hintergrunddienst wird beendet und entfernt.",
@@ -2443,7 +2874,7 @@ index 7f5d606a..aa0a634f 100644
        "windows": "Windows-Version",
        "build": "Build-Typ",
        "installation": "Installation",
-@@ -688,15 +692,15 @@
+@@ -688,18 +692,18 @@
    "administrator": {
      "title": "Als Administrator ausführen",
      "allow": "Ausführung als Administrator zulassen",
@@ -2461,7 +2892,11 @@ index 7f5d606a..aa0a634f 100644
 +    "afterOnboarding": "Setzen Sie die Einrichtung nach der Autorisierung fort. Qomra startet mit den ausgewählten Berechtigungen neu, wenn das Setup abgeschlossen ist.",
      "portableConfirm": {
        "title": "Als Administrator ausführen in der portablen Version aktivieren?",
-       "body": "Dadurch wird eine dauerhafte Aufgabe in der Aufgabenplanung registriert und eine geschützte Kopie unter Program Files\\Argus Privileged abgelegt. Die portable Version hat keinen Deinstallationseintrag; deaktivieren Sie dies oder nutzen Sie „Systemkomponenten bereinigen“, bevor Sie die Datei verschieben oder löschen. Für den Alltag wird die installierte Version empfohlen.",
+-      "body": "Dadurch wird eine dauerhafte Aufgabe in der Aufgabenplanung registriert und eine geschützte Kopie unter Program Files\\Argus Privileged abgelegt. Die portable Version hat keinen Deinstallationseintrag; deaktivieren Sie dies oder nutzen Sie „Systemkomponenten bereinigen“, bevor Sie die Datei verschieben oder löschen. Für den Alltag wird die installierte Version empfohlen.",
++      "body": "Dadurch wird eine dauerhafte Aufgabe in der Aufgabenplanung registriert und eine geschützte Kopie unter Program Files\\Qomra Privileged abgelegt. Die portable Version hat keinen Deinstallationseintrag; deaktivieren Sie dies oder nutzen Sie „Systemkomponenten bereinigen“, bevor Sie die Datei verschieben oder löschen. Für den Alltag wird die installierte Version empfohlen.",
+       "confirm": "Trotzdem aktivieren"
+     }
+   },
 @@ -748,7 +752,7 @@
      },
      "client": {
@@ -2971,7 +3406,7 @@ index 65a78c5e..0e57f73f 100644
    "ArgusCopyFailed": "The program file update did not complete. Error code: {code}. Retry or exit setup.",
    "ArgusWrongArchArm64": "This installer is for Windows ARM64 and cannot run on this PC. Download the x64 installer instead.",
 diff --git a/locales/en-US/native.json b/locales/en-US/native.json
-index c5581afd..6408816a 100644
+index c5581afd..c6123441 100644
 --- a/locales/en-US/native.json
 +++ b/locales/en-US/native.json
 @@ -1,14 +1,14 @@
@@ -3153,6 +3588,15 @@ index c5581afd..6408816a 100644
      "download": "Could not download the official PawnIO installer. Check the network connection, or install it from the PawnIO website and try again.",
      "packageInvalid": "The PawnIO installer size or SHA-256 did not match. Installation was stopped.",
      "signatureInvalid": "Windows could not verify the PawnIO installer signature. Installation was stopped.",
+@@ -268,7 +269,7 @@
+     "legacyLayout": "An older PawnIO driver was found, but its location or uninstall information does not match the official default installation. Automatic migration was stopped. Uninstall the old version using Windows Apps, then install the latest version from the PawnIO website.",
+     "driverInUse": "PawnIO cannot stop right now or is still in use by another application. The upgrade was stopped. Close other applications that use hardware sensors and retry; if it still fails, restart Windows and retry.",
+     "writableDriverStore": "The Windows driver store directory DriverStore\\FileRepository allows standard users to write. PawnIO was not enabled. Ask an administrator to restore this directory's permissions, then try again.",
+-    "unsafeSetupPath": "The PawnIO installer staging directory failed its ownership, permissions or link check. The operation was stopped. Ask an administrator to check Program Files\\Argus Privileged\\setup and its parent directory.",
++    "unsafeSetupPath": "The PawnIO installer staging directory failed its ownership, permissions or link check. The operation was stopped. Ask an administrator to check Program Files\\Qomra Privileged\\setup and its parent directory.",
+     "notReady": "PawnIO is not running correctly. Kernel sensors remain off. Check the driver status or system messages and try again.",
+     "deviceDisabled": "The PawnIO device is disabled in Windows. Kernel sensors remain off. Enable PawnIO in Device Manager and try again.",
+     "storeImageMissing": "PawnIO.sys is missing from the PawnIO package in the Windows Driver Store. Follow the troubleshooting guide to remove the damaged package, then turn on kernel sensors again.",
 @@ -283,12 +284,12 @@
    },
    "admin": {
@@ -3344,7 +3788,7 @@ index 802e8db4..1befe061 100644
    }
  }
 diff --git a/locales/en-US/settings.json b/locales/en-US/settings.json
-index 7e299953..455d0242 100644
+index 7e299953..d86e595a 100644
 --- a/locales/en-US/settings.json
 +++ b/locales/en-US/settings.json
 @@ -41,14 +41,14 @@
@@ -3427,7 +3871,7 @@ index 7e299953..455d0242 100644
      "state": {
        "busy": "Waiting for administrator permission or working on the service…",
        "checking": "Checking service status…",
-@@ -213,8 +213,8 @@
+@@ -213,23 +213,23 @@
        "broken": "Damaged",
        "deletePending": "Being removed"
      },
@@ -3438,7 +3882,9 @@ index 7e299953..455d0242 100644
      "install": {
        "title": "Enable the privileged service?",
        "body": "The background service starts with Windows and lets the current Windows account, without asking for permission again:\n· end, suspend or resume processes of any user (except critical system processes) and change their priority, CPU cores and efficiency mode;\n· start, stop and delete any Windows service and change its startup type, including services of security software and Windows Update;\n· close any IPv4 TCP connection, and see every process's file locks, network traffic, and disk reads and writes;\n· query disk SMART and kernel sensor data, read-only.\n\nOther programs under this account can also call the service, effectively granting partial administrator rights. Install it only on a personal account. Installation requires administrator permission and can be uninstalled anytime in Settings.",
-@@ -223,13 +223,13 @@
+-      "portableWarning": "You are running the portable build, which has no Windows uninstall entry. Installing registers an auto-start service under Program Files\\Argus Privileged; uninstall the service or use “Clean up system components” in Settings before deleting this file. The installer is recommended for daily use.",
++      "portableWarning": "You are running the portable build, which has no Windows uninstall entry. Installing registers an auto-start service under Program Files\\Qomra Privileged; uninstall the service or use “Clean up system components” in Settings before deleting this file. The installer is recommended for daily use.",
+       "action": "Install and enable"
      },
      "uninstall": {
        "title": "Uninstall the privileged service?",
@@ -3605,7 +4051,7 @@ index 7e299953..455d0242 100644
        "windows": "Windows version",
        "build": "Build type",
        "installation": "Installation",
-@@ -688,15 +692,15 @@
+@@ -688,18 +692,18 @@
    "administrator": {
      "title": "Run as administrator",
      "allow": "Allow running as administrator",
@@ -3623,7 +4069,11 @@ index 7e299953..455d0242 100644
 +    "afterOnboarding": "Continue setup after authorizing. Qomra restarts with the selected permissions when setup finishes.",
      "portableConfirm": {
        "title": "Enable running as administrator in portable build?",
-       "body": "This registers a persistent Task Scheduler entry and keeps a protected copy under Program Files\\Argus Privileged. The portable build has no Windows uninstall entry; turn this off or use “Clean up system components” before moving or deleting this file. The installer is recommended for daily use.",
+-      "body": "This registers a persistent Task Scheduler entry and keeps a protected copy under Program Files\\Argus Privileged. The portable build has no Windows uninstall entry; turn this off or use “Clean up system components” before moving or deleting this file. The installer is recommended for daily use.",
++      "body": "This registers a persistent Task Scheduler entry and keeps a protected copy under Program Files\\Qomra Privileged. The portable build has no Windows uninstall entry; turn this off or use “Clean up system components” before moving or deleting this file. The installer is recommended for daily use.",
+       "confirm": "Enable anyway"
+     }
+   },
 @@ -748,7 +752,7 @@
      },
      "client": {
@@ -4126,7 +4576,7 @@ index 7f99d5a9..7522042d 100644
    "ArgusCopyFailed": "No se completó la actualización del archivo del programa. Código de error: {code}. Vuelva a intentarlo o salga del instalador.",
    "ArgusWrongArchArm64": "Este instalador es para Windows ARM64 y no puede ejecutarse en este equipo. Descargue el instalador x64.",
 diff --git a/locales/es-ES/native.json b/locales/es-ES/native.json
-index 518ebc83..7a838d3f 100644
+index 518ebc83..dd072ea1 100644
 --- a/locales/es-ES/native.json
 +++ b/locales/es-ES/native.json
 @@ -1,14 +1,14 @@
@@ -4308,6 +4758,15 @@ index 518ebc83..7a838d3f 100644
      "download": "No se pudo descargar el instalador oficial de PawnIO. Compruebe la conexión de red o instale PawnIO desde su sitio oficial y vuelva a intentarlo.",
      "packageInvalid": "El tamaño o la suma SHA-256 del instalador de PawnIO no coincide con el valor esperado. Se ha detenido la instalación.",
      "signatureInvalid": "Windows no pudo verificar la firma del instalador de PawnIO. Se detuvo la instalación.",
+@@ -269,7 +270,7 @@
+     "legacyLayout": "Se ha encontrado una versión anterior de PawnIO, pero su ubicación o información de desinstalación no coincide con la instalación oficial predeterminada. Se ha detenido la migración automática. Desinstale la versión anterior desde la administración de aplicaciones de Windows e instale la nueva desde el sitio oficial de PawnIO.",
+     "driverInUse": "PawnIO no puede detenerse en este momento o todavía está en uso por otra aplicación. La actualización se detuvo. Cierre otras aplicaciones que utilicen sensores de hardware y vuelva a intentarlo; si aún falla, reinicie Windows y vuelva a intentarlo.",
+     "writableDriverStore": "El directorio de controladores de Windows DriverStore\\FileRepository permite la escritura a usuarios estándar. No se ha activado PawnIO. Solicite a un administrador que restaure los permisos del directorio y vuelva a intentarlo.",
+-    "unsafeSetupPath": "El directorio temporal del instalador de PawnIO no superó la comprobación de propietario, permisos o vínculos. La operación se ha detenido. Un administrador debe revisar Program Files\\Argus Privileged\\setup y su directorio superior.",
++    "unsafeSetupPath": "El directorio temporal del instalador de PawnIO no superó la comprobación de propietario, permisos o vínculos. La operación se ha detenido. Un administrador debe revisar Program Files\\Qomra Privileged\\setup y su directorio superior.",
+     "notReady": "PawnIO no se está ejecutando correctamente. Los sensores del kernel permanecen apagados. Verifique el estado del controlador o los mensajes del sistema y vuelva a intentarlo.",
+     "deviceDisabled": "El dispositivo PawnIO está deshabilitado en Windows. Los sensores del kernel permanecen apagados. Habilite PawnIO en el Administrador de dispositivos e inténtelo nuevamente.",
+     "storeImageMissing": "Falta PawnIO.sys en el paquete de PawnIO del almacén de controladores de Windows. Siga la guía de solución de problemas para quitar el paquete dañado y vuelva a activar los sensores del kernel.",
 @@ -284,12 +285,12 @@
    },
    "admin": {
@@ -4499,7 +4958,7 @@ index 3cd8278f..b81cbdbd 100644
    }
  }
 diff --git a/locales/es-ES/settings.json b/locales/es-ES/settings.json
-index 059430cb..6a2105b2 100644
+index 059430cb..59c9b53c 100644
 --- a/locales/es-ES/settings.json
 +++ b/locales/es-ES/settings.json
 @@ -41,14 +41,14 @@
@@ -4582,7 +5041,7 @@ index 059430cb..6a2105b2 100644
      "state": {
        "busy": "Esperando permiso de administrador o trabajando en el servicio…",
        "checking": "Comprobando el estado del servicio…",
-@@ -213,8 +213,8 @@
+@@ -213,12 +213,12 @@
        "broken": "Dañado",
        "deletePending": "Eliminando"
      },
@@ -4593,6 +5052,11 @@ index 059430cb..6a2105b2 100644
      "install": {
        "title": "¿Habilitar el servicio privilegiado?",
        "body": "El servicio en segundo plano se inicia con Windows y permite a la cuenta actual de Windows, sin volver a pedir autorización:\n· finalizar, suspender o reanudar procesos de cualquier usuario, excepto los críticos del sistema, y cambiar su prioridad, núcleos de CPU y modo de eficiencia;\n· iniciar, detener y eliminar cualquier servicio de Windows y cambiar su tipo de inicio, incluidos los del software de seguridad y Windows Update;\n· cerrar cualquier conexión IPv4 TCP y consultar los archivos en uso, el tráfico de red y las lecturas y escrituras de disco de todos los procesos;\n· consultar, en modo de solo lectura, los datos SMART de los discos y los sensores del núcleo.\n\nOtros programas de esta cuenta también podrán invocar el servicio, lo que equivale a otorgar permisos parciales de administrador; instálelo solo en una cuenta personal. La instalación requiere permisos de administrador y puede desinstalarse en cualquier momento en Configuración.",
+-      "portableWarning": "Estás usando la versión portátil, que no tiene entrada de desinstalación en Windows. La instalación registra un servicio de inicio automático en Program Files\\Argus Privileged; desinstala el servicio o usa «Limpiar componentes del sistema» en Ajustes antes de eliminar este archivo. Para uso diario se recomienda el instalador.",
++      "portableWarning": "Estás usando la versión portátil, que no tiene entrada de desinstalación en Windows. La instalación registra un servicio de inicio automático en Program Files\\Qomra Privileged; desinstala el servicio o usa «Limpiar componentes del sistema» en Ajustes antes de eliminar este archivo. Para uso diario se recomienda el instalador.",
+       "action": "Instalar y habilitar"
+     },
+     "uninstall": {
 @@ -229,7 +229,7 @@
        "leadRestore": "Primero se restaura el Administrador de tareas de Windows y después se detiene y elimina el servicio en segundo plano.",
        "leadNative": "Se detiene y elimina el servicio en segundo plano.",
@@ -4747,7 +5211,7 @@ index 059430cb..6a2105b2 100644
        "windows": "Versión de Windows",
        "build": "Tipo de compilación",
        "installation": "Instalación",
-@@ -695,15 +699,15 @@
+@@ -695,18 +699,18 @@
    "administrator": {
      "title": "Ejecutar como administrador",
      "allow": "Permitir ejecutar como administrador",
@@ -4765,7 +5229,11 @@ index 059430cb..6a2105b2 100644
 +    "afterOnboarding": "Tras autorizar, puede continuar con la guía. Al finalizarla, Qomra se reinicia para aplicar los permisos seleccionados.",
      "portableConfirm": {
        "title": "¿Activar la ejecución como administrador en la versión portátil?",
-       "body": "Esto registra una tarea persistente en el Programador de tareas y guarda una copia protegida en Program Files\\Argus Privileged. La versión portátil no tiene entrada de desinstalación en Windows; desactívala o usa «Limpiar componentes del sistema» antes de mover o eliminar este archivo. Para uso diario se recomienda el instalador.",
+-      "body": "Esto registra una tarea persistente en el Programador de tareas y guarda una copia protegida en Program Files\\Argus Privileged. La versión portátil no tiene entrada de desinstalación en Windows; desactívala o usa «Limpiar componentes del sistema» antes de mover o eliminar este archivo. Para uso diario se recomienda el instalador.",
++      "body": "Esto registra una tarea persistente en el Programador de tareas y guarda una copia protegida en Program Files\\Qomra Privileged. La versión portátil no tiene entrada de desinstalación en Windows; desactívala o usa «Limpiar componentes del sistema» antes de mover o eliminar este archivo. Para uso diario se recomienda el instalador.",
+       "confirm": "Activar de todos modos"
+     }
+   },
 @@ -756,7 +760,7 @@
      },
      "client": {
@@ -5274,7 +5742,7 @@ index 73adedee..2e229b01 100644
    "ArgusCopyFailed": "La mise à jour du fichier programme n’est pas terminée. Code d’erreur : {code}. Réessayez ou quittez l’installateur.",
    "ArgusWrongArchArm64": "Cet installateur est destiné à Windows ARM64 et ne peut pas s’exécuter sur ce PC. Téléchargez l’installateur x64.",
 diff --git a/locales/fr-FR/native.json b/locales/fr-FR/native.json
-index 62842602..eaeb7bf4 100644
+index 62842602..d1e6d6d1 100644
 --- a/locales/fr-FR/native.json
 +++ b/locales/fr-FR/native.json
 @@ -1,14 +1,14 @@
@@ -5470,6 +5938,15 @@ index 62842602..eaeb7bf4 100644
      "download": "Impossible de télécharger le programme d’installation officiel de PawnIO. Vérifiez la connexion réseau ou installez PawnIO depuis son site officiel, puis réessayez.",
      "packageInvalid": "La taille ou la somme SHA-256 du programme d’installation de PawnIO ne correspond pas à la valeur attendue. L’installation a été arrêtée.",
      "signatureInvalid": "Windows n’a pas pu vérifier la signature du programme d’installation de PawnIO. L’installation a été arrêtée.",
+@@ -269,7 +270,7 @@
+     "legacyLayout": "Une ancienne version de PawnIO a été trouvée, mais son emplacement ou ses informations de désinstallation ne correspondent pas à l’installation officielle par défaut. La migration automatique a été arrêtée. Désinstallez l’ancienne version dans la gestion des applications Windows, puis installez la nouvelle depuis le site officiel de PawnIO.",
+     "driverInUse": "PawnIO ne peut pas s’arrêter pour le moment ou est toujours utilisé par une autre application. La mise à niveau a été arrêtée. Fermez les autres applications qui utilisent des capteurs matériels et réessayez ; si l’échec persiste, redémarrez Windows et réessayez.",
+     "writableDriverStore": "Le répertoire du magasin de pilotes Windows DriverStore\\FileRepository permet aux utilisateurs standard d’écrire. PawnIO n’a pas été activé. Demandez à un administrateur de restaurer les autorisations de ce répertoire, puis réessayez.",
+-    "unsafeSetupPath": "Le répertoire temporaire de l’installateur PawnIO n’a pas passé la vérification du propriétaire, des autorisations ou des liens. L’opération a été arrêtée. Un administrateur doit vérifier Program Files\\Argus Privileged\\setup et son dossier parent.",
++    "unsafeSetupPath": "Le répertoire temporaire de l’installateur PawnIO n’a pas passé la vérification du propriétaire, des autorisations ou des liens. L’opération a été arrêtée. Un administrateur doit vérifier Program Files\\Qomra Privileged\\setup et son dossier parent.",
+     "notReady": "PawnIO ne fonctionne pas correctement. Les capteurs du noyau restent éteints. Vérifiez l’état du pilote ou les messages système et réessayez.",
+     "deviceDisabled": "Le périphérique PawnIO est désactivé dans Windows. Les capteurs du noyau restent éteints. Activez PawnIO dans le Gestionnaire de périphériques et réessayez.",
+     "storeImageMissing": "PawnIO.sys manque dans le paquet PawnIO du magasin de pilotes Windows. Suivez le guide de dépannage pour supprimer le paquet endommagé, puis réactivez les capteurs du noyau.",
 @@ -284,12 +285,12 @@
    },
    "admin": {
@@ -5661,7 +6138,7 @@ index ab2e17dc..d776b6a0 100644
    }
  }
 diff --git a/locales/fr-FR/settings.json b/locales/fr-FR/settings.json
-index 0bd9d7ad..cfa147b7 100644
+index 0bd9d7ad..9e09ae88 100644
 --- a/locales/fr-FR/settings.json
 +++ b/locales/fr-FR/settings.json
 @@ -41,14 +41,14 @@
@@ -5744,7 +6221,7 @@ index 0bd9d7ad..cfa147b7 100644
      "state": {
        "busy": "En attente de l’autorisation de l’administrateur ou travail sur le service…",
        "checking": "Vérification de l’état du service…",
-@@ -213,8 +213,8 @@
+@@ -213,12 +213,12 @@
        "broken": "Endommagé",
        "deletePending": "Suppression en cours"
      },
@@ -5755,6 +6232,11 @@ index 0bd9d7ad..cfa147b7 100644
      "install": {
        "title": "Activer le service privilégié ?",
        "body": "Le service en arrière-plan démarre avec Windows et permet au compte Windows actuel, sans nouvelle autorisation, de :\n· terminer, suspendre ou reprendre les processus de tout utilisateur, sauf les processus système critiques, et modifier leur priorité, leurs cœurs du CPU et leur mode d’efficacité ;\n· démarrer, arrêter et supprimer tout service Windows et modifier son type de démarrage, y compris les services des logiciels de sécurité et de Windows Update ;\n· fermer toute connexion IPv4 TCP et consulter les fichiers utilisés, le trafic réseau et les lectures et écritures disque de tous les processus ;\n· consulter, en lecture seule, les données SMART des disques et les capteurs du noyau.\n\nLes autres programmes exécutés sous ce compte peuvent également appeler ce service, ce qui confère des droits d’administrateur partiels ; ne l’installez que sur un compte personnel. L’installation requiert une autorisation d’administrateur et peut être désinstallée à tout moment dans les paramètres.",
+-      "portableWarning": "Vous utilisez la version portable, sans entrée de désinstallation Windows. L’installation enregistre un service à démarrage automatique dans Program Files\\Argus Privileged ; désinstallez le service ou utilisez « Nettoyer les composants système » dans les paramètres avant de supprimer ce fichier. L’installeur est recommandé au quotidien.",
++      "portableWarning": "Vous utilisez la version portable, sans entrée de désinstallation Windows. L’installation enregistre un service à démarrage automatique dans Program Files\\Qomra Privileged ; désinstallez le service ou utilisez « Nettoyer les composants système » dans les paramètres avant de supprimer ce fichier. L’installeur est recommandé au quotidien.",
+       "action": "Installer et activer"
+     },
+     "uninstall": {
 @@ -229,7 +229,7 @@
        "leadRestore": "Le Gestionnaire des tâches Windows est d’abord restauré, puis le service en arrière-plan est arrêté et supprimé.",
        "leadNative": "Le service en arrière-plan est arrêté et supprimé.",
@@ -5909,7 +6391,7 @@ index 0bd9d7ad..cfa147b7 100644
        "windows": "Version de Windows",
        "build": "Type de compilation",
        "installation": "Installation",
-@@ -695,15 +699,15 @@
+@@ -695,18 +699,18 @@
    "administrator": {
      "title": "Exécuter en tant qu’administrateur",
      "allow": "Autoriser l’exécution en tant qu’administrateur",
@@ -5927,7 +6409,11 @@ index 0bd9d7ad..cfa147b7 100644
 +    "afterOnboarding": "Après l’autorisation, vous pouvez poursuivre le guide. Qomra redémarre avec les droits choisis à la fin du guide.",
      "portableConfirm": {
        "title": "Activer l’exécution en tant qu’administrateur dans la version portable ?",
-       "body": "Cela enregistre une tâche persistante dans le Planificateur de tâches et conserve une copie protégée dans Program Files\\Argus Privileged. La version portable n’a pas d’entrée de désinstallation ; désactivez cette option ou utilisez « Nettoyer les composants système » avant de déplacer ou supprimer ce fichier. L’installeur est recommandé au quotidien.",
+-      "body": "Cela enregistre une tâche persistante dans le Planificateur de tâches et conserve une copie protégée dans Program Files\\Argus Privileged. La version portable n’a pas d’entrée de désinstallation ; désactivez cette option ou utilisez « Nettoyer les composants système » avant de déplacer ou supprimer ce fichier. L’installeur est recommandé au quotidien.",
++      "body": "Cela enregistre une tâche persistante dans le Planificateur de tâches et conserve une copie protégée dans Program Files\\Qomra Privileged. La version portable n’a pas d’entrée de désinstallation ; désactivez cette option ou utilisez « Nettoyer les composants système » avant de déplacer ou supprimer ce fichier. L’installeur est recommandé au quotidien.",
+       "confirm": "Activer quand même"
+     }
+   },
 @@ -756,7 +760,7 @@
      },
      "client": {
@@ -6427,7 +6913,7 @@ index 44990e7d..47621dfc 100644
    "ArgusCopyFailed": "עדכון קובץ התוכנית לא הושלם. קוד שגיאה: {code}. ניתן לנסות שוב או לצאת מההתקנה.",
    "ArgusWrongArchArm64": "תוכנית התקנה זו מיועדת ל-Windows ARM64 ואינה יכולה לפעול במחשב זה. יש להוריד את תוכנית ההתקנה עבור x64.",
 diff --git a/locales/he-IL/native.json b/locales/he-IL/native.json
-index 9e0cbd1f..d80f2b79 100644
+index 9e0cbd1f..292f634b 100644
 --- a/locales/he-IL/native.json
 +++ b/locales/he-IL/native.json
 @@ -1,14 +1,14 @@
@@ -6609,6 +7095,15 @@ index 9e0cbd1f..d80f2b79 100644
      "download": "לא ניתן היה להוריד את תוכנית ההתקנה הרשמית של PawnIO. יש לבדוק את החיבור לרשת, או להתקין אותה מאתר PawnIO ולנסות שוב.",
      "packageInvalid": "הגודל או ה-SHA-256 של תוכנית ההתקנה של PawnIO אינם תואמים. ההתקנה הופסקה.",
      "signatureInvalid": "Windows לא הצליח לאמת את החתימה של תוכנית ההתקנה של PawnIO. ההתקנה הופסקה.",
+@@ -269,7 +270,7 @@
+     "legacyLayout": "נמצא מנהל התקן ישן של PawnIO, אך המיקום או פרטי הסרת ההתקנה שלו אינם תואמים להתקנת ברירת המחדל הרשמית. ההעברה האוטומטית הופסקה. יש להסיר את הגרסה הישנה דרך \"אפליקציות\" ב-Windows, ולאחר מכן להתקין את הגרסה האחרונה מאתר PawnIO.",
+     "driverInUse": "לא ניתן לעצור את PawnIO כעת, או שאפליקציה אחרת עדיין משתמשת בו. השדרוג הופסק. יש לסגור אפליקציות אחרות שמשתמשות בחיישני חומרה ולנסות שוב; אם הבעיה נמשכת, יש להפעיל מחדש את Windows ולנסות שוב.",
+     "writableDriverStore": "תיקיית מאגר מנהלי ההתקנים של Windows (DriverStore\\FileRepository) מאפשרת למשתמשים רגילים לכתוב בה. PawnIO לא הופעל. יש לבקש ממנהל מערכת לשחזר את ההרשאות של תיקייה זו, ולנסות שוב.",
+-    "unsafeSetupPath": "תיקיית ההכנה של תוכנית ההתקנה של PawnIO נכשלה בבדיקת הבעלות, ההרשאות או הקישורים. הפעולה הופסקה. יש לבקש ממנהל מערכת לבדוק את Program Files\\Argus Privileged\\setup ואת תיקיית האב שלה.",
++    "unsafeSetupPath": "תיקיית ההכנה של תוכנית ההתקנה של PawnIO נכשלה בבדיקת הבעלות, ההרשאות או הקישורים. הפעולה הופסקה. יש לבקש ממנהל מערכת לבדוק את Program Files\\Qomra Privileged\\setup ואת תיקיית האב שלה.",
+     "notReady": "PawnIO אינו פועל כראוי. חיישני ליבת המערכת נשארים כבויים. יש לבדוק את מצב מנהל ההתקן או את הודעות המערכת ולנסות שוב.",
+     "deviceDisabled": "ההתקן PawnIO מושבת ב-Windows. חיישני ליבת המערכת נשארים כבויים. יש להפעיל את PawnIO במנהל ההתקנים ולנסות שוב.",
+     "storeImageMissing": "הקובץ PawnIO.sys חסר בחבילת PawnIO במאגר מנהלי ההתקנים של Windows. יש להסיר את החבילה הפגומה לפי המדריך לפתרון בעיות ולהפעיל שוב את חיישני הליבה.",
 @@ -284,12 +285,12 @@
    },
    "admin": {
@@ -6800,7 +7295,7 @@ index 5299cdb3..c0f03bb0 100644
    }
  }
 diff --git a/locales/he-IL/settings.json b/locales/he-IL/settings.json
-index 05870203..0dcefce9 100644
+index 05870203..a5e817a4 100644
 --- a/locales/he-IL/settings.json
 +++ b/locales/he-IL/settings.json
 @@ -41,14 +41,14 @@
@@ -6883,7 +7378,7 @@ index 05870203..0dcefce9 100644
      "state": {
        "busy": "ממתין להרשאת מנהל מערכת או מטפל בשירות…",
        "checking": "בודק את מצב השירות…",
-@@ -213,8 +213,8 @@
+@@ -213,23 +213,23 @@
        "broken": "פגום",
        "deletePending": "בהסרה"
      },
@@ -6894,7 +7389,9 @@ index 05870203..0dcefce9 100644
      "install": {
        "title": "להפעיל את השירות בעל ההרשאות?",
        "body": "שירות הרקע מופעל עם Windows ומאפשר לחשבון Windows הנוכחי, ללא בקשת הרשאה נוספת:\n· לסיים, להשהות או לחדש תהליכים של כל משתמש (למעט תהליכי מערכת קריטיים) ולשנות את העדיפות, ליבות ה-CPU ומצב היעילות שלהם;\n· להפעיל, לעצור ולמחוק כל שירות Windows ולשנות את סוג האתחול שלו, כולל שירותים של תוכנות אבטחה ושל Windows Update;\n· לסגור כל חיבור TCP ב-IPv4, ולראות את נעילות הקבצים, תעבורת הרשת וקריאות וכתיבות הדיסק של כל תהליך;\n· לשאול, לקריאה בלבד, על נתוני SMART של הדיסקים ועל חיישני הליבה.\n\nתוכנות אחרות תחת חשבון זה יכולות גם הן לקרוא לשירות, דבר השקול להרשאות מנהל חלקיות; יש להתקין רק בחשבון אישי. ההתקנה דורשת הרשאת מנהל וניתנת להסרה בכל עת בהגדרות.",
-@@ -223,13 +223,13 @@
+-      "portableWarning": "זוהי הגרסה הניידת ואין לה רשומת הסרה ב-Windows. ההתקנה רושמת שירות בהפעלה אוטומטית תחת Program Files\\Argus Privileged; לפני מחיקת הקובץ הסירו את השירות או השתמשו ב\"ניקוי רכיבי מערכת\" בהגדרות. לשימוש יומיומי מומלץ לעבור לגרסה המותקנת.",
++      "portableWarning": "זוהי הגרסה הניידת ואין לה רשומת הסרה ב-Windows. ההתקנה רושמת שירות בהפעלה אוטומטית תחת Program Files\\Qomra Privileged; לפני מחיקת הקובץ הסירו את השירות או השתמשו ב\"ניקוי רכיבי מערכת\" בהגדרות. לשימוש יומיומי מומלץ לעבור לגרסה המותקנת.",
+       "action": "התקן והפעל"
      },
      "uninstall": {
        "title": "להסיר את התקנת השירות בעל ההרשאות?",
@@ -7061,7 +7558,7 @@ index 05870203..0dcefce9 100644
        "windows": "גרסת Windows",
        "build": "סוג הגרסה",
        "installation": "התקנה",
-@@ -695,15 +699,15 @@
+@@ -695,18 +699,18 @@
    "administrator": {
      "title": "הפעל כמנהל מערכת",
      "allow": "אפשר הפעלה כמנהל מערכת",
@@ -7079,7 +7576,11 @@ index 05870203..0dcefce9 100644
 +    "afterOnboarding": "לאחר מתן ההרשאה ניתן להמשיך בהגדרה. בסיום ההגדרה, Qomra יופעל מחדש עם ההרשאות שנבחרו.",
      "portableConfirm": {
        "title": "להפעיל הרצה כמנהל בגרסה הניידת?",
-       "body": "פעולה זו רושמת משימה מתמידה במתזמן המשימות ושומרת עותק מוגן תחת Program Files\\Argus Privileged. לגרסה הניידת אין רשומת הסרה; כבו אפשרות זו או השתמשו ב\"ניקוי רכיבי מערכת\" לפני העברה או מחיקה של הקובץ. לשימוש יומיומי מומלץ לעבור לגרסה המותקנת.",
+-      "body": "פעולה זו רושמת משימה מתמידה במתזמן המשימות ושומרת עותק מוגן תחת Program Files\\Argus Privileged. לגרסה הניידת אין רשומת הסרה; כבו אפשרות זו או השתמשו ב\"ניקוי רכיבי מערכת\" לפני העברה או מחיקה של הקובץ. לשימוש יומיומי מומלץ לעבור לגרסה המותקנת.",
++      "body": "פעולה זו רושמת משימה מתמידה במתזמן המשימות ושומרת עותק מוגן תחת Program Files\\Qomra Privileged. לגרסה הניידת אין רשומת הסרה; כבו אפשרות זו או השתמשו ב\"ניקוי רכיבי מערכת\" לפני העברה או מחיקה של הקובץ. לשימוש יומיומי מומלץ לעבור לגרסה המותקנת.",
+       "confirm": "הפעל בכל זאת"
+     }
+   },
 @@ -756,7 +760,7 @@
      },
      "client": {
@@ -7570,7 +8071,7 @@ index 006d84d2..9f4b098a 100644
    "ArgusCopyFailed": "プログラム ファイルの更新が完了しませんでした。エラー コード：{code}。再試行するか、インストーラーを終了してください。",
    "ArgusWrongArchArm64": "このインストーラーは Windows ARM64 用であり、この PC では実行できません。x64 版のインストーラーを使用してください。",
 diff --git a/locales/ja-JP/native.json b/locales/ja-JP/native.json
-index b4fd445b..0c7e33a9 100644
+index b4fd445b..ee4c547a 100644
 --- a/locales/ja-JP/native.json
 +++ b/locales/ja-JP/native.json
 @@ -1,14 +1,14 @@
@@ -7761,6 +8262,15 @@ index b4fd445b..0c7e33a9 100644
      "download": "PawnIO公式インストーラーをダウンロードできませんでした。ネットワーク接続を確認するか、PawnIO Web サイトからインストールして再試行してください。",
      "packageInvalid": "PawnIO インストーラーのサイズまたは SHA-256 チェックサムが一致しないため、インストールを停止しました。",
      "signatureInvalid": "Windows は PawnIO インストーラーの署名を検証できませんでした。インストールが中止されました。",
+@@ -267,7 +268,7 @@
+     "legacyLayout": "古い PawnIO が見つかりましたが、インストール先またはアンインストール情報が公式の既定値と一致しないため、自動移行を停止しました。Windows のアプリ管理から旧版をアンインストールし、PawnIO 公式サイトから新版をインストールしてください。",
+     "driverInUse": "PawnIO を停止できないか、他のプログラムが使用中のため、アップグレードを停止しました。ハードウェア センサーを使用する他のプログラムを終了して再試行してください。それでも失敗する場合は、Windows を再起動して再試行してください。",
+     "writableDriverStore": "Windows ドライバー ストア ディレクトリ DriverStore\\FileRepository では、標準ユーザーが書き込みを行うことができます。PawnIO が有効になっていませんでした。管理者にこのディレクトリのアクセス許可を復元するよう依頼してから、再試行してください。",
+-    "unsafeSetupPath": "PawnIO インストーラーの一時ディレクトリが、所有者、権限、リンクの検証に失敗したため、操作を停止しました。管理者が Program Files\\Argus Privileged\\setup と親ディレクトリを確認してください。",
++    "unsafeSetupPath": "PawnIO インストーラーの一時ディレクトリが、所有者、権限、リンクの検証に失敗したため、操作を停止しました。管理者が Program Files\\Qomra Privileged\\setup と親ディレクトリを確認してください。",
+     "notReady": "PawnIOが正常に動作しません。カーネル センサーはオフのままです。ドライバーのステータスまたはシステム メッセージを確認して、再試行してください。",
+     "deviceDisabled": "Windows では PawnIO デバイスが無効になっています。カーネル センサーはオフのままです。デバイス マネージャーで PawnIO を有効にして、もう一度試してください。",
+     "storeImageMissing": "Windows のドライバー ストアにある PawnIO パッケージに PawnIO.sys がありません。トラブルシューティング ガイドに従って破損したパッケージを削除し、カーネルセンサーを再度有効にしてください。",
 @@ -282,12 +283,12 @@
    },
    "admin": {
@@ -8659,7 +9169,7 @@ index 32c30801..a7e04f1c 100644
    "ArgusCopyFailed": "프로그램 파일 업데이트를 완료하지 못했습니다. 오류 코드: {code}. 다시 시도하거나 설치 프로그램을 종료하세요.",
    "ArgusWrongArchArm64": "이 설치 프로그램은 Windows ARM64용이며 이 PC에서 실행할 수 없습니다. x64 설치 프로그램을 다운로드하세요.",
 diff --git a/locales/ko-KR/native.json b/locales/ko-KR/native.json
-index 1cbbc255..76209aee 100644
+index 1cbbc255..b0cd90e7 100644
 --- a/locales/ko-KR/native.json
 +++ b/locales/ko-KR/native.json
 @@ -1,14 +1,14 @@
@@ -8841,6 +9351,15 @@ index 1cbbc255..76209aee 100644
      "download": "PawnIO 공식 설치 프로그램을 다운로드하지 못했습니다. 네트워크 연결을 확인하거나 PawnIO 공식 웹 사이트에서 설치한 뒤 다시 시도하세요.",
      "packageInvalid": "PawnIO 설치 프로그램의 크기 또는 SHA-256 해시가 일치하지 않아 설치를 중단했습니다.",
      "signatureInvalid": "Windows에서 PawnIO 설치 프로그램의 서명을 검증하지 못해 설치를 중단했습니다.",
+@@ -265,7 +266,7 @@
+     "legacyLayout": "구버전 PawnIO 드라이버를 찾았지만 설치 위치나 제거 정보가 공식 설치의 기본 설정과 달라 자동으로 전환할 수 없습니다. Windows의 앱 설정에서 구버전을 제거한 뒤 PawnIO 공식 웹 사이트에서 최신 버전을 설치하세요.",
+     "driverInUse": "지금 PawnIO를 중지할 수 없거나 다른 앱에서 사용 중이어서 업그레이드를 중단했습니다. 하드웨어 센서를 사용하는 다른 앱을 종료하고 다시 시도하세요. 그래도 실패하면 Windows를 다시 시작한 뒤 시도하세요.",
+     "writableDriverStore": "표준 사용자가 Windows 드라이버 저장소의 DriverStore\\FileRepository 폴더에 파일을 쓸 수 있어 PawnIO를 켜지 않았습니다. 관리자에게 이 폴더의 권한을 복원해 달라고 요청한 뒤 다시 시도하세요.",
+-    "unsafeSetupPath": "PawnIO 설치용 임시 폴더의 소유자, 권한 또는 링크가 보안 검사를 통과하지 못해 작업을 중단했습니다. 관리자에게 Program Files\\Argus Privileged\\setup 폴더와 그 상위 폴더를 확인해 달라고 요청하세요.",
++    "unsafeSetupPath": "PawnIO 설치용 임시 폴더의 소유자, 권한 또는 링크가 보안 검사를 통과하지 못해 작업을 중단했습니다. 관리자에게 Program Files\\Qomra Privileged\\setup 폴더와 그 상위 폴더를 확인해 달라고 요청하세요.",
+     "notReady": "PawnIO가 정상적으로 실행되지 않아 커널 센서가 꺼진 상태입니다. 드라이버 상태나 시스템 메시지를 확인한 뒤 다시 시도하세요.",
+     "deviceDisabled": "Windows에서 PawnIO 장치가 사용 안 함으로 설정되어 있어 커널 센서가 꺼진 상태입니다. 장치 관리자에서 PawnIO를 사용하도록 설정한 뒤 다시 시도하세요.",
+     "storeImageMissing": "Windows 드라이버 저장소의 PawnIO 패키지에 PawnIO.sys가 없습니다. 문제 해결 가이드에 따라 손상된 패키지를 제거한 후 커널 센서를 다시 켜세요.",
 @@ -280,12 +281,12 @@
    },
    "admin": {
@@ -9788,7 +10307,7 @@ index 70478e48..aa559fa0 100644
    "ArgusCopyFailed": "A atualização dos arquivos do programa não foi concluída. Código de erro: {code}. Tente novamente ou saia do instalador.",
    "ArgusWrongArchArm64": "Este instalador é para Windows ARM64 e não pode ser executado neste PC. Baixe o instalador x64.",
 diff --git a/locales/pt-BR/native.json b/locales/pt-BR/native.json
-index 0937032f..e5d59e16 100644
+index 0937032f..7088344b 100644
 --- a/locales/pt-BR/native.json
 +++ b/locales/pt-BR/native.json
 @@ -1,14 +1,14 @@
@@ -9970,6 +10489,15 @@ index 0937032f..e5d59e16 100644
      "download": "Não foi possível baixar o instalador oficial do PawnIO. Verifique a conexão de rede ou instale-o pelo site oficial do PawnIO e tente novamente.",
      "packageInvalid": "O tamanho ou a soma SHA-256 do instalador do PawnIO não correspondeu ao esperado. A instalação foi interrompida.",
      "signatureInvalid": "O Windows não conseguiu verificar a assinatura do instalador do PawnIO. A instalação foi interrompida.",
+@@ -269,7 +270,7 @@
+     "legacyLayout": "Foi encontrado um driver PawnIO antigo, mas o local ou as informações de desinstalação não correspondem à instalação oficial padrão. A migração automática foi interrompida. Desinstale a versão antiga nos Aplicativos do Windows e instale a versão mais recente pelo site oficial do PawnIO.",
+     "driverInUse": "O PawnIO não pode ser interrompido no momento ou ainda está em uso por outro aplicativo. A atualização foi interrompida. Feche outros aplicativos que usam sensores de hardware e tente novamente; se continuar falhando, reinicie o Windows e tente novamente.",
+     "writableDriverStore": "O diretório do repositório de drivers do Windows DriverStore\\FileRepository permite gravação por usuários padrão. O PawnIO não foi ativado. Peça a um administrador para restaurar as permissões deste diretório e tente novamente.",
+-    "unsafeSetupPath": "O diretório temporário do instalador do PawnIO falhou na verificação de proprietário, permissões ou links. A operação foi interrompida. Peça a um administrador para verificar Program Files\\Argus Privileged\\setup e sua pasta pai.",
++    "unsafeSetupPath": "O diretório temporário do instalador do PawnIO falhou na verificação de proprietário, permissões ou links. A operação foi interrompida. Peça a um administrador para verificar Program Files\\Qomra Privileged\\setup e sua pasta pai.",
+     "notReady": "O PawnIO não está em execução corretamente. Os sensores do kernel permanecem desativados. Verifique o status do driver ou as mensagens do sistema e tente novamente.",
+     "deviceDisabled": "O dispositivo PawnIO está desabilitado no Windows. Os sensores do kernel permanecem desativados. Habilite o PawnIO no Gerenciador de Dispositivos e tente novamente.",
+     "storeImageMissing": "O pacote do PawnIO no repositório de drivers do Windows está sem o arquivo PawnIO.sys. Siga o guia de solução de problemas para remover o pacote danificado e reative os sensores do kernel.",
 @@ -284,12 +285,12 @@
    },
    "admin": {
@@ -10168,7 +10696,7 @@ index 6e531ce6..25b838b1 100644
    }
  }
 diff --git a/locales/pt-BR/settings.json b/locales/pt-BR/settings.json
-index 6957488d..d7ff4d20 100644
+index 6957488d..9a37b571 100644
 --- a/locales/pt-BR/settings.json
 +++ b/locales/pt-BR/settings.json
 @@ -41,14 +41,14 @@
@@ -10251,7 +10779,7 @@ index 6957488d..d7ff4d20 100644
      "state": {
        "busy": "Aguardando permissão de administrador ou processando o serviço…",
        "checking": "Verificando status do serviço…",
-@@ -213,8 +213,8 @@
+@@ -213,12 +213,12 @@
        "broken": "Danificado",
        "deletePending": "Removendo"
      },
@@ -10262,6 +10790,11 @@ index 6957488d..d7ff4d20 100644
      "install": {
        "title": "Ativar o serviço privilegiado?",
        "body": "O serviço em segundo plano inicia com o Windows e permite que a conta atual do Windows, sem pedir permissão novamente, possa:\n· encerrar, suspender ou retomar processos de qualquer usuário (exceto processos críticos do sistema) e alterar sua prioridade, núcleos da CPU e modo de eficiência;\n· iniciar, parar e excluir qualquer serviço do Windows e alterar seu tipo de inicialização, incluindo serviços de software de segurança e do Windows Update;\n· encerrar qualquer conexão IPv4 TCP e consultar arquivos em uso, tráfego de rede e leituras e gravações em disco de todos os processos;\n· consultar, somente para leitura, dados SMART dos discos e dos sensores do kernel.\n\nOutros programas nesta conta também podem chamar o serviço, concedendo parte dos direitos de administrador; instale apenas em uma conta pessoal. A instalação exige permissão de administrador e pode ser desinstalada a qualquer momento em Configurações.",
+-      "portableWarning": "Você está usando a versão portátil, que não tem entrada de desinstalação no Windows. A instalação registra um serviço de início automático em Program Files\\Argus Privileged; desinstale o serviço ou use “Limpar componentes do sistema” nas configurações antes de excluir este arquivo. O instalador é recomendado para uso diário.",
++      "portableWarning": "Você está usando a versão portátil, que não tem entrada de desinstalação no Windows. A instalação registra um serviço de início automático em Program Files\\Qomra Privileged; desinstale o serviço ou use “Limpar componentes do sistema” nas configurações antes de excluir este arquivo. O instalador é recomendado para uso diário.",
+       "action": "Instalar e ativar"
+     },
+     "uninstall": {
 @@ -229,7 +229,7 @@
        "leadRestore": "O Gerenciador de Tarefas do Windows será restaurado primeiro e, em seguida, o serviço em segundo plano será parado e removido.",
        "leadNative": "O serviço em segundo plano será parado e removido.",
@@ -10431,7 +10964,7 @@ index 6957488d..d7ff4d20 100644
        "windows": "Versão do Windows",
        "build": "Tipo de compilação",
        "installation": "Instalação",
-@@ -695,15 +699,15 @@
+@@ -695,18 +699,18 @@
    "administrator": {
      "title": "Executar como administrador",
      "allow": "Permitir execução como administrador",
@@ -10449,7 +10982,11 @@ index 6957488d..d7ff4d20 100644
 +    "afterOnboarding": "Após autorizar, continue o guia de boas-vindas. O Qomra será reiniciado com as permissões selecionadas ao final.",
      "portableConfirm": {
        "title": "Ativar execução como administrador na versão portátil?",
-       "body": "Isso registra uma tarefa persistente no Agendador de Tarefas e mantém uma cópia protegida em Program Files\\Argus Privileged. A versão portátil não tem entrada de desinstalação; desative esta opção ou use “Limpar componentes do sistema” antes de mover ou excluir este arquivo. O instalador é recomendado para uso diário.",
+-      "body": "Isso registra uma tarefa persistente no Agendador de Tarefas e mantém uma cópia protegida em Program Files\\Argus Privileged. A versão portátil não tem entrada de desinstalação; desative esta opção ou use “Limpar componentes do sistema” antes de mover ou excluir este arquivo. O instalador é recomendado para uso diário.",
++      "body": "Isso registra uma tarefa persistente no Agendador de Tarefas e mantém uma cópia protegida em Program Files\\Qomra Privileged. A versão portátil não tem entrada de desinstalação; desative esta opção ou use “Limpar componentes do sistema” antes de mover ou excluir este arquivo. O instalador é recomendado para uso diário.",
+       "confirm": "Ativar mesmo assim"
+     }
+   },
 @@ -756,7 +760,7 @@
      },
      "client": {
@@ -10957,7 +11494,7 @@ index ca977e9d..73085467 100644
    "ArgusCopyFailed": "Обновление файла программы не завершено. Код ошибки: {code}. Повторите попытку или выйдите из установщика.",
    "ArgusWrongArchArm64": "Этот установщик предназначен для Windows ARM64 и не может быть запущен на этом ПК. Загрузите установщик для x64.",
 diff --git a/locales/ru-RU/native.json b/locales/ru-RU/native.json
-index d79c1c93..4523add1 100644
+index d79c1c93..ddf5ffa3 100644
 --- a/locales/ru-RU/native.json
 +++ b/locales/ru-RU/native.json
 @@ -1,14 +1,14 @@
@@ -11139,6 +11676,15 @@ index d79c1c93..4523add1 100644
      "download": "Не удалось загрузить официальный установщик PawnIO. Проверьте сетевое подключение или установите его с сайта PawnIO и повторите попытку.",
      "packageInvalid": "Размер или контрольная сумма SHA-256 установщика PawnIO не совпадает с ожидаемым значением. Установка остановлена.",
      "signatureInvalid": "Windows не удалось проверить подпись установщика PawnIO. Установка была остановлена.",
+@@ -275,7 +276,7 @@
+     "legacyLayout": "Обнаружена старая версия PawnIO, но её расположение или сведения об удалении не соответствуют стандартной официальной установке. Автоматический перенос остановлен. Удалите старую версию через управление приложениями Windows и установите новую с официального сайта PawnIO.",
+     "driverInUse": "Драйвер PawnIO нельзя остановить прямо сейчас или он всё ещё используется другим приложением. Обновление остановлено. Закройте другие приложения, использующие аппаратные датчики, и повторите попытку; если это по-прежнему не удаётся, перезапустите Windows и повторите попытку.",
+     "writableDriverStore": "Папка хранилища драйверов Windows DriverStore\\FileRepository доступна для записи обычным пользователям. Включение PawnIO остановлено. Попросите администратора восстановить права доступа к папке и повторите попытку.",
+-    "unsafeSetupPath": "Временная папка установщика PawnIO не прошла проверку владельца, разрешений или ссылок. Операция остановлена. Попросите администратора проверить Program Files\\Argus Privileged\\setup и родительскую папку.",
++    "unsafeSetupPath": "Временная папка установщика PawnIO не прошла проверку владельца, разрешений или ссылок. Операция остановлена. Попросите администратора проверить Program Files\\Qomra Privileged\\setup и родительскую папку.",
+     "notReady": "PawnIO работает неправильно. Датчики ядра остаются выключенными. Проверьте состояние драйвера или системные сообщения и повторите попытку.",
+     "deviceDisabled": "Устройство PawnIO отключено в Windows. Датчики ядра остаются выключенными. Включите PawnIO в диспетчере устройств и повторите попытку.",
+     "storeImageMissing": "В пакете PawnIO в хранилище драйверов Windows отсутствует PawnIO.sys. Удалите повреждённый пакет по инструкции по устранению неполадок и снова включите датчики ядра.",
 @@ -290,12 +291,12 @@
    },
    "admin": {
@@ -11331,7 +11877,7 @@ index 72915dd6..26951533 100644
    }
  }
 diff --git a/locales/ru-RU/settings.json b/locales/ru-RU/settings.json
-index 8d16bea4..a18d544c 100644
+index 8d16bea4..a47f342f 100644
 --- a/locales/ru-RU/settings.json
 +++ b/locales/ru-RU/settings.json
 @@ -41,14 +41,14 @@
@@ -11414,7 +11960,7 @@ index 8d16bea4..a18d544c 100644
      "state": {
        "busy": "Ожидание разрешения администратора или выполнение операции со службой…",
        "checking": "Проверка состояния службы…",
-@@ -213,8 +213,8 @@
+@@ -213,12 +213,12 @@
        "broken": "Повреждена",
        "deletePending": "Удаляется"
      },
@@ -11425,6 +11971,11 @@ index 8d16bea4..a18d544c 100644
      "install": {
        "title": "Включить привилегированную службу?",
        "body": "Фоновая служба запускается вместе с Windows, и текущая учётная запись Windows сможет без повторного разрешения:\n· завершать, приостанавливать и возобновлять процессы любых пользователей, кроме критических системных процессов, и менять их приоритет, ядра CPU и режим эффективности;\n· запускать, останавливать и удалять любые службы Windows и менять тип их запуска, включая службы защитного ПО и Центра обновления Windows;\n· закрывать любые TCP-соединения IPv4, проверять занятые файлы, сетевой трафик, чтение и запись на диск у всех процессов;\n· запрашивать данные SMART дисков и датчиков ядра только для чтения.\n\nДругие программы в этой учётной записи также смогут обращаться к службе, что даёт часть прав администратора; устанавливайте её только в личной учётной записи. Установка требует прав администратора, службу можно удалить в любой момент в параметрах.",
+-      "portableWarning": "Вы используете портативную версию без записи удаления в Windows. Установка зарегистрирует службу автозапуска в Program Files\\Argus Privileged; перед удалением файла обязательно удалите службу или используйте «Очистить системные компоненты» в настройках. Для повседневной работы лучше установить обычную версию.",
++      "portableWarning": "Вы используете портативную версию без записи удаления в Windows. Установка зарегистрирует службу автозапуска в Program Files\\Qomra Privileged; перед удалением файла обязательно удалите службу или используйте «Очистить системные компоненты» в настройках. Для повседневной работы лучше установить обычную версию.",
+       "action": "Установить и включить"
+     },
+     "uninstall": {
 @@ -229,7 +229,7 @@
        "leadRestore": "Сначала восстанавливается Диспетчер задач Windows, затем останавливается и удаляется фоновая служба.",
        "leadNative": "Фоновая служба останавливается и удаляется.",
@@ -11570,7 +12121,7 @@ index 8d16bea4..a18d544c 100644
        "windows": "Версия Windows",
        "build": "Тип сборки",
        "installation": "Установка",
-@@ -702,15 +706,15 @@
+@@ -702,18 +706,18 @@
    "administrator": {
      "title": "Запустить от имени администратора",
      "allow": "Разрешить запуск от имени администратора",
@@ -11588,7 +12139,11 @@ index 8d16bea4..a18d544c 100644
 +    "afterOnboarding": "После разрешения можно продолжить настройку. В конце руководства Qomra перезапустится с выбранными правами.",
      "portableConfirm": {
        "title": "Включить запуск от имени администратора в портативной версии?",
-       "body": "Будет зарегистрирована постоянная задача в Планировщике заданий и сохранена защищённая копия в Program Files\\Argus Privileged. В портативной версии нет записи удаления; отключите параметр или используйте «Очистить системные компоненты» перед перемещением или удалением файла. Для повседневной работы лучше установить обычную версию.",
+-      "body": "Будет зарегистрирована постоянная задача в Планировщике заданий и сохранена защищённая копия в Program Files\\Argus Privileged. В портативной версии нет записи удаления; отключите параметр или используйте «Очистить системные компоненты» перед перемещением или удалением файла. Для повседневной работы лучше установить обычную версию.",
++      "body": "Будет зарегистрирована постоянная задача в Планировщике заданий и сохранена защищённая копия в Program Files\\Qomra Privileged. В портативной версии нет записи удаления; отключите параметр или используйте «Очистить системные компоненты» перед перемещением или удалением файла. Для повседневной работы лучше установить обычную версию.",
+       "confirm": "Всё равно включить"
+     }
+   },
 @@ -764,7 +768,7 @@
      },
      "client": {
@@ -12099,7 +12654,7 @@ index b3e97f33..4fddcbd5 100644
    "ArgusCopyFailed": "Program dosyası güncellemesi tamamlanmadı. Hata kodu: {code}. Yeniden deneyin veya kurulumdan çıkın.",
    "ArgusWrongArchArm64": "Bu yükleyici Windows ARM64 içindir ve bu bilgisayarda çalışamaz. Bunun yerine x64 yükleyicisini indirin.",
 diff --git a/locales/tr-TR/native.json b/locales/tr-TR/native.json
-index 44af6c9d..8bcaa69c 100644
+index 44af6c9d..09398c78 100644
 --- a/locales/tr-TR/native.json
 +++ b/locales/tr-TR/native.json
 @@ -1,14 +1,14 @@
@@ -12281,6 +12836,15 @@ index 44af6c9d..8bcaa69c 100644
      "download": "Resmi PawnIO yükleyicisi indirilemedi. Ağ bağlantısını denetleyin ya da PawnIO web sitesinden yükleyip tekrar deneyin.",
      "packageInvalid": "PawnIO yükleyicisinin boyutu veya SHA-256 değeri eşleşmedi. Yükleme durduruldu.",
      "signatureInvalid": "Windows, PawnIO yükleyicisinin imzasını doğrulayamadı. Yükleme durduruldu.",
+@@ -268,7 +269,7 @@
+     "legacyLayout": "Eski bir PawnIO sürücüsü bulundu ancak konumu veya kaldırma bilgileri resmi varsayılan kurulumla eşleşmiyor. Otomatik geçiş durduruldu. Eski sürümü Windows Uygulamalar'dan kaldırın, ardından PawnIO web sitesinden en son sürümü yükleyin.",
+     "driverInUse": "PawnIO şu anda durdurulamıyor veya başka bir uygulama tarafından hâlâ kullanılıyor. Yükseltme durduruldu. Donanım sensörlerini kullanan diğer uygulamaları kapatıp yeniden deneyin; yine başarısız olursa Windows'u yeniden başlatıp yeniden deneyin.",
+     "writableDriverStore": "Windows sürücü deposu dizini DriverStore\\FileRepository, standart kullanıcıların yazmasına izin veriyor. PawnIO etkinleştirilmedi. Bir yöneticiden bu dizinin izinlerini geri yüklemesini isteyip tekrar deneyin.",
+-    "unsafeSetupPath": "PawnIO yükleyicisinin hazırlık dizini sahiplik, izin veya bağlantı denetiminden geçemedi. İşlem durduruldu. Bir yöneticiden Program Files\\Argus Privileged\\setup ve üst dizinini denetlemesini isteyin.",
++    "unsafeSetupPath": "PawnIO yükleyicisinin hazırlık dizini sahiplik, izin veya bağlantı denetiminden geçemedi. İşlem durduruldu. Bir yöneticiden Program Files\\Qomra Privileged\\setup ve üst dizinini denetlemesini isteyin.",
+     "notReady": "PawnIO düzgün çalışmıyor. Çekirdek sensörleri kapalı kalıyor. Sürücü durumunu veya sistem iletilerini denetleyip tekrar deneyin.",
+     "deviceDisabled": "PawnIO cihazı Windows'ta devre dışı. Çekirdek sensörleri kapalı kalıyor. Aygıt Yöneticisi'nde PawnIO'yu etkinleştirip tekrar deneyin.",
+     "storeImageMissing": "Windows Sürücü Deposu’ndaki PawnIO paketinde PawnIO.sys eksik. Sorun giderme kılavuzunu izleyerek hasarlı paketi kaldırın ve çekirdek sensörlerini yeniden açın.",
 @@ -283,12 +284,12 @@
    },
    "admin": {
@@ -12472,7 +13036,7 @@ index fd8a622b..87de9adb 100644
    }
  }
 diff --git a/locales/tr-TR/settings.json b/locales/tr-TR/settings.json
-index 91639eba..ddad8f35 100644
+index 91639eba..df081441 100644
 --- a/locales/tr-TR/settings.json
 +++ b/locales/tr-TR/settings.json
 @@ -41,14 +41,14 @@
@@ -12555,7 +13119,7 @@ index 91639eba..ddad8f35 100644
      "state": {
        "busy": "Yönetici izni bekleniyor veya hizmet üzerinde çalışılıyor…",
        "checking": "Hizmet durumu denetleniyor…",
-@@ -213,8 +213,8 @@
+@@ -213,23 +213,23 @@
        "broken": "Hasarlı",
        "deletePending": "Kaldırılıyor"
      },
@@ -12566,7 +13130,9 @@ index 91639eba..ddad8f35 100644
      "install": {
        "title": "Ayrıcalıklı hizmet etkinleştirilsin mi?",
        "body": "Arka plan hizmeti Windows ile başlar ve geçerli Windows hesabının yeniden izin istemeden şunları yapmasını sağlar:\n· herhangi bir kullanıcının işlemlerini (kritik sistem işlemleri hariç) sonlandırma, askıya alma veya sürdürme ve önceliklerini, CPU çekirdeklerini ve verimlilik modlarını değiştirme;\n· güvenlik yazılımlarına ve Windows Update'e ait olanlar dahil herhangi bir Windows hizmetini başlatma, durdurma ve silme ve başlangıç türünü değiştirme;\n· herhangi bir IPv4 TCP bağlantısını kapatma ve her işlemin dosya kilitlerini, ağ trafiğini, disk okuma ve yazmalarını görme;\n· disk SMART ve çekirdek sensörü verilerini salt okunur olarak sorgulama.\n\nBu hesaptaki diğer programlar da bu hizmeti çağırabilir; bu kısmi yönetici hakları vermek anlamına gelir. Yalnızca kişisel hesabınıza yükleyin. Kurulum yönetici izni gerektirir ve Ayarlar'dan istediğiniz zaman kaldırılabilir.",
-@@ -223,13 +223,13 @@
+-      "portableWarning": "Windows kaldırma girdisi olmayan taşınabilir sürümü kullanıyorsunuz. Kurulum, Program Files\\Argus Privileged altında otomatik başlayan bir hizmet kaydeder; bu dosyayı silmeden önce hizmeti kaldırın veya Ayarlar'da “Sistem bileşenlerini temizle” seçeneğini kullanın. Günlük kullanım için yükleyici önerilir.",
++      "portableWarning": "Windows kaldırma girdisi olmayan taşınabilir sürümü kullanıyorsunuz. Kurulum, Program Files\\Qomra Privileged altında otomatik başlayan bir hizmet kaydeder; bu dosyayı silmeden önce hizmeti kaldırın veya Ayarlar'da “Sistem bileşenlerini temizle” seçeneğini kullanın. Günlük kullanım için yükleyici önerilir.",
+       "action": "Yükle ve etkinleştir"
      },
      "uninstall": {
        "title": "Ayrıcalıklı hizmet kaldırılsın mı?",
@@ -12724,7 +13290,7 @@ index 91639eba..ddad8f35 100644
        "windows": "Windows sürümü",
        "build": "Derleme türü",
        "installation": "Kurulum",
-@@ -688,15 +692,15 @@
+@@ -688,18 +692,18 @@
    "administrator": {
      "title": "Yönetici olarak çalıştır",
      "allow": "Yönetici olarak çalışmaya izin ver",
@@ -12742,7 +13308,11 @@ index 91639eba..ddad8f35 100644
 +    "afterOnboarding": "Yetkilendirdikten sonra kuruluma devam edin. Kurulum bittiğinde Qomra seçilen izinlerle yeniden başlar.",
      "portableConfirm": {
        "title": "Taşınabilir sürümde yönetici olarak çalıştırma açılsın mı?",
-       "body": "Bu seçenek Görev Zamanlayıcı'ya kalıcı bir görev kaydeder ve Program Files\\Argus Privileged altında korumalı bir kopya tutar. Taşınabilir sürümde kaldırma girdisi yoktur; bu dosyayı taşımadan veya silmeden önce kapatın ya da “Sistem bileşenlerini temizle” seçeneğini kullanın. Günlük kullanım için yükleyici önerilir.",
+-      "body": "Bu seçenek Görev Zamanlayıcı'ya kalıcı bir görev kaydeder ve Program Files\\Argus Privileged altında korumalı bir kopya tutar. Taşınabilir sürümde kaldırma girdisi yoktur; bu dosyayı taşımadan veya silmeden önce kapatın ya da “Sistem bileşenlerini temizle” seçeneğini kullanın. Günlük kullanım için yükleyici önerilir.",
++      "body": "Bu seçenek Görev Zamanlayıcı'ya kalıcı bir görev kaydeder ve Program Files\\Qomra Privileged altında korumalı bir kopya tutar. Taşınabilir sürümde kaldırma girdisi yoktur; bu dosyayı taşımadan veya silmeden önce kapatın ya da “Sistem bileşenlerini temizle” seçeneğini kullanın. Günlük kullanım için yükleyici önerilir.",
+       "confirm": "Yine de aç"
+     }
+   },
 @@ -748,7 +752,7 @@
      },
      "client": {
@@ -13250,7 +13820,7 @@ index 32640a33..98893cf4 100644
    "ArgusCopyFailed": "Не вдалося оновити файл програми. Код помилки: {code}. Повторіть спробу або закрийте майстер установлення.",
    "ArgusWrongArchArm64": "Цей інсталятор призначено для Windows ARM64, тому його не можна запустити на цьому ПК. Натомість завантажте інсталятор x64.",
 diff --git a/locales/uk-UA/native.json b/locales/uk-UA/native.json
-index bba94745..d17bd230 100644
+index bba94745..a6756b55 100644
 --- a/locales/uk-UA/native.json
 +++ b/locales/uk-UA/native.json
 @@ -1,14 +1,14 @@
@@ -13432,6 +14002,15 @@ index bba94745..d17bd230 100644
      "download": "Не вдалося завантажити офіційний інсталятор PawnIO. Перевірте підключення до мережі або встановіть його з вебсайту PawnIO та повторіть спробу.",
      "packageInvalid": "Розмір інсталятора PawnIO або його SHA-256 не збігається. Встановлення зупинено.",
      "signatureInvalid": "Windows не вдалося перевірити підпис інсталятора PawnIO. Встановлення зупинено.",
+@@ -270,7 +271,7 @@
+     "legacyLayout": "Знайдено застарілий драйвер PawnIO, але його розташування або відомості про видалення не відповідають офіційному способу встановлення за замовчуванням. Автоматичне перенесення зупинено. Видаліть стару версію через «Програми» Windows, а потім установіть останню версію з вебсайту PawnIO.",
+     "driverInUse": "Зараз не вдається зупинити PawnIO або його використовує інша програма. Оновлення зупинено. Закрийте інші програми, що використовують апаратні датчики, і повторіть спробу; якщо проблема не зникне, перезапустіть Windows і повторіть спробу.",
+     "writableDriverStore": "Звичайні користувачі можуть записувати дані до папки сховища драйверів Windows DriverStore\\FileRepository. PawnIO не ввімкнено. Попросіть адміністратора відновити дозволи цієї папки, а потім повторіть спробу.",
+-    "unsafeSetupPath": "Тимчасова папка інсталятора PawnIO не пройшла перевірку власника, дозволів або посилань. Операцію зупинено. Попросіть адміністратора перевірити Program Files\\Argus Privileged\\setup і батьківську папку.",
++    "unsafeSetupPath": "Тимчасова папка інсталятора PawnIO не пройшла перевірку власника, дозволів або посилань. Операцію зупинено. Попросіть адміністратора перевірити Program Files\\Qomra Privileged\\setup і батьківську папку.",
+     "notReady": "PawnIO працює некоректно. Датчики ядра залишаються вимкненими. Перевірте стан драйвера або системні повідомлення й повторіть спробу.",
+     "deviceDisabled": "Пристрій PawnIO вимкнено у Windows. Датчики ядра залишаються вимкненими. Увімкніть PawnIO в Диспетчері пристроїв і повторіть спробу.",
+     "storeImageMissing": "У пакеті PawnIO у сховищі драйверів Windows бракує PawnIO.sys. Видаліть пошкоджений пакет за інструкціями з усунення несправностей і знову ввімкніть датчики ядра.",
 @@ -285,12 +286,12 @@
    },
    "admin": {
@@ -13623,7 +14202,7 @@ index 977aec4a..b4b48a37 100644
    }
  }
 diff --git a/locales/uk-UA/settings.json b/locales/uk-UA/settings.json
-index e773b5bd..5080ca9f 100644
+index e773b5bd..fd3e4290 100644
 --- a/locales/uk-UA/settings.json
 +++ b/locales/uk-UA/settings.json
 @@ -41,14 +41,14 @@
@@ -13706,7 +14285,7 @@ index e773b5bd..5080ca9f 100644
      "state": {
        "busy": "Очікування дозволу адміністратора або виконання операції зі службою…",
        "checking": "Перевірка стану служби…",
-@@ -213,8 +213,8 @@
+@@ -213,23 +213,23 @@
        "broken": "Пошкоджено",
        "deletePending": "Видаляється"
      },
@@ -13717,7 +14296,9 @@ index e773b5bd..5080ca9f 100644
      "install": {
        "title": "Увімкнути привілейовану службу?",
        "body": "Фонова служба запускається разом із Windows, і поточний обліковий запис Windows зможе без повторного запиту дозволу:\n· завершувати, призупиняти й відновлювати процеси будь-якого користувача (крім критичних системних процесів) і змінювати їхній пріоритет, ядра CPU та режим ефективності;\n· запускати, зупиняти й видаляти будь-які служби Windows і змінювати тип їх запуску, включно зі службами захисного програмного забезпечення й Windows Update;\n· закривати будь-які з’єднання IPv4 TCP, переглядати блокування файлів, мережевий трафік і операції читання та запису диска кожного процесу;\n· зчитувати дані SMART дисків і датчиків ядра лише для читання.\n\nІнші програми в цьому обліковому записі також зможуть звертатися до служби, що фактично надає частину прав адміністратора; встановлюйте її лише в особистому обліковому записі. Встановлення потребує прав адміністратора, службу можна будь-коли видалити в налаштуваннях.",
-@@ -223,13 +223,13 @@
+-      "portableWarning": "Ви використовуєте портативну версію без запису видалення у Windows. Установлення зареєструє службу автозапуску в Program Files\\Argus Privileged; перед видаленням файлу обов’язково видаліть службу або скористайтеся «Очистити системні компоненти» в налаштуваннях. Для щоденної роботи радимо інсталятор.",
++      "portableWarning": "Ви використовуєте портативну версію без запису видалення у Windows. Установлення зареєструє службу автозапуску в Program Files\\Qomra Privileged; перед видаленням файлу обов’язково видаліть службу або скористайтеся «Очистити системні компоненти» в налаштуваннях. Для щоденної роботи радимо інсталятор.",
+       "action": "Установити й увімкнути"
      },
      "uninstall": {
        "title": "Видалити привілейовану службу?",
@@ -13884,7 +14465,7 @@ index e773b5bd..5080ca9f 100644
        "windows": "Версія Windows",
        "build": "Тип збірки",
        "installation": "Спосіб установлення",
-@@ -702,15 +706,15 @@
+@@ -702,18 +706,18 @@
    "administrator": {
      "title": "Запуск від імені адміністратора",
      "allow": "Дозволити запуск від імені адміністратора",
@@ -13902,7 +14483,11 @@ index e773b5bd..5080ca9f 100644
 +    "afterOnboarding": "Продовжити налаштування після авторизації. Після завершення налаштування Qomra перезапуститься з вибраними правами.",
      "portableConfirm": {
        "title": "Увімкнути запуск від імені адміністратора в портативній версії?",
-       "body": "Це зареєструє постійне завдання в Планувальнику завдань і збереже захищену копію в Program Files\\Argus Privileged. У портативній версії немає запису видалення; вимкніть параметр або скористайтеся «Очистити системні компоненти» перед переміщенням чи видаленням файлу. Для щоденної роботи радимо інсталятор.",
+-      "body": "Це зареєструє постійне завдання в Планувальнику завдань і збереже захищену копію в Program Files\\Argus Privileged. У портативній версії немає запису видалення; вимкніть параметр або скористайтеся «Очистити системні компоненти» перед переміщенням чи видаленням файлу. Для щоденної роботи радимо інсталятор.",
++      "body": "Це зареєструє постійне завдання в Планувальнику завдань і збереже захищену копію в Program Files\\Qomra Privileged. У портативній версії немає запису видалення; вимкніть параметр або скористайтеся «Очистити системні компоненти» перед переміщенням чи видаленням файлу. Для щоденної роботи радимо інсталятор.",
+       "confirm": "Усе одно увімкнути"
+     }
+   },
 @@ -764,7 +768,7 @@
      },
      "client": {
@@ -14378,7 +14963,7 @@ index 16828fce..30ce0828 100644
    "ArgusCopyFailed": "程序文件更新未完成。错误代码：{code}。可重试或退出安装。",
    "ArgusWrongArchArm64": "此安装程序仅适用于 Windows ARM64，无法在当前系统上运行。请改用 x64 安装程序。",
 diff --git a/locales/zh-CN/native.json b/locales/zh-CN/native.json
-index 1c39b4e1..29db7bdf 100644
+index 1c39b4e1..ec90b7df 100644
 --- a/locales/zh-CN/native.json
 +++ b/locales/zh-CN/native.json
 @@ -1,14 +1,14 @@
@@ -14544,6 +15129,15 @@ index 1c39b4e1..29db7bdf 100644
      "download": "无法从官方发布地址下载 PawnIO 安装程序。请检查网络连接，或通过 PawnIO 官网安装后重试。",
      "packageInvalid": "PawnIO 安装程序的大小或 SHA-256 校验不符，已停止安装。",
      "signatureInvalid": "PawnIO 安装程序的 Windows 签名验证失败，已停止安装。",
+@@ -265,7 +266,7 @@
+     "legacyLayout": "检测到旧版 PawnIO，但安装位置或卸载信息不符合官方默认安装，已停止自动迁移。请通过 Windows 的应用管理卸载旧版，再从 PawnIO 官网安装新版。",
+     "driverInUse": "PawnIO 暂时无法停止或仍被其他程序使用，升级已停止。请退出使用硬件传感器的其他程序后重试；若仍失败，请重启 Windows 后重试。",
+     "writableDriverStore": "Windows 驱动存储目录 DriverStore\\FileRepository 允许普通用户写入，已停止启用 PawnIO。请由管理员恢复此目录的权限后重试。",
+-    "unsafeSetupPath": "PawnIO 安装暂存目录的所有者、权限或链接未通过安全检查，已停止操作。请由管理员检查 Program Files\\Argus Privileged\\setup 及其父目录的权限。",
++    "unsafeSetupPath": "PawnIO 安装暂存目录的所有者、权限或链接未通过安全检查，已停止操作。请由管理员检查 Program Files\\Qomra Privileged\\setup 及其父目录的权限。",
+     "notReady": "PawnIO 尚未正常运行，内核传感器保持关闭。请检查驱动状态或系统提示后重试。",
+     "deviceDisabled": "PawnIO 设备已在 Windows 中禁用，内核传感器保持关闭。请在设备管理器中启用 PawnIO 后重试。",
+     "storeImageMissing": "Windows 驱动存储中的 PawnIO 驱动包缺少 PawnIO.sys。请按故障处理指南移除受损的驱动包，再开启内核传感器。",
 @@ -280,12 +281,12 @@
    },
    "admin": {
@@ -15402,7 +15996,7 @@ index 250c9af1..95186d86 100644
    "ArgusCopyFailed": "程式檔案更新未完成。錯誤碼：{code}。可重試或結束安裝。",
    "ArgusWrongArchArm64": "此安裝程式僅適用於 Windows ARM64，無法在目前系統上執行。請改用 x64 安裝程式。",
 diff --git a/locales/zh-TW/native.json b/locales/zh-TW/native.json
-index 845355b5..8457c1ad 100644
+index 845355b5..81cfbda2 100644
 --- a/locales/zh-TW/native.json
 +++ b/locales/zh-TW/native.json
 @@ -1,14 +1,14 @@
@@ -15568,6 +16162,15 @@ index 845355b5..8457c1ad 100644
      "download": "無法從官方發行位址下載 PawnIO 安裝程式。請檢查網路連線，或透過 PawnIO 官網安裝後重試。",
      "packageInvalid": "PawnIO 安裝程式的大小或 SHA-256 總和檢查碼不符，已停止安裝。",
      "signatureInvalid": "PawnIO 安裝程式的 Windows 簽章驗證失敗，已停止安裝。",
+@@ -265,7 +266,7 @@
+     "legacyLayout": "偵測到舊版 PawnIO，但安裝位置或解除安裝資訊不符合官方預設安裝，已停止自動移轉。請透過 Windows 的應用程式管理解除安裝舊版，再從 PawnIO 官網安裝新版。",
+     "driverInUse": "PawnIO 暫時無法停止或仍被其他程式使用，升級已停止。請結束使用硬體感測器的其他程式後重試；若仍失敗，請重新啟動 Windows 後重試。",
+     "writableDriverStore": "Windows 驅動程式存放區目錄 DriverStore\\FileRepository 允許一般使用者寫入，已停止啟用 PawnIO。請由系統管理員還原此目錄的權限後重試。",
+-    "unsafeSetupPath": "PawnIO 安裝暫存目錄的擁有者、權限或連結未通過安全檢查，已停止操作。請由系統管理員檢查 Program Files\\Argus Privileged\\setup 及其父目錄的權限。",
++    "unsafeSetupPath": "PawnIO 安裝暫存目錄的擁有者、權限或連結未通過安全檢查，已停止操作。請由系統管理員檢查 Program Files\\Qomra Privileged\\setup 及其父目錄的權限。",
+     "notReady": "PawnIO 尚未正常執行，核心感測器保持關閉。請檢查驅動程式狀態或系統提示後重試。",
+     "deviceDisabled": "PawnIO 裝置已在 Windows 中停用，核心感測器保持關閉。請在裝置管理員中啟用 PawnIO 後重試。",
+     "storeImageMissing": "Windows 驅動程式存放區中的 PawnIO 套件缺少 PawnIO.sys。請依照疑難排解指南移除受損的套件，再開啟核心感測器。",
 @@ -280,12 +281,12 @@
    },
    "admin": {
@@ -16190,6 +16793,45 @@ index c6a94520..ac327c12 100644
      "confirm": "更新服務"
    },
    "notification": {
+diff --git a/packaging/windows/installer-hooks.nsh b/packaging/windows/installer-hooks.nsh
+index 568402f3..96b5f270 100644
+--- a/packaging/windows/installer-hooks.nsh
++++ b/packaging/windows/installer-hooks.nsh
+@@ -31,7 +31,7 @@
+   ; another one. Argus reads the service's state itself when it starts, says
+   ; that it is damaged and offers the repair. Never blocks the install.
+   ClearErrors
+-  ReadRegStr $1 HKLM "SYSTEM\CurrentControlSet\Services\ArgusPrivileged" "ImagePath"
++  ReadRegStr $1 HKLM "SYSTEM\CurrentControlSet\Services\QomraPrivileged" "ImagePath"
+   ${IfNot} ${Errors}
+     !insertmacro ARGUS_TEXT $2 ArgusServiceUpdating
+     DetailPrint "$2"
+@@ -76,14 +76,14 @@
+     ; may have deleted the registration and left its files: those go without a
+     ; question. --argus-service-remove does only that then, and returns 0.
+     ClearErrors
+-    ReadRegStr $1 HKLM "SYSTEM\CurrentControlSet\Services\ArgusPrivileged" "ImagePath"
++    ReadRegStr $1 HKLM "SYSTEM\CurrentControlSet\Services\QomraPrivileged" "ImagePath"
+     ${If} ${Errors}
+       ExecWait '"$INSTDIR\${MAINBINARYNAME}.exe" --argus-service-remove'
+     ${EndIf}
+ 
+     !insertmacro ARGUS_TEXT $2 ArgusRemoveService
+     ClearErrors
+-    ReadRegStr $1 HKLM "SYSTEM\CurrentControlSet\Services\ArgusPrivileged" "ImagePath"
++    ReadRegStr $1 HKLM "SYSTEM\CurrentControlSet\Services\QomraPrivileged" "ImagePath"
+     ${IfNot} ${Errors}
+     ${AndIf} ${Cmd} `MessageBox MB_YESNO|MB_ICONQUESTION "$2" /SD IDYES IDYES`
+       ClearErrors
+@@ -112,7 +112,7 @@
+ 
+     ; Last, after the helpers above may have written failure reports: remove
+     ; them, the PawnIO setup lock and staging leftovers from Program Files\Argus
+-    ; Privileged\setup (and Argus Sensor Setup, where 0.5 and earlier kept them),
++    ; Privileged\setup (and Qomra Sensor Setup, where 0.5 and earlier kept them),
+     ; then the empty folders. Never blocks the uninstall. The PawnIO driver
+     ; itself is shared and stays; the done page (un.ArgusPageDone) says so.
+     ExecWait '"$INSTDIR\${MAINBINARYNAME}.exe" --argus-sensor-setup-remove'
 diff --git a/resources/app.json b/resources/app.json
 index 22bf9ed5..f944a41b 100644
 --- a/resources/app.json
@@ -18347,8 +18989,73 @@ index 3e6284ec..95340056 100644
      "spin-face": "#2c2c2c",
      "spin-arrow": "#9f9f9f",
      "spin-arrow-hover": "#d1d1d1"
+diff --git a/scripts/lib/locale-validation.mjs b/scripts/lib/locale-validation.mjs
+index 8eeecdeb..cf796b72 100644
+--- a/scripts/lib/locale-validation.mjs
++++ b/scripts/lib/locale-validation.mjs
+@@ -24,7 +24,7 @@ export function textErrors(source, text, context = {}) {
+ }
+ 
+ export function technicalLiterals(source) {
+-  const fixed = ["before.debugger", "Program Files\\Argus Privileged\\setup",
++  const fixed = ["before.debugger", "Program Files\\Qomra Privileged\\setup",
+     "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Image File Execution Options\\taskmgr.exe"];
+   return new Set([
+     ...fixed.filter(value => source.includes(value)),
+diff --git a/scripts/privileged-smoke.mjs b/scripts/privileged-smoke.mjs
+index a3908be8..2d8d1617 100644
+--- a/scripts/privileged-smoke.mjs
++++ b/scripts/privileged-smoke.mjs
+@@ -34,8 +34,8 @@ assert(elevated(), "run as an administrator");
+ const root = resolve(import.meta.dirname, "..");
+ const output = resolve(option("--output", join(root, "target", "nightly", "privileged")));
+ mkdirSync(output, { recursive: true });
+-const SERVICE = "ArgusPrivileged";
+-const folder = join(process.env.ProgramFiles, "Argus Privileged");
++const SERVICE = "QomraPrivileged";
++const folder = join(process.env.ProgramFiles, "Qomra Privileged");
+ const sid = currentSid();
+ const report = { sid: "current account", steps: [] };
+ const step = (name, details = {}) => {
+diff --git a/scripts/tests/locale-validation.test.mjs b/scripts/tests/locale-validation.test.mjs
+index 3b72c048..c5fe2668 100644
+--- a/scripts/tests/locale-validation.test.mjs
++++ b/scripts/tests/locale-validation.test.mjs
+@@ -38,6 +38,6 @@ test("recovery instructions preserve registry values, JSON literals, paths and s
+   for (const token of ["Debugger", "--task-manager", "before.debugger", "taskmgr-recovery.json", "null"]) {
+     assert.ok(textErrors(source, source.replace(token, "translated")).some(error => error.includes(token)));
+   }
+-  const path = "Program Files\\Argus Privileged\\setup";
+-  assert.ok(textErrors(path, "Programme\\Argus Privileged\\setup").some(error => error.includes(path)));
++  const path = "Program Files\\Qomra Privileged\\setup";
++  assert.ok(textErrors(path, "Programme\\Qomra Privileged\\setup").some(error => error.includes(path)));
+ });
+diff --git a/scripts/tests/machine-smoke.test.mjs b/scripts/tests/machine-smoke.test.mjs
+index 5d31c33e..aa1a0047 100644
+--- a/scripts/tests/machine-smoke.test.mjs
++++ b/scripts/tests/machine-smoke.test.mjs
+@@ -14,14 +14,14 @@ test("machine-changing smoke tests run only where the machine is disposable", ()
+ });
+ 
+ test("registry values, service states and the SID are read from the tools' output", () => {
+-  const reg = "\r\nHKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Image File Execution Options\\taskmgr.exe\r\n    Debugger    REG_SZ    \"C:\\Program Files\\Argus Privileged\\argus-taskmgr-launcher.exe\"\r\n    Empty    REG_SZ\r\n";
+-  assert.equal(parseRegistryValue(reg, "debugger"), '"C:\\Program Files\\Argus Privileged\\argus-taskmgr-launcher.exe"');
++  const reg = "\r\nHKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Image File Execution Options\\taskmgr.exe\r\n    Debugger    REG_SZ    \"C:\\Program Files\\Qomra Privileged\\argus-taskmgr-launcher.exe\"\r\n    Empty    REG_SZ\r\n";
++  assert.equal(parseRegistryValue(reg, "debugger"), '"C:\\Program Files\\Qomra Privileged\\argus-taskmgr-launcher.exe"');
+   assert.equal(parseRegistryValue(reg, "Empty"), "");
+   assert.equal(parseRegistryValue(reg, "Other"), null);
+ 
+-  const sc = "\r\nSERVICE_NAME: ArgusPrivileged\r\n        TYPE               : 10  WIN32_OWN_PROCESS\r\n        STATE              : 4  RUNNING\r\n";
+-  assert.equal(serviceState("ArgusPrivileged", () => ({ status: 0, stdout: sc })), "RUNNING");
+-  assert.equal(serviceState("ArgusPrivileged", () => ({ status: 1060, stdout: "" })), null);
++  const sc = "\r\nSERVICE_NAME: QomraPrivileged\r\n        TYPE               : 10  WIN32_OWN_PROCESS\r\n        STATE              : 4  RUNNING\r\n";
++  assert.equal(serviceState("QomraPrivileged", () => ({ status: 0, stdout: sc })), "RUNNING");
++  assert.equal(serviceState("QomraPrivileged", () => ({ status: 1060, stdout: "" })), null);
+ 
+   assert.equal(currentSid(() => ({ status: 0, stdout: '"runner\\runneradmin","S-1-5-21-1-2-3-500"\r\n' })), "S-1-5-21-1-2-3-500");
+   assert.throws(() => currentSid(() => ({ status: 1, stdout: "", stderr: "denied" })));
 diff --git a/src-gpui/src/automation.rs b/src-gpui/src/automation.rs
-index 6800032d..9cbaa9f6 100644
+index 6800032d..b229d5da 100644
 --- a/src-gpui/src/automation.rs
 +++ b/src-gpui/src/automation.rs
 @@ -322,7 +322,7 @@ pub fn run_mode(identifier: &str) -> Option<i32> {
@@ -18387,8 +19094,17 @@ index 6800032d..9cbaa9f6 100644
      }
  }
  
+@@ -414,7 +414,7 @@ mod tests {
+     fn a_copy_names_the_program_it_was_made_from() {
+         let installed = PathBuf::from(r"C:\Program Files\Argus\argus.exe");
+         let portable = PathBuf::from(r"D:\Contoso\Argus\argus.exe");
+-        let interface = PathBuf::from(r"C:\Program Files\Argus Privileged\argus-taskmgr-ui.exe");
++        let interface = PathBuf::from(r"C:\Program Files\Qomra Privileged\argus-taskmgr-ui.exe");
+         let admin = PathBuf::from(r"D:\Contoso\Copies\argus-admin.exe");
+         let found = |path: &PathBuf| {
+             let path = path.clone();
 diff --git a/src-gpui/src/autostart.rs b/src-gpui/src/autostart.rs
-index c6e3c3f1..aab8f7d2 100644
+index c6e3c3f1..b7be07b3 100644
 --- a/src-gpui/src/autostart.rs
 +++ b/src-gpui/src/autostart.rs
 @@ -48,6 +48,9 @@ fn read(root: HKEY, key: PCWSTR, name: &str) -> Option<String> {
@@ -18401,6 +19117,41 @@ index c6e3c3f1..aab8f7d2 100644
      let name = wide(name);
      let data = wide(value);
      let result = unsafe {
+@@ -219,9 +222,9 @@ mod tests {
+     #[test]
+     fn interface_copies_are_told_by_name() {
+         for copy in [
+-            r"C:\Program Files\Argus Privileged\argus-taskmgr-ui.exe",
+-            r"C:\Program Files\Argus Privileged\argus-taskmgr-ui.old-2.exe",
+-            r"C:\Program Files\Argus Privileged\argus-taskmgr-ui-d0a67540-30bd-4012-a790-1e6626c98fd5.exe",
++            r"C:\Program Files\Qomra Privileged\argus-taskmgr-ui.exe",
++            r"C:\Program Files\Qomra Privileged\argus-taskmgr-ui.old-2.exe",
++            r"C:\Program Files\Qomra Privileged\argus-taskmgr-ui-d0a67540-30bd-4012-a790-1e6626c98fd5.exe",
+         ] {
+             assert!(is_interface_copy(Path::new(copy)), "{copy}");
+             assert!(
+@@ -233,10 +236,10 @@ mod tests {
+             r"C:\Program Files\Argus\argus.exe"
+         )));
+         assert!(!is_interface_copy(Path::new(
+-            r"C:\Program Files\Argus Privileged\argus-taskmgr-ui-x.exe"
++            r"C:\Program Files\Qomra Privileged\argus-taskmgr-ui-x.exe"
+         )));
+         assert!(!is_interface_copy(Path::new(
+-            r"C:\Program Files\Argus Privileged\argus-taskmgr-launcher.exe"
++            r"C:\Program Files\Qomra Privileged\argus-taskmgr-launcher.exe"
+         )));
+     }
+ 
+@@ -263,7 +266,7 @@ mod tests {
+             (r"C:\Program Files\Argus", r"..\other.exe"),
+             (r"C:\Program Files\Argus", "bin/argus.exe"),
+             (
+-                r"C:\Program Files\Argus Privileged",
++                r"C:\Program Files\Qomra Privileged",
+                 "argus-taskmgr-ui-d0a67540-30bd-4012-a790-1e6626c98fd5.exe",
+             ),
+         ] {
 diff --git a/src-gpui/src/commands.rs b/src-gpui/src/commands.rs
 index 69180bc0..4137aa6e 100644
 --- a/src-gpui/src/commands.rs
@@ -20389,8 +21140,21 @@ index 3ee322bb..3cc1dd07 100644
                      .child(self.onboarding_row(
                          label("settings.startup.closeToTray.title"),
                          None,
+diff --git a/src-gpui/src/leftovers.rs b/src-gpui/src/leftovers.rs
+index f6d017bf..079b2d56 100644
+--- a/src-gpui/src/leftovers.rs
++++ b/src-gpui/src/leftovers.rs
+@@ -19,7 +19,7 @@ pub fn close_copies(identifier: &str) {
+     close_other_copies(identifier, 0);
+ }
+ 
+-/// Closes verified copies in `Argus Privileged`, skipping `skip_pid` and the
++/// Closes verified copies in `Qomra Privileged`, skipping `skip_pid` and the
+ /// current process so an interactive cleanup window does not terminate itself.
+ pub fn close_other_copies(identifier: &str, skip_pid: u32) {
+     close_matching(skip_pid, |path| {
 diff --git a/src-gpui/src/lib.rs b/src-gpui/src/lib.rs
-index 1e06d489..31699837 100644
+index 1e06d489..dd39700c 100644
 --- a/src-gpui/src/lib.rs
 +++ b/src-gpui/src/lib.rs
 @@ -148,6 +148,38 @@ pub(crate) fn default_identifier() -> String {
@@ -20432,7 +21196,7 @@ index 1e06d489..31699837 100644
  pub fn run() -> anyhow::Result<()> {
      let started = std::time::Instant::now();
      #[cfg(windows)]
-@@ -155,7 +187,10 @@ pub fn run() -> anyhow::Result<()> {
+@@ -155,9 +187,13 @@ pub fn run() -> anyhow::Result<()> {
          std::process::exit(code);
      }
      // Development builds never install the per-account administrator grant.
@@ -20443,12 +21207,64 @@ index 1e06d489..31699837 100644
 +    }
      for mode in [
          updater::run_mode,
++        portable_cleanup::run_uninstall_mode,
          update_check::run_mode,
+         packaging::run_mode,
+         installer::run_mode,
 diff --git a/src-gpui/src/portable_cleanup.rs b/src-gpui/src/portable_cleanup.rs
-index d31f44cc..ca509801 100644
+index d31f44cc..2a526f50 100644
 --- a/src-gpui/src/portable_cleanup.rs
 +++ b/src-gpui/src/portable_cleanup.rs
-@@ -250,6 +250,9 @@ fn needs_elevated_cleanup(id: &str, account: &str) -> bool {
+@@ -38,10 +38,10 @@ static REVEAL_TARGET: Mutex<Option<PathBuf>> = Mutex::new(None);
+ #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+ #[serde(rename_all = "camelCase", default)]
+ pub struct PortableCleanupReport {
+-    /// The `ArgusPrivileged` service is marked for deletion and waiting for
++    /// The `QomraPrivileged` service is marked for deletion and waiting for
+     /// open handles or a Windows restart.
+     pub delete_pending: bool,
+-    /// A running copy inside `Program Files\Argus Privileged` was scheduled for
++    /// A running copy inside `Program Files\Qomra Privileged` was scheduled for
+     /// deletion on the next Windows restart.
+     pub copy_locked: bool,
+     /// Data folders requested for removal that still had locked files.
+@@ -232,6 +232,35 @@ fn remove_data(app: &Host) -> Result<Vec<String>, Guided> {
+     Ok(left)
+ }
+ 
++/// Run by Qomra's uninstaller before it deletes this program: takes back what the task manager set up outside its own folder (the
++/// service, the Task Manager replacement, administrator startup, the start with Windows). Windows asks for an administrator once,
++/// and only when one of the first three is there. 0 when nothing is left; the uninstaller stops otherwise.
++pub fn run_uninstall_mode() -> Option<i32> {
++    let args: Vec<_> = std::env::args().skip(1).collect();
++    if args.first().is_none_or(|arg| arg != "--qomra-uninstall") {
++        return None;
++    }
++    if args.len() != 1 {
++        return Some(87);
++    }
++    let id = argus_app::config::identifier();
++    let Ok(account) = portable_cleanup::current_account() else {
++        return Some(1);
++    };
++    // (a test build could set none of it up, and may not take away what another build did)
++    if !argus_core::TEST_BUILD
++        && needs_elevated_cleanup(id, &account)
++        && run_elevated_step(id, &account).is_err()
++    {
++        return Some(1);
++    }
++    let product = argus_app::config::product_name();
++    if crate::autostart::enabled(product) && crate::autostart::disable(product).is_err() {
++        return Some(1);
++    }
++    Some(0)
++}
++
+ fn needs_elevated_cleanup(id: &str, account: &str) -> bool {
+     let service_active = !matches!(
+         argus_service::status(),
+@@ -250,6 +279,9 @@ fn needs_elevated_cleanup(id: &str, account: &str) -> bool {
  }
  
  fn run_elevated_step(id: &str, account: &str) -> Result<ElevatedOutcome, Guided> {
@@ -20496,7 +21312,7 @@ index a6161a32..9f9ada84 100644
                  0,
                  0,
 diff --git a/src-gpui/src/updater.rs b/src-gpui/src/updater.rs
-index bc8ac5e2..54b8a1d2 100644
+index bc8ac5e2..8d07dc10 100644
 --- a/src-gpui/src/updater.rs
 +++ b/src-gpui/src/updater.rs
 @@ -40,7 +40,8 @@ use serde::{Deserialize, Serialize};
@@ -20509,7 +21325,16 @@ index bc8ac5e2..54b8a1d2 100644
  const OFFICIAL_FEEDS: &str = "https://update.argustask.com";
  const OFFICIAL_DOWNLOADS: &str = "https://dl.argustask.com";
  /// Public GitHub proxies that served release downloads byte for byte when
-@@ -228,7 +229,10 @@ pub fn init_updates(identifier: &str, settings_unread: bool) -> (Updates, bool)
+@@ -223,12 +224,18 @@ pub fn run_mode() -> Option<i32> {
+ /// `settings_unread`: the saved settings could not be read at start
+ /// (`SettingsStore::unread`).
+ pub fn init_updates(identifier: &str, settings_unread: bool) -> (Updates, bool) {
+-    let portable = is_portable(identifier);
++    // (Qomra's own setup installs and removes this program, so it is never the portable download of the upstream project, whose
++    // notices and clean-up page would tell the user to delete the file by hand; `--qomra-uninstall` is the clean-up)
++    let _ = identifier;
++    let portable = false;
+     let key_empty = argus_app::config::manifest()["updater"]["pubkey"]
          .as_str()
          .unwrap_or_default()
          .is_empty();
@@ -20521,7 +21346,7 @@ index bc8ac5e2..54b8a1d2 100644
      let status = UpdateStatus {
          state: if disabled.is_some() {
              UpdatePhase::Disabled
-@@ -1474,6 +1478,9 @@ fn restore(app: &Host) {
+@@ -1474,6 +1481,9 @@ fn restore(app: &Host) {
  /// Starts the downloaded installer, which exits Argus and relaunches it.
  /// Returns only when it did not start. Must not run on the main thread.
  pub fn install(app: &Host) -> Result<(), InstallError> {
@@ -20531,3 +21356,21 @@ index bc8ac5e2..54b8a1d2 100644
      let updates = app.updates();
      let ready = {
          let mut inner = updates.0.lock().unwrap();
+@@ -1868,7 +1878,7 @@ mod tests {
+             Some(portable),
+             false
+         ));
+-        let interface = Path::new(r"C:\Program Files\Argus Privileged\argus-taskmgr-ui.exe");
++        let interface = Path::new(r"C:\Program Files\Qomra Privileged\argus-taskmgr-ui.exe");
+         assert!(installed_image(interface, Some(installed), None, true));
+     }
+ 
+@@ -1877,7 +1887,7 @@ mod tests {
+     /// than run an installer that would put another Argus in Program Files.
+     #[test]
+     fn the_task_manager_copy_of_a_portable_download_stays_portable() {
+-        let interface = Path::new(r"C:\Program Files\Argus Privileged\argus-taskmgr-ui.exe");
++        let interface = Path::new(r"C:\Program Files\Qomra Privileged\argus-taskmgr-ui.exe");
+         assert!(!installed_image(interface, None, None, true));
+     }
+ 

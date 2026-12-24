@@ -1,0 +1,60 @@
+# Pictures for the site of an installed copy, with the programs of an earlier build (its run id is in installer/run.txt): minutes, not a whole build.
+name: site-shots
+on:
+  push:
+    branches: ['site-*']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  installer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      VERSION: 0.1.0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: run
+        run: echo "id=$(tr -cd 0-9 < installer/run.txt)" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: qamra-spike-test
+          path: out
+          run-id: ${{ steps.run.outputs.id }}
+          github-token: ${{ github.token }}
+      - name: Build the setup
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq nsis > /dev/null
+          (cd out && sha256sum -c SHA256SUMS.txt)
+          mkdir setup
+          makensis -V2 -WX -INPUTCHARSET UTF8 "-DVERSION=$VERSION" "-DNUMERIC=$VERSION.0" "-DSOURCE=$PWD/out" "-DICON=$PWD/theme/qomra.ico" "-DART=$PWD/installer/art" -DTRIAL=1 "-DOUTPUT=$PWD/setup/Qomra-$VERSION-test-setup.exe" installer/qomra.nsi
+          cd setup && sha256sum *.exe | tee "Qomra-$VERSION-test-setup.exe.sha256"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: qomra-setup-test
+          path: setup
+          if-no-files-found: error
+          retention-days: 14
+  shots:
+    needs: installer
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: qomra-setup-test
+          path: setup
+      - name: Take the pictures
+        shell: pwsh
+        run: ./scripts/site-shots.ps1 -Setup (Get-Item setup/*.exe).FullName -Out site
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: site
+          path: site
+          retention-days: 30
