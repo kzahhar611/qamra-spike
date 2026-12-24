@@ -83,7 +83,15 @@ Function .onInit
   ${Else}
     StrCpy $LANGUAGE ${LANG_ENGLISH}
   ${EndIf}
-  !insertmacro MUI_LANGDLL_DISPLAY
+  ; (/LANG=1025 or /LANG=1033 answers the language question)
+  ${GetParameters} $1
+  ClearErrors
+  ${GetOptions} $1 "/LANG=" $2
+  ${If} ${Errors}
+    !insertmacro MUI_LANGDLL_DISPLAY
+  ${Else}
+    StrCpy $LANGUAGE $2
+  ${EndIf}
 FunctionEnd
 
 Section

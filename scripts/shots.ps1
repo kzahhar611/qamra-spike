@@ -182,10 +182,4 @@ public static class T {
 }
 "@
 Set-Mode 'light'
-"dock, before: $([T]::Bars())"
-$f = "$env:RUSTYFILES_CONFIG_DIR\settings.toml"
-"dock_enabled = true`ndock_one_switch = true`n" + ((Get-Content $f -Raw) -replace '(?m)^dock_(enabled|one_switch) = .*\r?\n', '') | Set-Content $f
-$p = Start-Process "$here\rustyfiles.exe" -ArgumentList "`"$files`"" -PassThru -RedirectStandardError "$Shots\dock.log"
-Start-Sleep 20; Shot 'dock'; "dock, on: $([T]::Bars()); programs: $((Get-Process rustyfiles* | ForEach-Object Name) -join ' ')"
-Get-Process rustyfiles -ErrorAction SilentlyContinue | Stop-Process -Force
-Start-Sleep 8; "dock, killed: $([T]::Bars()); programs: $((Get-Process rustyfiles* -ErrorAction SilentlyContinue | ForEach-Object Name) -join ' ')"; Shot 'dock-killed'
+# (the Dock: scripts/install-test.ps1)

@@ -47,6 +47,10 @@ function Theirs($how) { $same = -not $other.HasExited -and (Get-Content "$env:AP
   Check "$how`: rustyfiles and Argus beside it are untouched" $same }
 "taskbar at first: $([T]::Bar()), auto-hide $([T]::AutoHide())"
 
+# what a person sees: the language question, then the first page in both languages; closed without installing
+$p = Start-Process $Setup -PassThru; Start-Sleep 4; Shot 'setup-language'; $p.Kill()
+foreach ($l in 1025, 1033) { $p = Start-Process $Setup -ArgumentList "/LANG=$l" -PassThru; Start-Sleep 4; Shot "setup-$l"; $p.Kill() }
+Check 'the closed setup installed nothing' (-not (Test-Path $app))
 Check 'install ends well' ((Run $Setup '/S') -eq 0)
 foreach ($f in 'rustyfiles.exe', 'rustyfiles-shellguard.exe', 'argus.exe', 'uninstall.exe') { Check "installed: $f" (Test-Path "$app\$f") }
 Check 'it is in Windows'' list of apps' ((Get-ItemProperty $key).DisplayName -eq 'Qomra')
