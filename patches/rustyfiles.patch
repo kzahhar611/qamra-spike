@@ -437,7 +437,7 @@ index 00000000..b6a22c8d
 +] }
 diff --git a/crates/qamra-apps/src/guard.rs b/crates/qamra-apps/src/guard.rs
 new file mode 100644
-index 00000000..64785aff
+index 00000000..b9d5a6f4
 --- /dev/null
 +++ b/crates/qamra-apps/src/guard.rs
 @@ -0,0 +1,319 @@
@@ -549,7 +549,7 @@ index 00000000..64785aff
 +    if let ["software", "microsoft", "windows", "currentversion", list, _] = p[..] {
 +        return list == "uninstall" || (list == "app paths" && p[5].ends_with(".exe"));
 +    }
-+    const WINDOWS: &[&str] = &["microsoft", "classes", "policies", "windows", "wow6432node", "wow64node", "clients", "registeredapplications", "odbc", "khronos", "openssh", "partner", "defaultuserenvironment", "intel", "nvidia corporation", "amd", "realtek", "appdatalow", "netscape", "gelenmedya", "qamra", "rustyfiles", "velopack"];
++    const WINDOWS: &[&str] = &["microsoft", "classes", "policies", "windows", "wow6432node", "wow64node", "clients", "registeredapplications", "odbc", "khronos", "openssh", "partner", "defaultuserenvironment", "intel", "nvidia corporation", "amd", "realtek", "appdatalow", "netscape", "gelenmedya", "qomra", "qamra", "rustyfiles", "velopack"];
 +    !WINDOWS.contains(&p[1])
 +}
 +
@@ -562,7 +562,7 @@ index 00000000..64785aff
 +/// Whether a scheduled task may be switched: not one of Windows' own, nor Qomra's.
 +pub fn may_switch_task(path: &str) -> bool {
 +    let p = path.to_lowercase();
-+    p.starts_with('\\') && p.len() > 1 && !p.starts_with(r"\microsoft\") && !p.starts_with(r"\qamra\") && !p.contains("..") && !p.contains('/') && !p.chars().any(char::is_control)
++    p.starts_with('\\') && p.len() > 1 && !p.starts_with(r"\microsoft\") && !p.starts_with(r"\qomra\") && !p.starts_with(r"\qomra start") && !p.starts_with(r"\qamra\") && !p.contains("..") && !p.contains('/') && !p.chars().any(char::is_control)
 +}
 +
 +/// Whether a service may be switched: its program is an app's (`Roots::may_limit`), and it is no driver.
@@ -596,7 +596,7 @@ index 00000000..64785aff
 +    let name_words = words(&app.name);
 +    let places: Vec<String> = app.location.iter().cloned().chain(app.uninstaller()).chain(app.icon_file()).collect();
 +
-+    if key == "qamra" || places.iter().any(|p| roots.qamra.iter().any(|q| same_or_inside(p, q))) || app.location.as_deref().is_some_and(|l| roots.qamra.iter().any(|q| same_or_inside(q, l) && depth(l) > 1 && !roots.program_files.iter().any(|f| same(f, l)))) {
++    if key == "qomra" || key == "qamra" || places.iter().any(|p| roots.qamra.iter().any(|q| same_or_inside(p, q))) || app.location.as_deref().is_some_and(|l| roots.qamra.iter().any(|q| same_or_inside(q, l) && depth(l) > 1 && !roots.program_files.iter().any(|f| same(f, l)))) {
 +        return Some(Protected::Qomra);
 +    }
 +    if app.package.as_ref().is_some_and(|p| p.system) {
@@ -708,7 +708,7 @@ index 00000000..64785aff
 +        for p in [
 +            "", "SOFTWARE", r"SOFTWARE\", r"SYSTEM\CurrentControlSet", r"SOFTWARE\Microsoft", r"SOFTWARE\Microsoft\Windows\CurrentVersion\Run", r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall",
 +            r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\", r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\x\y", r"SOFTWARE\Classes\.txt", r"SOFTWARE\Policies\Foo\Bar", r"SOFTWARE\WOW6432Node",
-+            r"SOFTWARE\WOW6432Node\Microsoft\Windows", r"SOFTWARE\\Foo", "SOFTWARE\\Fo\0o", r"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\x",
++            r"SOFTWARE\WOW6432Node\Microsoft\Windows", r"SOFTWARE\\Foo", "SOFTWARE\\Fo\0o", r"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\x", r"Software\Qomra",
 +        ] {
 +            assert!(!ok(p), "{p}");
 +        }
@@ -720,7 +720,7 @@ index 00000000..64785aff
 +    #[test]
 +    fn tasks_and_services_of_windows_stay() {
 +        assert!(may_switch_task(r"\Vendor\Update"));
-+        for p in [r"\Microsoft\Windows\Defrag\ScheduledDefrag", "", r"\", "Vendor", r"\Qomra\limit", r"\Vendor\..\Microsoft\x", r"\Vendor/x"] {
++        for p in [r"\Microsoft\Windows\Defrag\ScheduledDefrag", "", r"\", "Vendor", r"\Qomra\limit", r"\Qomra start (Sara)", r"\Vendor\..\Microsoft\x", r"\Vendor/x"] {
 +            assert!(!may_switch_task(p), "{p}");
 +        }
 +        let r = roots();
@@ -4877,10 +4877,10 @@ index 00000000..387e73fe
 +}
 diff --git a/crates/qamra-apps/src/win/look.rs b/crates/qamra-apps/src/win/look.rs
 new file mode 100644
-index 00000000..2b2a235e
+index 00000000..2035a374
 --- /dev/null
 +++ b/crates/qamra-apps/src/win/look.rs
-@@ -0,0 +1,365 @@
+@@ -0,0 +1,369 @@
 +//! What is on this PC: apps, places, services, tasks, start-up entries, shortcuts and firewall rules. Reads only.
 +
 +use std::path::{Path, PathBuf};
@@ -4926,6 +4926,10 @@ index 00000000..2b2a235e
 +            qamra.push(up.to_string());
 +        }
 +        qamra.push(dir);
++    }
++    // its settings, and the task manager's
++    for base in [folder(&FOLDERID_RoamingAppData), folder(&FOLDERID_LocalAppData)].iter().filter(|b| !b.is_empty()) {
++        qamra.extend(["Qomra", "app.qomra.taskmanager"].map(|n| format!(r"{base}\{n}")));
 +    }
 +    Roots {
 +        windows: folder(&FOLDERID_Windows),
@@ -126218,6 +126222,19 @@ index 1d160980..516f1402 100644
          assert_eq!(state_dir(None, &env_of(&[])), PathBuf::from("."));
      }
  
+diff --git a/crates/rf-shellguard/src/runner_tests.rs b/crates/rf-shellguard/src/runner_tests.rs
+index 2a7676c6..7358f8bf 100644
+--- a/crates/rf-shellguard/src/runner_tests.rs
++++ b/crates/rf-shellguard/src/runner_tests.rs
+@@ -669,7 +669,7 @@ fn beside_guard_waits_for_explorer_to_come_back_and_gives_up_in_the_end() {
+ 
+     let mut w = world();
+     w.store.file.set_pending_restore(true);
+-    w.taskbar.results.extend(std::iter::repeat_n(Err("no".to_string()), 10));
++    w.taskbar.results.extend(std::iter::repeat_n(Err("no".to_string()), crate::beside::RETRIES as usize + 5));
+     let (code, _) = beside(&mut w, 4242);
+     assert_eq!(code, 1);
+     assert_eq!(count(&w, "taskbar.show"), crate::beside::RETRIES as usize);
 diff --git a/crates/rf-shellguard/src/win/autohide.rs b/crates/rf-shellguard/src/win/autohide.rs
 new file mode 100644
 index 00000000..f7edcb12
@@ -126287,8 +126304,36 @@ index 4fc6011d..ca4659c5 100644
 +        Ok(sweep_show_all()?.max(plan.restored_count()))
      }
  }
+diff --git a/crates/rf-shellguard/tests/tb_static.rs b/crates/rf-shellguard/tests/tb_static.rs
+index d57325d6..58aeafe2 100644
+--- a/crates/rf-shellguard/tests/tb_static.rs
++++ b/crates/rf-shellguard/tests/tb_static.rs
+@@ -2,7 +2,7 @@
+ //!
+ //! * Only `src/win/tbwin.rs` calls `SetWindowPos` (and only with the hide / show flags, queued, after checking class and owner).
+ //! * Nothing in `tests/` or `examples/` names the functions that act on a foreign window, or the Win32 calls that could.
+-//! * The guard never writes an app-bar state (`ABM_SETSTATE`), a registry value of the taskbar, or sends a window message.
++//! * The guard writes the app-bar state (`ABM_SETSTATE`) only to put the noted auto-hide back (`src/win/autohide.rs`), and never a registry value of the taskbar, or sends a window message.
+ 
+ use std::path::{Path, PathBuf};
+ 
+@@ -93,6 +93,14 @@ fn the_guard_changes_no_persistent_taskbar_setting() {
+     for f in all("src") {
+         let code = code_of(&f);
+         let name = f.strip_prefix(root()).unwrap().to_string_lossy().replace('\\', "/");
++        // The one exception (Qomra, OI-14): the auto-hide the dock turned on goes back to the value noted before it, and to nothing else.
++        if name == "src/win/autohide.rs" {
++            let note = code.find("read_to_string(&note) else { return Ok(false) }").expect("without a note nothing is changed");
++            assert_eq!(code.matches("message(ABM_SETSTATE").count(), 1, "one write, in one place");
++            assert!(note < code.find("message(ABM_SETSTATE").unwrap(), "the note is read first");
++            assert!(code.contains("if before { ABS_AUTOHIDE } else { 0 }"), "only the noted value is written");
++            continue;
++        }
+         assert!(!code.contains("ABM_SETSTATE") && !code.contains("SHAppBarMessage"), "{name} touches the app-bar state");
+         // The work area is only ever set without the "update the profile" flag.
+         if code.contains("SPI_SETWORKAREA") {
 diff --git a/crates/rf-win/src/app_icon.rs b/crates/rf-win/src/app_icon.rs
-index 75a977e6..a21f01d2 100644
+index 75a977e6..7590a422 100644
 --- a/crates/rf-win/src/app_icon.rs
 +++ b/crates/rf-win/src/app_icon.rs
 @@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
@@ -126309,6 +126354,15 @@ index 75a977e6..a21f01d2 100644
  }
  
  /// The icon (`path`, index) a shortcut should have for the choice `wanted` (`None`: the program's own, an empty location).
+@@ -161,7 +161,7 @@ mod tests {
+     #[test]
+     fn only_our_own_shortcuts_get_the_icon_and_the_default_clears_it() {
+         crate::shell::ensure_com();
+-        let dir = std::env::temp_dir().join(format!("rf-app-icon-{}", std::process::id()));
++        let dir = std::env::temp_dir().join(format!("rf-app-icon-{}", std::process::id())).join(crate::ours::HOME);
+         std::fs::create_dir_all(&dir).unwrap();
+         let exe = dir.join("rustyfiles.exe");
+         let other = dir.join("notepad.exe");
 diff --git a/crates/rf-win/src/cliphist/listener.rs b/crates/rf-win/src/cliphist/listener.rs
 index 1a54ee65..b052f2ee 100644
 --- a/crates/rf-win/src/cliphist/listener.rs
@@ -126343,7 +126397,7 @@ index 1a54ee65..b052f2ee 100644
          match super::read::snapshot(hwnd, ours) {
              Ok(super::read::Outcome::Item(kept)) => (st.on_item)(kept),
 diff --git a/crates/rf-win/src/default_fm.rs b/crates/rf-win/src/default_fm.rs
-index 06862634..f9a49b96 100644
+index 06862634..b5174a8b 100644
 --- a/crates/rf-win/src/default_fm.rs
 +++ b/crates/rf-win/src/default_fm.rs
 @@ -53,16 +53,16 @@ pub fn register_app(exe: &str, classes_root: &str) -> anyhow::Result<()> {
@@ -126451,7 +126505,7 @@ index 06862634..f9a49b96 100644
          disable(&root).unwrap();
          assert!(verb_command(&root, r"Directory\shell\open").is_none(), "no command naming the removed program");
          let default = CURRENT_USER.open(format!(r"{root}\Directory\shell")).and_then(|k| k.get_string("")).unwrap_or_default();
-@@ -372,32 +372,32 @@ mod tests {
+@@ -372,43 +372,48 @@ mod tests {
      #[test]
      fn enable_disable_in_scratch_key() {
          let root = format!(r"Software\rustyfiles-test-{}\Classes", std::process::id());
@@ -126495,7 +126549,16 @@ index 06862634..f9a49b96 100644
          // the open verb lost while the explore verb is ours: written again whole (issue 97)
          let _ = base.remove_tree(r"Folder\shell\open\command");
          assert!(!is_enabled(&root));
-@@ -408,7 +408,7 @@ mod tests {
+-        assert!(heal(&std::env::current_exe().unwrap().display().to_string(), &root));
++        let home = std::env::temp_dir().join(format!("rf-heal-verb-{}", std::process::id())).join(crate::ours::HOME);
++        std::fs::create_dir_all(&home).unwrap();
++        let there = home.join("rustyfiles.exe");
++        std::fs::write(&there, b"x").unwrap();
++        assert!(heal(&there.display().to_string(), &root));
++        let _ = std::fs::remove_dir_all(home.parent().unwrap());
+         assert!(is_enabled(&root));
+         disable(&root).unwrap();
+         assert!(!is_enabled(&root));
          assert_eq!(verb_command(&root, &format!(r"{RECYCLE_BIN_CLSID}\shell\open")), None);
          assert_eq!(verb_command(&root, &format!(r"{THIS_PC_CLSID}\shell\open")), None);
          assert!(!ARCHIVE_VERBS.iter().any(|v| ours(&root, v)));
@@ -126504,7 +126567,7 @@ index 06862634..f9a49b96 100644
          assert!(CURRENT_USER.open(format!(r"{root}\{PROGID}")).is_err());
          // another app's archive verb survives
          set_command(&base, &format!(r"{}\command", ARCHIVE_VERBS[0]), r"C:\7z\7zFM.exe %1").unwrap();
-@@ -432,19 +432,19 @@ mod tests {
+@@ -432,19 +437,19 @@ mod tests {
      #[test]
      fn a_registration_from_before_an_archive_type_was_added_gains_it() {
          let root = format!(r"Software\rustyfiles-types-{}\Classes", std::process::id());
@@ -126529,18 +126592,31 @@ index 06862634..f9a49b96 100644
          disable(&root).unwrap();
          let _ = CURRENT_USER.remove_tree(format!(r"Software\rustyfiles-types-{}", std::process::id()));
      }
-@@ -453,8 +453,8 @@ mod tests {
+@@ -453,16 +458,18 @@ mod tests {
      fn heals_a_missing_exe() {
          let root = format!(r"Software\rustyfiles-heal-{}\Classes", std::process::id());
          let me = std::env::current_exe().unwrap().display().to_string();
 -        enable(r"C:\yok\rustyfiles.exe", &root).unwrap();
 -        assert_eq!(registered_exe(&root), Some(std::path::PathBuf::from(r"C:\yok\rustyfiles.exe")));
+-        // current_exe is a test binary: name it like the app for the "is it ours" check
+-        let fake = std::env::temp_dir().join(format!("rustyfiles-heal-{}.exe", std::process::id()));
 +        enable(r"C:\yok\Qomra\rustyfiles.exe", &root).unwrap();
 +        assert_eq!(registered_exe(&root), Some(std::path::PathBuf::from(r"C:\yok\Qomra\rustyfiles.exe")));
-         // current_exe is a test binary: name it like the app for the "is it ours" check
-         let fake = std::env::temp_dir().join(format!("rustyfiles-heal-{}.exe", std::process::id()));
++        // current_exe is a test binary: put it in a folder of ours for the "is it ours" check
++        let home = std::env::temp_dir().join(format!("rf-heal-{}", std::process::id())).join(crate::ours::HOME);
++        std::fs::create_dir_all(&home).unwrap();
++        let fake = home.join("rustyfiles.exe");
          std::fs::copy(&me, &fake).unwrap();
-@@ -488,7 +488,7 @@ mod tests {
+         assert!(heal(&fake.display().to_string(), &root));
+         assert_eq!(registered_exe(&root), Some(fake.clone()));
+         assert!(!heal(&fake.display().to_string(), &root)); // already fine
+         let _ = CURRENT_USER.remove_tree(format!(r"Software\rustyfiles-heal-{}", std::process::id()));
+-        let _ = std::fs::remove_file(&fake);
++        let _ = std::fs::remove_dir_all(home.parent().unwrap());
+     }
+ 
+     #[test]
+@@ -488,7 +495,7 @@ mod tests {
      fn disable_removes_the_archive_registration_values() {
          let root = format!(r"Software\rustyfiles-test-unreg-{}\Classes", std::process::id());
          let software = format!(r"Software\rustyfiles-test-unreg-{}", std::process::id());
