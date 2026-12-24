@@ -227,7 +227,7 @@ Section
   WriteRegStr HKCU "${KEY}" "DisplayName" "Qomra"
   WriteRegStr HKCU "${KEY}" "DisplayVersion" "${VERSION}"
   WriteRegStr HKCU "${KEY}" "Publisher" "Qomra"
-  WriteRegStr HKCU "${KEY}" "DisplayIcon" "$INSTDIR\rustyfiles.exe"
+  WriteRegStr HKCU "${KEY}" "DisplayIcon" "$INSTDIR\rustyfiles.exe,2"
   WriteRegStr HKCU "${KEY}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKCU "${KEY}" "URLInfoAbout" "https://qomraos.app"
   WriteRegStr HKCU "${KEY}" "UninstallString" '"$INSTDIR\uninstall.exe"'

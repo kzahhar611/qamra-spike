@@ -168,6 +168,25 @@ Start-Sleep 12; Shot 'update-notice'
 [U]::Click(720, 636); Start-Sleep 3; Shot 'about'
 if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
 $env:RUSTYFILES_FAKE_UPDATE = $null
+# the file manager's icon: Qomra's folder, and the folder of the icon pack in use, on the taskbar and in the notification area
+$set = "$env:RUSTYFILES_CONFIG_DIR\settings.toml"; $keep = Get-Content $set -Raw
+Copy-Item "$PSScriptRoot\..\theme\test-packs" "$env:RUSTYFILES_CONFIG_DIR\icon-themes" -Recurse
+foreach ($pack in '', 'Qomra Kids', 'Qomra Pharaonic', 'Qomra Business') {
+  $name = if ($pack) { ($pack -split ' ')[1].ToLower() } else { 'own' }
+  if ($pack) { "icon_theme = `"freedesktop`"`nicon_theme_pack = `"$pack`"`n" + ($keep -replace '(?m)^icon_theme(_pack)? = .*\r?\n', '') | Set-Content $set }
+  $p = Start-Process "$here\rustyfiles.exe" -ArgumentList "`"$files`"" -PassThru -RedirectStandardError "$Shots\icon-$name.log"
+  Start-Sleep 8; Shot "icon-$name"
+  "icon ${name}: files made: $(@(Get-ChildItem "$env:RUSTYFILES_CONFIG_DIR\app-icon" -Filter *.ico -ErrorAction SilentlyContinue).Count)"
+  if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }; Start-Sleep 1
+}
+# the Dock's settings, in English and in Arabic
+foreach ($l in 'en', 'ar') {
+  $keep -replace '(?m)^language = .*$', "language = `"$l`"" | Set-Content $set
+  $p = Start-Process "$here\rustyfiles.exe" -ArgumentList '--settings=dock' -PassThru -RedirectStandardError "$Shots\dock-settings-$l.log"
+  Start-Sleep 9; Shot "dock-settings-$l"
+  if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }; Start-Sleep 1
+}
+Set-Content $set $keep
 # the Dock on, and then its program killed the hard way: Windows' taskbar must come back by itself
 Add-Type @"
 using System; using System.Runtime.InteropServices;
