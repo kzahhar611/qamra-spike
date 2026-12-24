@@ -38,6 +38,7 @@ Copy-Item "$env:WINDIR\System32\ping.exe" $old; Copy-Item $old "$env:LOCALAPPDAT
 $c = 'HKCU:\Software\Classes'
 $theirs = [ordered]@{ "$c\Folder\shell\open\command" = "`"$old`" `"%1`""; "$c\CLSID\{DC1C5A9C-E88A-4dde-A5A1-60F82A20AEF7}\InprocServer32" = "$env:LOCALAPPDATA\rustyfiles\rustyfiles_dialog.dll"; "$c\rustyfiles.Archive" = 'theirs' }
 foreach ($k in $theirs.Keys) { New-Item -Force $k | Out-Null; Set-ItemProperty $k '(default)' $theirs[$k] }
+if (-not (Test-Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run')) { New-Item 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' | Out-Null }
 Set-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' 'rustyfiles' "`"$old`" --background"
 $other = Start-Process $old -ArgumentList '-t', '127.0.0.1' -PassThru -WindowStyle Hidden
 function Theirs($how) { $same = -not $other.HasExited -and (Get-Content "$env:APPDATA\rustyfiles\settings.toml") -eq 'theirs' -and (Get-Content "$env:APPDATA\dev.argus.taskmanager\settings.json") -eq 'theirs' -and (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run').rustyfiles
