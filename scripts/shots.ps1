@@ -128,7 +128,7 @@ $env:QAMRA_SETUP = '1'
 Set-Mode 'light'
 $p = Start-Process "$here\rustyfiles.exe" -ArgumentList "`"$files`"" -PassThru -RedirectStandardError "$Shots\setup.log"
 Start-Sleep 10; Shot 'setup-1'; "setup: $(Titles)"
-for ($i = 2; $i -le 6; $i++) {
+for ($i = 2; $i -le 7; $i++) {
   $e = Find-Now $p 'كمّل'
   if ($e) { $r = $e.Current.BoundingRectangle; [U]::Click([int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2)) } else { [U]::Click(960, 666) }
   Start-Sleep 5; Shot "setup-$i"
