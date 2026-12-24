@@ -107870,6 +107870,19 @@ index 53c1ada0..2019ec70 100644
  /// The proxy the user's own traffic goes through, if there is one. ureq reads only the environment on its own (issue 1477: with
  /// a global proxy on, the add-on list still ended in "timeout: connect", because that proxy lives in Windows' settings). The
  /// environment still comes first (ALL_PROXY, HTTPS_PROXY, HTTP_PROXY; a SOCKS5 URL passes as it is), as ureq would take it, so
+diff --git a/crates/rf-app/src/addons_page.rs b/crates/rf-app/src/addons_page.rs
+index 4621ebb8..b5e749b7 100644
+--- a/crates/rf-app/src/addons_page.rs
++++ b/crates/rf-app/src/addons_page.rs
+@@ -1934,7 +1934,7 @@ pub fn page(p: &Palette, cx: &mut App) -> Vec<AnyElement> {
+         v_flex()
+             .pb_1()
+             // (the page's title, "Eklenti mağazası", is the Settings shell's own)
+-            .child(div().max_w(px(640.)).text_sm().text_color(p.text_secondary).child(t!("Eklentiler rustyfiles'a ayrı programlar olarak eklenir: yalnızca siz kurunca indirilir, rustyfiles'ın listesindeki parmak iziyle (SHA-256) denetlenir ve istediğiniz zaman kaldırılır.")))
++            .child(div().max_w(px(640.)).text_sm().text_color(p.text_secondary).child(crate::qamra::text::prose(t!("Eklentiler rustyfiles'a ayrı programlar olarak eklenir: yalnızca siz kurunca indirilir, rustyfiles'ın listesindeki parmak iziyle (SHA-256) denetlenir ve istediğiniz zaman kaldırılır."))))
+             .into_any_element(),
+     ];
+     let st = state(cx);
 diff --git a/crates/rf-app/src/admin_helper.rs b/crates/rf-app/src/admin_helper.rs
 index e7d39b87..df1e9ebd 100644
 --- a/crates/rf-app/src/admin_helper.rs
@@ -107889,7 +107902,7 @@ index e7d39b87..df1e9ebd 100644
  /// Whether the helper's task is there for this user.
  pub static ON: AtomicBool = AtomicBool::new(false);
 diff --git a/crates/rf-app/src/app_icon.rs b/crates/rf-app/src/app_icon.rs
-index 48185286..a43f1796 100644
+index 48185286..fdc7432d 100644
 --- a/crates/rf-app/src/app_icon.rs
 +++ b/crates/rf-app/src/app_icon.rs
 @@ -1,7 +1,12 @@
@@ -107906,7 +107919,7 @@ index 48185286..a43f1796 100644
  use crate::t;
  
  /// The Choose… button: a file dialog for an icon, then [`set`].
-@@ -20,29 +25,163 @@ pub fn pick(window: &mut Window, cx: &mut App) {
+@@ -20,29 +25,164 @@ pub fn pick(window: &mut Window, cx: &mut App) {
      .detach();
  }
  
@@ -108053,7 +108066,8 @@ index 48185286..a43f1796 100644
 +
 +#[cfg(test)]
 +mod tests {
-+    use super::*;
++    // (not `super::*`: it brings in the interface library's own `test`)
++    use super::{IconThemePref, Settings, folder_of, from, ico};
 +
 +    #[test]
 +    fn the_icon_file_holds_every_size_where_it_says() {
@@ -108737,8 +108751,21 @@ index 78f2a733..50a52922 100644
  fn split_shell_items(me: &Me, session: u64, shell: Vec<ShellItem>, background: bool, send_to_names: &[String], cx: &mut App) -> (Pending, Pending, Pending) {
      let is_hidden = |it: &ShellItem| !it.verb.is_empty() && HIDDEN_VERBS.contains(&it.verb.to_ascii_lowercase().as_str());
      let has_child_verb = |it: &ShellItem, verb: &str| it.children.iter().any(|c| c.verb.eq_ignore_ascii_case(verb));
+diff --git a/crates/rf-app/src/desktop_page.rs b/crates/rf-app/src/desktop_page.rs
+index 4bea7cf3..c592cdc0 100644
+--- a/crates/rf-app/src/desktop_page.rs
++++ b/crates/rf-app/src/desktop_page.rs
+@@ -231,7 +231,7 @@ pub(crate) fn grouped(all: &[Entry]) -> Vec<(Section, Vec<Entry>)> {
+ 
+ /// The page: the intro, the lines that say whose is whose, then the sections.
+ pub(crate) fn page(p: &Palette, s: &Settings) -> Vec<AnyElement> {
+-    let text = |t: &'static str| div().pb_1().text_sm().text_color(p.text_secondary).child(t).into_any_element();
++    let text = |t: &'static str| div().pb_1().text_sm().text_color(p.text_secondary).child(crate::qamra::text::prose(t)).into_any_element();
+     let mut out: Vec<AnyElement> = vec![text(intro()), text(parts::desktop_comes_with_the_dock()), text(whose_line()), text(layout_line())];
+     for (sec, rows) in grouped(&entries()) {
+         out.push(section(p, sec.title()));
 diff --git a/crates/rf-app/src/disk_usage.rs b/crates/rf-app/src/disk_usage.rs
-index 0f14370e..7df16133 100644
+index 0f14370e..2f69215c 100644
 --- a/crates/rf-app/src/disk_usage.rs
 +++ b/crates/rf-app/src/disk_usage.rs
 @@ -11,6 +11,7 @@ use gpui_kit::assets::IconName as L;
@@ -108775,7 +108802,16 @@ index 0f14370e..7df16133 100644
              );
          }
          let hidden = self.kids.len().saturating_sub(LIST_MAX);
-@@ -741,7 +743,7 @@ impl Render for DiskUsageView {
+@@ -734,14 +736,15 @@ impl Render for DiskUsageView {
+         let focus = hover.or(selected).unwrap_or(cur);
+         let foot = {
+             let path = t.path(focus);
+-            let mut s = format!("{}  ·  {}", path.to_string_lossy(), format::size(t.weight(focus, metric)));
++            // (the mark keeps the end of the path, "C:\\", with its letter among Arabic words)
++            let mut s = format!("{}\u{200E}  ·  {}", path.to_string_lossy(), format::size(t.weight(focus, metric)));
+             if t.is_dir(focus) {
+                 s.push_str(&format!("  ·  {}", format!("{} {}", count(t.files(focus) as u64), t!("dosya"))));
+             }
              if t.skipped() > 0 && focus == 0 {
                  s.push_str(&format!("  ·  {} {}", t.skipped(), t!("klasör okunamadı")));
              }
@@ -108784,7 +108820,7 @@ index 0f14370e..7df16133 100644
          };
  
          v_flex()
-@@ -784,7 +786,7 @@ impl DiskUsageView {
+@@ -784,7 +787,7 @@ impl DiskUsageView {
              .gap_2()
              .child(Icon::new(L::ChartPie).size(px(40.)).text_color(p.accent))
              .child(div().text_color(p.text).child(t!("Disk kullanımı hesaplanıyor…")))
@@ -108823,9 +108859,27 @@ index 27ad5630..68e1bfbe 100644
  // the input language shown at the caret when it was switched (a setting, off by default)
  mod lang_hint;
 diff --git a/crates/rf-app/src/dock_page.rs b/crates/rf-app/src/dock_page.rs
-index 53983c91..62d1da09 100644
+index 53983c91..3bb82f36 100644
 --- a/crates/rf-app/src/dock_page.rs
 +++ b/crates/rf-app/src/dock_page.rs
+@@ -1197,7 +1197,7 @@ pub(crate) fn page(p: &Palette, s: &Settings, size_slider: Option<AnyElement>, s
+     } else {
+         s
+     };
+-    let mut out: Vec<AnyElement> = vec![div().pb_1().text_sm().text_color(p.text_secondary).child(intro()).into_any_element()];
++    let mut out: Vec<AnyElement> = vec![div().pb_1().text_sm().text_color(p.text_secondary).child(crate::qamra::text::prose(intro())).into_any_element()];
+     let mut size_slider = size_slider;
+     let mut side_card = side_card;
+     let mut opacity_slider = opacity_slider;
+@@ -1357,7 +1357,7 @@ fn held_off_card(p: &Palette, s: &Settings) -> Option<AnyElement> {
+ static HOW_OPEN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+ 
+ fn note_line(p: &Palette, text: impl Into<SharedString>, warning: bool) -> Div {
+-    div().pl(px(50.)).pr_4().pb_3().text_xs().text_color(if warning { p.danger } else { p.text_secondary }).child(text.into())
++    div().pl(px(50.)).pr_4().pb_3().text_xs().text_color(if warning { p.danger } else { p.text_secondary }).child(crate::qamra::text::prose(text))
+ }
+ 
+ fn apps_where_choices() -> Vec<(DockAppsWhere, String)> {
 @@ -1696,17 +1696,6 @@ pub(crate) fn while_turkish(body: impl Fn()) {
      panic!("the interface language did not settle on Turkish");
  }
@@ -110951,7 +111005,7 @@ index 3d58a7ee..2035fbe9 100644
      pub static WOULD_HELP: AtomicBool = AtomicBool::new(false);
      pub static OUTDATED: AtomicBool = AtomicBool::new(false);
 diff --git a/crates/rf-app/src/ops.rs b/crates/rf-app/src/ops.rs
-index 268395e1..31d8bd10 100644
+index 268395e1..7c742a4f 100644
 --- a/crates/rf-app/src/ops.rs
 +++ b/crates/rf-app/src/ops.rs
 @@ -103,7 +103,7 @@ pub(crate) async fn settle_in_use(paths: Vec<PathBuf>, why: &'static str, skip:
@@ -110963,6 +111017,19 @@ index 268395e1..31d8bd10 100644
              labels.len() - 1
          });
          // A delete or a move has done everything else before it asks: leaving these is a skip, not a cancel (a Discord report). A
+@@ -134,8 +134,10 @@ pub(crate) async fn settle_in_use(paths: Vec<PathBuf>, why: &'static str, skip:
+         log::info!("in use: asking {closable:?} to close for {paths:?}");
+         let left = cx
+             .background_spawn(async move {
+-                for &pid in &closable {
+-                    lockers::ask_to_close(pid);
++                let asked: usize = closable.iter().map(|&pid| lockers::ask_to_close(pid)).sum();
++                // (none of them has a window to close: nothing to wait for)
++                if asked == 0 {
++                    return closable.iter().any(|&p| lockers::running(p));
+                 }
+                 // up to 5 s for them to go (one may ask to save first: then the user answers it and presses Retry)
+                 for _ in 0..50 {
 diff --git a/crates/rf-app/src/picker.rs b/crates/rf-app/src/picker.rs
 index 2ddedf77..d9a748e3 100644
 --- a/crates/rf-app/src/picker.rs
@@ -111009,10 +111076,10 @@ index 5f53efb1..cb459147 100644
                              .children(self.body.as_ref().map(|b| b.view.clone()))
 diff --git a/crates/rf-app/src/qamra/about.rs b/crates/rf-app/src/qamra/about.rs
 new file mode 100644
-index 00000000..03a0b1cf
+index 00000000..c1178f4c
 --- /dev/null
 +++ b/crates/rf-app/src/qamra/about.rs
-@@ -0,0 +1,182 @@
+@@ -0,0 +1,184 @@
 +//! About Qomra (SC-94): the version, the licence, the source of exactly this version, whom it is built on, and every licence.
 +
 +use gpui_kit::assets::IconName as L;
@@ -111181,6 +111248,8 @@ index 00000000..03a0b1cf
 +#[cfg(test)]
 +mod tests {
 +    use super::*;
++    // (the interface library has a `test` of its own, and `super::*` brings it in)
++    use core::prelude::v1::test;
 +
 +    #[test]
 +    fn every_text_is_there() {
@@ -120711,10 +120780,10 @@ index 00000000..0080b0c5
 +}
 diff --git a/crates/rf-app/src/qamra/search.rs b/crates/rf-app/src/qamra/search.rs
 new file mode 100644
-index 00000000..db300800
+index 00000000..a35ef3a4
 --- /dev/null
 +++ b/crates/rf-app/src/qamra/search.rs
-@@ -0,0 +1,582 @@
+@@ -0,0 +1,584 @@
 +//! The bar of an open search (SC-20): by name or inside the files, exact letters, the filters, saved searches, and what could not be
 +//! read. The results below it stay the files window's own list (BRL-29).
 +
@@ -121282,6 +121351,8 @@ index 00000000..db300800
 +#[cfg(test)]
 +mod tests {
 +    use super::*;
++    // (the interface library has a `test` of its own, and `super::*` brings it in)
++    use core::prelude::v1::test;
 +
 +    #[test]
 +    fn numbers_in_threes() {
@@ -124174,10 +124245,10 @@ index 00000000..745b8ee1
 +}
 diff --git a/crates/rf-app/src/qamra/text.rs b/crates/rf-app/src/qamra/text.rs
 new file mode 100644
-index 00000000..303d4013
+index 00000000..d7feafd5
 --- /dev/null
 +++ b/crates/rf-app/src/qamra/text.rs
-@@ -0,0 +1,266 @@
+@@ -0,0 +1,275 @@
 +//! The texts of Qomra's pages: `.child(para(..))` in place of `.child(..)` with a string.
 +//!
 +//! WHY: the toolkit wraps a line by walking its letters from the left, so the first row of an Arabic text that wraps got its last
@@ -124201,6 +124272,13 @@ index 00000000..303d4013
 +/// A text that wraps in reading order and, in an Arabic interface, starts from the right whatever its first letter is.
 +pub fn para(text: impl Into<Para>) -> Para {
 +    text.into()
++}
++
++/// A text of the settings that may wrap: Arabic in reading order ([`para`]; drawn plainly its second row stood above the first), any
++/// other as it always was.
++pub fn prose(text: impl Into<SharedString>) -> AnyElement {
++    let text = text.into();
++    if rf_core::qamra::text::has_rtl(&text) { para(text).into_any_element() } else { text.into_any_element() }
 +}
 +
 +/// The name of a file or a program: its own first letter says which side it starts from, as in the files list.
@@ -124416,6 +124494,8 @@ index 00000000..303d4013
 +#[cfg(test)]
 +mod tests {
 +    use super::*;
++    // (the interface library has a `test` of its own, and `super::*` brings it in)
++    use core::prelude::v1::test;
 +
 +    /// One unit per letter, so that the rows can be counted by hand.
 +    fn rows(text: &str, max: f32) -> Vec<String> {
@@ -125410,10 +125490,10 @@ index 00000000..77ffd2a3
 +}
 diff --git a/crates/rf-app/src/qamra/unlock.rs b/crates/rf-app/src/qamra/unlock.rs
 new file mode 100644
-index 00000000..71260845
+index 00000000..10bf5ce6
 --- /dev/null
 +++ b/crates/rf-app/src/qamra/unlock.rs
-@@ -0,0 +1,694 @@
+@@ -0,0 +1,703 @@
 +//! Freeing a file (SC-50): which programs hold it, asking them to close, ending one only after a question that names what is lost,
 +//! and as the last way out Windows deleting the file at the next restart. What Windows itself holds is never closed. Which program
 +//! may be closed and which file may be deleted is decided in `qamra_clean::lock`.
@@ -125451,6 +125531,8 @@ index 00000000..71260845
 +/// Opens the page about `path`, from the files' menu.
 +pub fn open_for(path: PathBuf, cx: &mut Context<FolderView>) {
 +    *ASKED.lock().unwrap() = Some(path);
++    // a page that is open already is the one that comes to the front: it takes the item at its next drawing
++    cx.defer(|cx| cx.refresh_windows());
 +    cx.emit(FolderEvent::OpenInNewTab(Location::Qomra(Page::Unlock)));
 +}
 +
@@ -125700,7 +125782,8 @@ index 00000000..71260845
 +    fn ask_and_end(&mut self, h: &Holder, window: &mut Window, cx: &mut Context<Self>) {
 +        let (f, app) = (h.facts.clone(), shown(&h.facts.name));
 +        let q = fill(tr("تقفل {app} بالقوة؟", "Force {app} to close?"), &[("{app}", &app)]);
-+        let text = fill(tr("أي شغل مش محفوظ في {app} هيضيع.", "Any unsaved work in {app} will be lost."), &[("{app}", &app)]);
++        // (the process id too: two windows of one program have one name)
++        let text = fill(tr("أي شغل مش محفوظ في {app} (PID {pid}) هيضيع.", "Any unsaved work in {app} (PID {pid}) will be lost."), &[("{app}", &app), ("{pid}", &f.pid.to_string())]);
 +        let labels = vec![(tr("اقفله بالقوة", "Force close").into(), Kind::Danger), (tr("رجوع", "Back").into(), Kind::Normal)];
 +        let rx = prompt::pick_rich_with_default(q, text, None, labels, 1, window, cx);
 +        let turn = self.turn;
@@ -126089,6 +126172,12 @@ index 00000000..71260845
 +
 +impl Render for UnlockView {
 +    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
++        // (never the buttons of the item before under the item just asked about)
++        if window.is_window_active()
++            && let Some(asked) = { ASKED.lock().unwrap().take() }
++        {
++            self.look(asked, cx);
++        }
 +        let p = Palette::for_window(window);
 +        let top = match (&self.state, &self.target) {
 +            (State::Looking, _) => head(tr("بنشوف مين فاتحه", "Looking for what has it open"), tr("ثواني.", "A few seconds."), &p),
@@ -126661,7 +126750,7 @@ index d24c724b..f9db5581 100644
          // RUSTYFILES_INDEX_ROOTS="E:\;F:\" picks the roots (testing)
          let roots = match std::env::var("RUSTYFILES_INDEX_ROOTS") {
 diff --git a/crates/rf-app/src/settings_view.rs b/crates/rf-app/src/settings_view.rs
-index 113fff81..de3ab0a0 100644
+index 113fff81..6a1d85f8 100644
 --- a/crates/rf-app/src/settings_view.rs
 +++ b/crates/rf-app/src/settings_view.rs
 @@ -245,6 +245,10 @@ fn selectable(id: String, text: &str) -> AnyElement {
@@ -126675,7 +126764,37 @@ index 113fff81..de3ab0a0 100644
          return text.child(selectable(format!("desc-text-{title}"), &desc)).into_any_element();
      };
      // Whether it fits is known only after layout: measured there, for the next frame.
-@@ -977,7 +981,7 @@ pub(crate) fn card_body_marked(p: &Palette, icon: L, title: SharedString, experi
+@@ -270,10 +274,29 @@ fn desc_view(p: &Palette, title: &str, desc: SharedString) -> AnyElement {
+     .absolute()
+     .size_full();
+     let found = FIND.with(|f| f.borrow().as_ref().is_some_and(|t| t.title == title));
++    let arabic = rf_core::qamra::text::has_rtl(&desc);
+     if found || DESC_FITS.with(|f| f.borrow().get(&fits_key).copied()).unwrap_or(false) {
++        if arabic {
++            return text.relative().child(probe).child(crate::qamra::text::para(desc)).into_any_element();
++        }
+         return text.relative().child(probe).child(selectable(format!("desc-text-{title}"), &desc)).into_any_element();
+     }
+     let open = DESC_OPEN.with(|o| o.borrow().contains(title));
++    // Qomra: Arabic wraps in reading order, with "More" under it (the text view above drew the rows of a line upside down)
++    if arabic {
++        let words = if open { desc.to_string() } else { desc_short(&desc, at).to_string() };
++        let key = title.to_string();
++        return div()
++            .id(SharedString::from(format!("desc-{title}")))
++            .cursor_pointer()
++            .on_click(move |_, window, cx| {
++                cx.stop_propagation();
++                desc_toggle(&key);
++                window.refresh();
++            })
++            .child(text.relative().child(probe).child(crate::qamra::text::para(words)).child(div().text_color(p.accent).child(if open { t!("Daha az") } else { t!("Devamı") })))
++            .into_any_element();
++    }
+     let shown = if open {
+         format!("{} [{}](less)", md_literal(&desc), md_literal(t!("Daha az")))
+     } else {
+@@ -977,7 +1000,7 @@ pub(crate) fn card_body_marked(p: &Palette, icon: L, title: SharedString, experi
                                  .items_center()
                                  // (the title wraps inside the words' room: a long one, as the dock's ignored-apps row has, otherwise
                                  // stands on one line under the control and off the card, issue 3554)
@@ -126684,7 +126803,7 @@ index 113fff81..de3ab0a0 100644
                                  .when(experimental, |r| r.child(experimental_pill(p))),
                          )
                          .children(desc.map(|d| desc_view(p, &title, d))),
-@@ -1242,6 +1246,15 @@ pub(crate) fn section(p: &Palette, title: &str) -> AnyElement {
+@@ -1242,6 +1265,15 @@ pub(crate) fn section(p: &Palette, title: &str) -> AnyElement {
  }
  
  fn link_row(p: &Palette, id: &'static str, icon: L, title: &str, desc: Option<&str>, run: impl Fn(&mut Window, &mut App) + 'static) -> AnyElement {
@@ -126700,7 +126819,7 @@ index 113fff81..de3ab0a0 100644
      shell(p)
          .id(id)
          .hover(|s| s.bg(p.pressed))
-@@ -1251,7 +1264,7 @@ fn link_row(p: &Palette, id: &'static str, icon: L, title: &str, desc: Option<&s
+@@ -1251,7 +1283,7 @@ fn link_row(p: &Palette, id: &'static str, icon: L, title: &str, desc: Option<&s
              icon,
              title.to_string().into(),
              desc.map(|d| d.to_string().into()),
@@ -126709,7 +126828,7 @@ index 113fff81..de3ab0a0 100644
          ))
          .into_any_element()
  }
-@@ -1272,7 +1285,15 @@ pub fn render(p: &Palette, window: &mut Window, cx: &mut App, lens_owner: bool,
+@@ -1272,7 +1304,15 @@ pub fn render(p: &Palette, window: &mut Window, cx: &mut App, lens_owner: bool,
      }
      let s = cx.global::<Settings>().clone();
      let search = match ui(cx).search.clone() {
@@ -126726,7 +126845,7 @@ index 113fff81..de3ab0a0 100644
          None => {
              let e = cx.new(|cx| InputState::new(window, cx).placeholder(t!("Ayarlarda ara")));
              // typing redraws the page (the box is not part of a view of its own)
-@@ -6838,9 +6859,9 @@ fn advanced(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
+@@ -6838,9 +6878,9 @@ fn advanced(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
      ]);
      // The one switch for the jobs that need administrator rights (off by default; crate::admin_helper): Windows asks once when it is
      // turned on, and again when it is turned off (the helper and its task are removed then). Shown once a feature uses it
@@ -126738,7 +126857,7 @@ index 113fff81..de3ab0a0 100644
          let on = crate::admin_helper::ON.load(std::sync::atomic::Ordering::Relaxed);
          let busy = crate::admin_helper::busy();
          let mut row = div().child(card(
-@@ -7097,370 +7118,48 @@ fn open_url(url: &'static str) {
+@@ -7097,370 +7137,48 @@ fn open_url(url: &'static str) {
      });
  }
  
@@ -126929,13 +127048,13 @@ index 113fff81..de3ab0a0 100644
 -fn setup_line(win11: bool, build: u32, arch: &str, scale_pct: u32, mode: &str, material: &str, lang: &str) -> String {
 -    format!("Windows {}, build {build}, {arch}, {scale_pct} %, {mode}, {material}, {lang}", if win11 { 11 } else { 10 })
 -}
--
+ 
 -/// The address of the bug form with its `version` and `windows` fields set (GitHub fills issue-form fields from query
 -/// parameters named after their ids). Pure.
 -fn bug_report_url_with(version: &str, setup: &str) -> String {
 -    format!("{ISSUES_URL}?template=bug_report.yml&version={}&windows={}", query_value(version), query_value(setup))
 -}
- 
+-
 -/// Percent-encodes everything but unreserved URL characters, so spaces, "·" and "%" survive the trip. Pure.
 -fn query_value(v: &str) -> String {
 -    let mut out = String::with_capacity(v.len());
@@ -126986,17 +127105,31 @@ index 113fff81..de3ab0a0 100644
 -        Vec::new()
 -    } else {
 -        vec![
--        card(
--            p,
--            L::Download,
--            t!("Güncellemeleri kendiliğinden indir"),
--            Some(t!("Arka planda denetlenir ve indirilir; bir sonraki açılışta uygulanır.")),
--            sw("auto-upd", p, s.auto_update, |s, v| s.auto_update = v),
--        ),
 +    let mut v = vec![crate::qamra::about::head(p)];
 +    v.extend(crate::qamra::update::cards(p, cx));
 +    v.extend([
 +        crate::qamra::about::source(p),
+         card(
+             p,
+-            L::Download,
+-            t!("Güncellemeleri kendiliğinden indir"),
+-            Some(t!("Arka planda denetlenir ve indirilir; bir sonraki açılışta uygulanır.")),
+-            sw("auto-upd", p, s.auto_update, |s, v| s.auto_update = v),
++            L::Info,
++            tr("رقم النسخة بالكامل", "Full version"),
++            Some(&ver.clone()),
++            button("copy-ver", p, tr("انسخ", "Copy"), move |_, cx| cx.write_to_clipboard(ClipboardItem::new_string(format!("Qomra {ver}")))),
+         ),
++        section(p, tr("مساعدة", "Help")),
++        link_row(p, "site", L::Globe, tr("موقع قمرة", "Qomra's website"), Some("qomraos.app"), |_, _| open_url(SITE_URL)),
++        link_row(p, "gh-notes", L::ScrollText, tr("الإصدارات والجديد فيها", "Releases and what is new"), None, |_, _| open_url(crate::qamra::update::RELEASES)),
++        page_row(p, "ask-problem", L::MessageSquare, tr("بلّغ عن مشكلة", "Report a problem"), Some(tr("هتشوف كل اللي هيتبعت قبل ما تبعت.", "You see everything that is sent before you send it.")), |window, cx| {
++            crate::qamra::feedback::open(qamra_support::Kind::Problem, window, cx)
++        }),
++        page_row(p, "ask-idea", L::Lightbulb, tr("اقترح فكرة", "Suggest an idea"), None, |window, cx| crate::qamra::feedback::open(qamra_support::Kind::Idea, window, cx)),
++        page_row(p, "coffee", L::Coffee, tr("اعزمني على قهوة", "Buy me a coffee"), Some(tr("اختياري بالكامل. قمرة مجانية وهتفضل كده.", "Entirely optional. Qomra is free and stays that way.")), |window, cx| {
++            crate::qamra::open_tab(rf_core::qamra::Page::Support, window, cx)
++        }),
          card(
              p,
 -            L::Sparkles,
@@ -127017,27 +127150,13 @@ index 113fff81..de3ab0a0 100644
 -                ],
 -                |s, v| s.beta_updates = v,
 -            ),
-+            L::Info,
-+            tr("رقم النسخة بالكامل", "Full version"),
-+            Some(&ver.clone()),
-+            button("copy-ver", p, tr("انسخ", "Copy"), move |_, cx| cx.write_to_clipboard(ClipboardItem::new_string(format!("Qomra {ver}")))),
-         ),
+-        ),
 -        ]
 -    };
 -    let mut v = vec![
 -        about_wordmark(p),
-+        section(p, tr("مساعدة", "Help")),
-+        link_row(p, "site", L::Globe, tr("موقع قمرة", "Qomra's website"), Some("qomraos.app"), |_, _| open_url(SITE_URL)),
-+        link_row(p, "gh-notes", L::ScrollText, tr("الإصدارات والجديد فيها", "Releases and what is new"), None, |_, _| open_url(crate::qamra::update::RELEASES)),
-+        page_row(p, "ask-problem", L::MessageSquare, tr("بلّغ عن مشكلة", "Report a problem"), Some(tr("هتشوف كل اللي هيتبعت قبل ما تبعت.", "You see everything that is sent before you send it.")), |window, cx| {
-+            crate::qamra::feedback::open(qamra_support::Kind::Problem, window, cx)
-+        }),
-+        page_row(p, "ask-idea", L::Lightbulb, tr("اقترح فكرة", "Suggest an idea"), None, |window, cx| crate::qamra::feedback::open(qamra_support::Kind::Idea, window, cx)),
-+        page_row(p, "coffee", L::Coffee, tr("اعزمني على قهوة", "Buy me a coffee"), Some(tr("اختياري بالكامل. قمرة مجانية وهتفضل كده.", "Entirely optional. Qomra is free and stays that way.")), |window, cx| {
-+            crate::qamra::open_tab(rf_core::qamra::Page::Support, window, cx)
-+        }),
-         card(
-             p,
+-        card(
+-            p,
 -            L::FolderOpen,
 -            "rustyfiles",
 -            Some(&version),
@@ -127136,7 +127255,7 @@ index 113fff81..de3ab0a0 100644
      v
  }
  
-@@ -7535,7 +7234,7 @@ fn pick_into(window: &mut Window, cx: &mut App, title: &str, target: PickTarget)
+@@ -7535,7 +7253,7 @@ fn pick_into(window: &mut Window, cx: &mut App, title: &str, target: PickTarget)
              0 => pick(owner, &title, Pick::File { filters: &f(&images) }),
              1 | 4 | 5 | 6 => pick(owner, &title, Pick::File { filters: &f(&exe) }),
              7 => pick(owner, &title, Pick::File { filters: &[("QuickLook", "QuickLook.exe")] }),
@@ -127145,7 +127264,16 @@ index 113fff81..de3ab0a0 100644
              _ => pick(owner, &title, Pick::File { filters: &f(&toml) }),
          };
          let _ = tx.send(r);
-@@ -8581,17 +8280,3 @@ mod placement_tests {
+@@ -7769,7 +7487,7 @@ fn index_drives_card(p: &Palette, s: &Settings, cx: &mut App) -> AnyElement {
+                             .flex_1()
+                             .min_w_0()
+                             .child(div().text_sm().child(t!("Bulut klasörleri")))
+-                            .child(div().text_xs().text_color(p.text_secondary).child(t!("OneDrive ve benzeri bulut klasörleri buradan seçilir: seçilen klasörün kendi dizini tutulur, seçilmeyen disk taranırken atlanır."))),
++                            .child(div().text_xs().text_color(p.text_secondary).child(crate::qamra::text::prose(t!("OneDrive ve benzeri bulut klasörleri buradan seçilir: seçilen klasörün kendi dizini tutulur, seçilmeyen disk taranırken atlanır.")))),
+                     ),
+             );
+         for r in clouds {
+@@ -8581,17 +8299,3 @@ mod placement_tests {
          assert!(without_rt.contains("ShellAppRuntime.exe"));
      }
  }
@@ -127177,6 +127305,42 @@ index 398a2605..06e0da15 100644
          let dir = state_dir.clone();
          let _ = std::thread::Builder::new().name("taskbar-autohide".into()).spawn(move || rf_win::taskbar_autohide::engage(&dir));
      }
+diff --git a/crates/rf-app/src/shellless.rs b/crates/rf-app/src/shellless.rs
+index bc5a7a5d..bc6c482c 100644
+--- a/crates/rf-app/src/shellless.rs
++++ b/crates/rf-app/src/shellless.rs
+@@ -94,7 +94,18 @@ pub fn op_failure_text(err: &anyhow::Error) -> String {
+ 
+ /// The card's sentence after "Skip" in the "in use" window: what was left, and that the rest was done.
+ fn held_skipped_text(s: &rf_win::fileops::HeldSkipped) -> String {
++    use rf_core::qamra::tr;
+     let delete = s.held == rf_win::fileops::Held::Delete;
++    // (nothing else was asked for: no "the rest was deleted")
++    if s.alone {
++        return match s.left.as_slice() {
++            [one] => {
++                let name = one.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| one.display().to_string());
++                tr("{name} اتساب زي ما هو، لأنه مفتوح في برنامج تاني.", "{name} was left as it is: another program has it open.").replace("{name}", &name)
++            }
++            many => tr("{n} عناصر اتسابت زي ما هي، لأنها مفتوحة في برنامج تاني.", "{n} items were left as they are: another program has them open.").replace("{n}", &many.len().to_string()),
++        };
++    }
+     match s.left.as_slice() {
+         [one] => {
+             let name = one.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| one.display().to_string());
+@@ -124,10 +135,10 @@ mod tests {
+     #[test]
+     fn skipping_held_items_says_what_was_left_and_that_the_rest_was_done() {
+         use rf_win::fileops::{Held, HeldSkipped};
+-        let one: anyhow::Error = HeldSkipped { held: Held::Delete, left: vec![std::path::PathBuf::from("a.log")] }.into();
++        let one: anyhow::Error = HeldSkipped { held: Held::Delete, left: vec![std::path::PathBuf::from("a.log")], alone: false }.into();
+         let text = op_failure_text(&one);
+         assert!(text.contains("a.log") && text.contains(crate::t!("{name} başka bir programda açık olduğu için atlandı; geri kalanı silindi.").split("{name}").nth(1).unwrap()), "{text}");
+-        let two: anyhow::Error = HeldSkipped { held: Held::Move, left: vec!["a".into(), "b".into()] }.into();
++        let two: anyhow::Error = HeldSkipped { held: Held::Move, left: vec!["a".into(), "b".into()], alone: false }.into();
+         assert_eq!(op_failure_text(&two), crate::t!("{n} öğe başka bir programda açık olduğu için atlandı; geri kalanı taşındı.").replace("{n}", "2"));
+     }
+ 
 diff --git a/crates/rf-app/src/sidebar_tree.rs b/crates/rf-app/src/sidebar_tree.rs
 index 53ea6697..5d35adf3 100644
 --- a/crates/rf-app/src/sidebar_tree.rs
@@ -128586,10 +128750,10 @@ index 00000000..06f2efff
 +}
 diff --git a/crates/rf-core/src/qamra/text.rs b/crates/rf-core/src/qamra/text.rs
 new file mode 100644
-index 00000000..7a80c869
+index 00000000..8b059e79
 --- /dev/null
 +++ b/crates/rf-core/src/qamra/text.rs
-@@ -0,0 +1,132 @@
+@@ -0,0 +1,146 @@
 +//! Which side a line of Qomra's own texts starts from.
 +//!
 +//! Windows' text layout takes a line's direction from its first letter, and ignores the isolate marks. So an Arabic sentence that
@@ -128636,11 +128800,19 @@ index 00000000..7a80c869
 +    let mut last = Some(true);
 +    let mut in_number = false;
 +    for (at, c) in text.char_indices() {
-+        if c.is_ascii_digit() && !in_number && last == Some(true) {
-+            let after = text[at..].trim_start_matches(|c: char| c.is_ascii_digit() || matches!(c, '.' | ','));
-+            if after.trim_start_matches([' ', '\u{00A0}']).chars().next().is_some_and(|c| c.is_ascii_alphabetic()) {
-+                out.push('\u{200E}');
-+                last = Some(false);
++        if c.is_ascii_digit() && !in_number {
++            let after = text[at..].trim_start_matches(|c: char| c.is_ascii_digit() || matches!(c, '.' | ',')).trim_start_matches([' ', '\u{00A0}']);
++            match (last, after.chars().next().and_then(strong)) {
++                (Some(true), Some(false)) => {
++                    out.push('\u{200E}');
++                    last = Some(false);
++                }
++                // "C:\\ · 764 ج.ب": the number goes with its Arabic unit, not with the path before it
++                (Some(false), Some(true)) if spaced(&text[..at]) => {
++                    out.push(RLM);
++                    last = Some(true);
++                }
++                _ => {}
 +            }
 +        }
 +        in_number = c.is_ascii_digit() || (in_number && matches!(c, '.' | ','));
@@ -128652,6 +128824,11 @@ index 00000000..7a80c869
 +        out.insert(0, RLM);
 +    }
 +    if out == text { Cow::Borrowed(text) } else { Cow::Owned(out) }
++}
++
++/// Whether the number after `before` stands apart from the word before it ("C:\\ · 7", not "x64").
++fn spaced(before: &str) -> bool {
++    before.ends_with([' ', '\u{00A0}'])
 +}
 +
 +/// The line of `text` (between line breaks) that the byte `at` is in.
@@ -128672,11 +128849,12 @@ index 00000000..7a80c869
 +
 +    #[test]
 +    fn a_number_stays_with_its_latin_unit() {
-+        assert_eq!(ordered("ثنائي (1 KB = 1024 بايت)"), "ثنائي (\u{200E}1 KB = 1024 بايت)");
-+        assert_eq!(ordered("1.2 GB · 5 ملف"), "\u{200F}\u{200E}1.2 GB · 5 ملف");
++        assert_eq!(ordered("ثنائي (1 KB = 1024 بايت)"), "ثنائي (\u{200E}1 KB = \u{200F}1024 بايت)");
++        assert_eq!(ordered("C:\\\u{200E} · 764 ج.ب"), "\u{200F}C:\\\u{200E} · \u{200F}764 ج.ب");
++        assert_eq!(ordered("1.2 GB · 5 ملف"), "\u{200F}\u{200E}1.2 GB · \u{200F}5 ملف");
 +        assert_eq!(ordered("Dock وواجهة النظام"), "\u{200F}Dock وواجهة النظام");
 +        for same in ["5 ملفات", "1.2 GB", "مجلد جديد", "دقة 1920x1080 بكسل"] {
-+            assert_eq!(ordered(same).replace('\u{200E}', ""), same);
++            assert_eq!(ordered(same).replace(['\u{200E}', RLM], ""), same);
 +        }
 +        assert_eq!(ordered("5 ملفات"), "5 ملفات");
 +        assert_eq!(ordered("{n} عنصر"), "{n} عنصر");
@@ -130268,6 +130446,158 @@ index 97bea3ae..1a699a0e 100644
    <Triggers><LogonTrigger><Enabled>true</Enabled><UserId>{user}</UserId></LogonTrigger></Triggers>
    <Principals><Principal id="Author"><UserId>{user}</UserId><LogonType>InteractiveToken</LogonType><RunLevel>LeastPrivilege</RunLevel></Principal></Principals>
    <Settings>
+diff --git a/crates/rf-win/src/fastcopy.rs b/crates/rf-win/src/fastcopy.rs
+index 5613f95a..77e3aba4 100644
+--- a/crates/rf-win/src/fastcopy.rs
++++ b/crates/rf-win/src/fastcopy.rs
+@@ -989,8 +989,12 @@ fn finish(kind: Transfer, sources: &[PathBuf], dest_dir: &Path, tracker: &Arc<Tr
+     // counted and the verification and (for a move) the removal of the verified sources still happen, then the user is told how many
+     // items are left (`PartlyDone`), instead of being told nothing changed while the copies sit at the destination.
+     let mut left = 0usize;
++    // Items the user skipped because another program holds them: said at the end, after what was copied has been checked and (for a
++    // move) taken away from where it was.
++    let mut skipped: Vec<PathBuf> = Vec::new();
+     if !out.whole.is_empty() {
+-        ok &= absorb_no_shell(crate::fileops::transfer_tracked(kind, &out.whole, dest_dir, tracker.clone()), out.whole.len(), &mut left)?;
++        let r = keep_skipped(crate::fileops::transfer_tracked(kind, &out.whole, dest_dir, tracker.clone()), &mut skipped);
++        ok &= absorb_no_shell(r, out.whole.len(), &mut left)?;
+     }
+     // failed single files: one shell call per destination folder
+     let mut by_dir: Vec<(PathBuf, Vec<PathBuf>)> = Vec::new();
+@@ -1002,7 +1006,8 @@ fn finish(kind: Transfer, sources: &[PathBuf], dest_dir: &Path, tracker: &Arc<Tr
+     }
+     for (d, fs) in by_dir {
+         let t = leftover_tracker(tracker);
+-        ok &= absorb_no_shell(crate::fileops::transfer_tracked(kind, &fs, &d, t), fs.len(), &mut left)?;
++        let r = keep_skipped(crate::fileops::transfer_tracked(kind, &fs, &d, t), &mut skipped);
++        ok &= absorb_no_shell(r, fs.len(), &mut left)?;
+     }
+     // checks: asked for, or a move about to delete its sources
+     let mode = match (tracker.verify_mode(), kind) {
+@@ -1038,9 +1043,27 @@ fn finish(kind: Transfer, sources: &[PathBuf], dest_dir: &Path, tracker: &Arc<Tr
+         let op = if kind == Transfer::Copy { crate::engine_guard::Op::Copy } else { crate::engine_guard::Op::Move };
+         return Err(crate::engine_guard::PartlyDone { op, left: Some(left) }.into());
+     }
++    if !skipped.is_empty() {
++        let alone = skipped.len() >= sources.len() && sources.iter().all(|s| skipped.contains(s));
++        return Err(crate::fileops::HeldSkipped { held: crate::fileops::Held::Move, left: skipped, alone }.into());
++    }
+     Ok(ok)
+ }
+ 
++/// The items skipped in the "in use" window go to `skipped`, and the work goes on.
++fn keep_skipped(r: anyhow::Result<bool>, skipped: &mut Vec<PathBuf>) -> anyhow::Result<bool> {
++    match r {
++        Err(e) => match e.downcast::<crate::fileops::HeldSkipped>() {
++            Ok(s) => {
++                skipped.extend(s.left);
++                Ok(true)
++            }
++            Err(e) => Err(e),
++        },
++        ok => ok,
++    }
++}
++
+ /// The tracker for the single files our engine could not write, handed to the shell's engine. Its results stay its own (the shell
+ /// reports them; those files' undo is covered by their folder), but its progress goes to the operation's card and the card's Pause and
+ /// Stop hold it. WHY (issue 1498): a file pasted into the root of C: is refused to our engine (administrators only) and copied by the
+@@ -1049,6 +1072,12 @@ fn leftover_tracker(main: &Arc<Tracker>) -> Arc<Tracker> {
+     let to = main.clone();
+     let mut t = Tracker::new(Box::new(move |total, done, name| (to.on_progress)(total, done, name)), main.cancel.clone());
+     t.paused = main.paused.clone();
++    // An item another program holds is asked about in the app's own window here too: without this a held file in a move got
++    // Windows' "File In Use", which cannot close the program, and its Cancel left only an error number.
++    if main.in_use.is_some() {
++        let ask = main.clone();
++        t.in_use = Some(Box::new(move |items, held| ask.in_use.as_ref().is_some_and(|f| f(items, held))));
++    }
+     Arc::new(t)
+ }
+ 
+diff --git a/crates/rf-win/src/fileops.rs b/crates/rf-win/src/fileops.rs
+index 5c1aec22..c50704d8 100644
+--- a/crates/rf-win/src/fileops.rs
++++ b/crates/rf-win/src/fileops.rs
+@@ -242,6 +242,7 @@ fn quietly(
+     tracker: Arc<Tracker>,
+     run: impl Fn(&[PathBuf], u32, Arc<Tracker>) -> anyhow::Result<bool>,
+ ) -> anyhow::Result<bool> {
++    let asked = items.len();
+     loop {
+         tracker.failures.lock().unwrap().clear();
+         let r = run(&items, FOF_NOERRORUI.0 as u32, tracker.clone());
+@@ -275,7 +276,7 @@ fn quietly(
+                 if tracker.cancel.load(Ordering::Relaxed) {
+                     return Ok(false);
+                 }
+-                return Err(HeldSkipped { held, left }.into());
++                return Err(HeldSkipped { held, alone: left.len() == asked, left }.into());
+             }
+         }
+         return run(&left, retry_extra, tracker);
+@@ -721,6 +722,8 @@ pub struct HeldSkipped {
+     pub held: Held,
+     /// The items left where they were.
+     pub left: Vec<PathBuf>,
++    /// There was nothing else to do: no "rest" to speak of.
++    pub alone: bool,
+ }
+ 
+ impl std::fmt::Display for HeldSkipped {
+@@ -1561,6 +1564,52 @@ mod tests {
+         let _ = std::fs::remove_dir_all(&local);
+     }
+ 
++    /// A file another program holds, moved on one drive: the app is asked (never Windows' own window), the rest is moved, and the move
++    /// goes on by itself once the file is free.
++    #[test]
++    fn a_held_file_that_is_moved_asks_the_app_and_goes_on() {
++        use std::os::windows::fs::OpenOptionsExt;
++        let root = std::env::temp_dir().join(format!("rf-held-move-{}", std::process::id()));
++        let (from, to) = (root.join("from"), root.join("to"));
++        std::fs::create_dir_all(&from).unwrap();
++        std::fs::create_dir_all(&to).unwrap();
++        for free in [true, false] {
++            let (held, other) = (from.join(format!("held-{free}.txt")), from.join(format!("other-{free}.txt")));
++            std::fs::write(&held, "x").unwrap();
++            std::fs::write(&other, "y").unwrap();
++            let lock = std::sync::Mutex::new(Some(std::fs::OpenOptions::new().read(true).share_mode(0).open(&held).unwrap()));
++            let times = Arc::new(std::sync::atomic::AtomicU32::new(0));
++            let mut t = Tracker::new(Box::new(|_, _, _| {}), Arc::new(AtomicBool::new(false)));
++            let n = times.clone();
++            t.in_use = Some(Box::new(move |items, kind| {
++                assert_eq!((items.len(), kind), (1, Held::Move));
++                n.fetch_add(1, Ordering::SeqCst);
++                if free {
++                    lock.lock().unwrap().take();
++                }
++                free
++            }));
++            // (Windows' own window would wait for ever: a limit instead)
++            let (tx, rx) = std::sync::mpsc::channel();
++            let (list, dest) = (vec![held.clone(), other.clone()], to.clone());
++            std::thread::spawn(move || {
++                crate::shell::ensure_com();
++                let _ = tx.send(crate::fastcopy::transfer(Transfer::Move, &list, &dest, Arc::new(t)));
++            });
++            let r = rx.recv_timeout(std::time::Duration::from_secs(60)).expect("a window of Windows' own is waiting");
++            assert_eq!(times.load(Ordering::SeqCst), 1, "asked once: {r:?}");
++            assert!(!other.exists() && to.join(other.file_name().unwrap()).exists(), "the rest was moved");
++            assert_eq!((held.exists(), to.join(held.file_name().unwrap()).exists()), (!free, free), "{r:?}");
++            if free {
++                assert!(r.unwrap());
++            } else {
++                let s = r.unwrap_err().downcast::<HeldSkipped>().unwrap();
++                assert!(!s.alone && s.left == [held]);
++            }
++        }
++        let _ = std::fs::remove_dir_all(&root);
++    }
++
+     /// Issue 187: what the shell's engine shows when a copy into a protected folder needs administrator rights, and whether that
+     /// window can be seen (visible, in front). Every window it opens is CANCELLED (WM_CLOSE) after a look: nothing is written, no
+     /// elevation is asked. A look: `cargo test -p rf-win --lib fileops::tests::protected_copy_look -- --ignored --nocapture`.
 diff --git a/crates/rf-win/src/indexer.rs b/crates/rf-win/src/indexer.rs
 index bf725cbe..356558e9 100644
 --- a/crates/rf-win/src/indexer.rs
