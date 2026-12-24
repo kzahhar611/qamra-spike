@@ -1,1 +1,1 @@
--p qamra-apps -p qamra-clean -p qamra-capture -p qamra-typing -p qamra-look 
+-p rf-elevate -p rf-win 
