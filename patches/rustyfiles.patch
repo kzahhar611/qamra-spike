@@ -106048,7 +106048,7 @@ index 0c88aac6..2080b2b1 100644
  }
 \ No newline at end of file
 diff --git a/crates/rf-app/rustyfiles.rc b/crates/rf-app/rustyfiles.rc
-index 68056313..de4dfb07 100644
+index 68056313..84618d98 100644
 --- a/crates/rf-app/rustyfiles.rc
 +++ b/crates/rf-app/rustyfiles.rc
 @@ -15,9 +15,9 @@ BEGIN
@@ -106056,9 +106056,10 @@ index 68056313..de4dfb07 100644
      BLOCK "041F04B0"
      BEGIN
 -      VALUE "FileDescription", "rustyfiles"
-+      VALUE "FileDescription", "Qomra"
-       VALUE "CompanyName", "Gelen Medya"
+-      VALUE "CompanyName", "Gelen Medya"
 -      VALUE "ProductName", "rustyfiles"
++      VALUE "FileDescription", "Qomra"
++      VALUE "CompanyName", "Qomra"
 +      VALUE "ProductName", "Qomra"
        VALUE "FileVersion", "0.1.0"
        VALUE "ProductVersion", "0.1.0"
@@ -106704,10 +106705,10 @@ index 43d7daa2..323b3691 100644
      // Dock's islands, which keep theirs (`Window::keep_left_to_right`). The windows are drawn again by the settings change.
      gpui_kit::set_layout_rtl(lang.resolve().is_rtl());
 diff --git a/crates/rf-app/src/installer.rs b/crates/rf-app/src/installer.rs
-index 64921be6..4952d7d1 100644
+index 64921be6..3aa6af84 100644
 --- a/crates/rf-app/src/installer.rs
 +++ b/crates/rf-app/src/installer.rs
-@@ -1,67 +1,48 @@
+@@ -1,73 +1,55 @@
 -//! Installing and updating through Velopack (see notes/design/2026-11-08-install-update-design.md):
 -//! the Setup.exe on GitHub Releases installs per user, updates come from the same Releases.
 -//! A copy that wasn't installed by Velopack (a dev build, scripts/install.ps1) runs without
@@ -106804,12 +106805,101 @@ index 64921be6..4952d7d1 100644
          // (an install registers nothing new by itself: what a new install may take over is asked in its first window, `ask_first_start`)
          .on_after_install_fast_callback(|_| after_install_or_update())
          .on_after_update_fast_callback(|_| {
-@@ -139,207 +120,62 @@ fn before_uninstall() {
-     if let Some(root) = crate::addons::root().filter(|r| !r.starts_with(crate::settings::local_data_dir().unwrap_or_default())) {
-         let _ = std::fs::remove_dir_all(root);
+             after_install_or_update();
+             remember_dialogs_turned_off();
+         })
++        .on_before_update_fast_callback(|_| stop_all_of_us())
+         .on_before_uninstall_fast_callback(|_| before_uninstall())
+         .run();
+ }
+@@ -124,222 +106,136 @@ fn before_uninstall() {
+     let none = Path::new("");
+     let _ = rf_win::dialogs::set_start_with_windows_as("DirectLook", none, &[], false);
+     let _ = rf_win::dialogs::set_start_with_windows(none, false);
+-    // Explorer's auto-hide, if the Dock turned it on, back to the user's own value
+-    if let Some(dir) = crate::settings::path().and_then(|p| p.parent().map(Path::to_path_buf)) {
+-        rf_win::taskbar_autohide::release(&dir);
++    stop_all_of_us();
++    // The add-ons live beside rustyfiles' folder, so the uninstall would leave them (see `addons::root`): HyperDownload's browser
++    // and "Open with" entries go first, while its program is there, then the folder (what a running add-on holds stays).
++    if crate::addons::program(crate::hyperdownload::ID).is_some() {
++        crate::hyperdownload::unregister_host();
++    }
++    if let Some(root) = crate::addons::root().filter(|r| !r.starts_with(crate::settings::local_data_dir().unwrap_or_default())) {
++        let _ = std::fs::remove_dir_all(root);
      }
 +    // Last, because Windows may ask for the administrator: apps that Qomra turned off or took offline work again
 +    crate::qamra::undo_limits_for_uninstall();
++}
++
++/// Ends every program that runs from this folder, so that its files can be replaced or removed, and leaves Windows' taskbar as it was
++/// before the dock. Called by Qomra's setup before an update and before the uninstall.
++fn stop_all_of_us() {
+     // DirectLook holds its exe open
+     rf_win::single_instance::send_to(&crate::look::ipc::app_name(), &crate::look::ipc::Msg::Quit.encode());
+     std::thread::sleep(Duration::from_millis(500));
+     // and so does a running dock (a process of its own that outlives rustyfiles' window)
+     crate::dock::control::stop_for_update();
+-    // The add-ons live beside rustyfiles' folder, so the uninstall would leave them (see `addons::root`): HyperDownload's browser
+-    // and "Open with" entries go first, while its program is there, then the folder (what a running add-on holds stays).
+-    crate::hyperdownload::unregister_host();
+-    if let Some(root) = crate::addons::root().filter(|r| !r.starts_with(crate::settings::local_data_dir().unwrap_or_default())) {
+-        let _ = std::fs::remove_dir_all(root);
++    let Some(dir) = std::env::current_exe().ok().and_then(|e| e.parent().map(Path::to_path_buf)) else { return };
++    // the guard last: it is what brings the taskbar back when a dock is ended the hard way
++    let running = |guards: bool| {
++        let mut all = rf_win::folder_procs::running_in(&dir);
++        all.retain(|(pid, exe)| {
++            *pid != std::process::id() && (guards || !exe.file_name().is_some_and(|n| n.eq_ignore_ascii_case(rf_win::shell_switch::GUARD_FILE)))
++        });
++        all
++    };
++    let taskkill = |pid: u32, hard: bool| {
++        use std::os::windows::process::CommandExt as _;
++        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
++        let root = std::env::var_os("SystemRoot").map_or_else(|| PathBuf::from(r"C:\Windows"), PathBuf::from);
++        let mut c = std::process::Command::new(root.join(r"System32\taskkill.exe"));
++        c.args(["/PID", &pid.to_string()]).args(hard.then_some("/F")).creation_flags(CREATE_NO_WINDOW);
++        let _ = c.status();
++    };
++    // asked first, as a click on the window's X does, so that open tabs and settings are saved
++    for (pid, _) in running(false) {
++        taskkill(pid, false);
++    }
++    for _ in 0..30 {
++        if running(false).is_empty() {
++            break;
++        }
++        std::thread::sleep(Duration::from_millis(100));
++    }
++    for (pid, _) in running(false) {
++        taskkill(pid, true);
++    }
++    // Only now, with no dock left to hide it again: Windows' taskbar, its auto-hide and the work areas go back, whatever the dock
++    // managed itself (Qomra, OI-14: the original left the owner's taskbar hidden after its uninstall).
++    restore_taskbar();
++    for (pid, _) in running(true) {
++        taskkill(pid, true);
++    }
++}
++
++/// Runs the guard's own restore and waits for it, a minute and a half at most (it tries for a minute itself).
++fn restore_taskbar() {
++    let Some(dir) = crate::settings::path().and_then(|p| p.parent().map(Path::to_path_buf)) else { return };
++    let guard = rf_win::taskbar_hide::guard_next_to_exe();
++    let Ok(mut child) = std::process::Command::new(&guard).arg("--restore-taskbar").arg("--state-dir").arg(&dir).spawn() else {
++        log::warn!("uninstall: the taskbar's guard could not be started");
++        rf_win::taskbar_autohide::release(&dir);
++        return;
++    };
++    for _ in 0..900 {
++        match child.try_wait() {
++            Ok(Some(s)) => return log::info!("uninstall: Windows' taskbar was put back ({s})"),
++            Ok(None) => std::thread::sleep(Duration::from_millis(100)),
++            Err(_) => return,
++        }
+     }
++    log::warn!("uninstall: the taskbar's guard did not end in time");
  }
  
  #[derive(Clone, Debug, PartialEq)]
@@ -106953,8 +107043,9 @@ index 64921be6..4952d7d1 100644
 +/// A check or download is running (the windows redraw while this is true).
  pub fn busy() -> bool {
 -    matches!(state(), State::Checking | State::Downloading(..) | State::Preparing(_))
--}
--
++    matches!(state(), State::Checking | State::Downloading(..))
+ }
+ 
 -/// `RUSTYFILES_FAKE_UPDATE=1` (test copies): check, download 0→100 % and "ready" without a network,
 -/// to see the About page's states.
 -fn fake_check(download: bool) {
@@ -106991,9 +107082,8 @@ index 64921be6..4952d7d1 100644
 -    use crate::settings::UpdateChannel;
 -    let n = match channel { UpdateChannel::Stable => 0, UpdateChannel::Canary => 1, UpdateChannel::Nightly => 2 };
 -    CHANNEL.store(n, std::sync::atomic::Ordering::Relaxed);
-+    matches!(state(), State::Checking | State::Downloading(..))
- }
- 
+-}
+-
 -fn update_channel() -> crate::settings::UpdateChannel {
 -    use crate::settings::UpdateChannel;
 -    match CHANNEL.load(std::sync::atomic::Ordering::Relaxed) {
@@ -107041,7 +107131,7 @@ index 64921be6..4952d7d1 100644
  /// "0.1.0 · b241ace · 2026.11.08 02:40": the version, the commit and when it was built. The year stands first so the day and the
  /// month cannot be swapped when the stamp is read (issue 1943).
  pub fn version_full() -> String {
-@@ -355,285 +191,344 @@ where
+@@ -355,285 +251,344 @@ where
      when.format("%Y.%m.%d %H:%M").to_string()
  }
  
@@ -107209,13 +107299,7 @@ index 64921be6..4952d7d1 100644
 +        Some(how) => {
 +            std::thread::sleep(Duration::from_millis(1200));
 +            Ok(if how == "none" { serde_json::json!([]) } else { serde_json::json!([null]) })
-         }
--        match rf_win::package::store_update_available() {
--            Ok(true) => set(State::StoreUpdate),
--            Ok(false) => set(State::Store),
--            Err(e) => {
--                log::info!("store edition: the Store could not be asked for an update: {e}");
--                set(State::Store);
++        }
 +        None => ask(),
 +    };
 +    set(match answer {
@@ -107232,16 +107316,22 @@ index 64921be6..4952d7d1 100644
 +                (Some(r), _) => State::Available(Arc::new(r)),
 +                (None, _) if list.as_array().is_none_or(|l| l.is_empty()) => State::NoRelease,
 +                (None, _) => State::UpToDate,
-             }
++            }
          }
--        return;
+-        match rf_win::package::store_update_available() {
+-            Ok(true) => set(State::StoreUpdate),
+-            Ok(false) => set(State::Store),
+-            Err(e) => {
+-                log::info!("store edition: the Store could not be asked for an update: {e}");
+-                set(State::Store);
 +        Err(e) => {
 +            log::info!("update: GitHub was not asked: {e}");
 +            match before {
 +                keep @ (State::Ready(_) | State::Available(_)) => keep,
 +                _ => State::Failed(e),
-+            }
-+        }
+             }
+         }
+-        return;
 +    });
 +}
 +
@@ -107429,12 +107519,12 @@ index 64921be6..4952d7d1 100644
 +    if !matches!(written, Ok(true)) {
 +        let _ = std::fs::remove_file(&part);
 +        return written.map(|_| None);
-     }
++    }
 +    let have = std::fs::File::open(&part).and_then(qamra_update::file::of).map_err(|e| e.to_string())?;
 +    if have != want {
 +        let _ = std::fs::remove_file(&part);
 +        return Ok(Some(false));
-+    }
+     }
 +    std::fs::rename(&part, &to).map_err(|e| e.to_string())?;
 +    *WANT.lock().unwrap_or_else(|p| p.into_inner()) = Some(want);
 +    Ok(Some(true))
@@ -107606,7 +107696,7 @@ index 64921be6..4952d7d1 100644
  pub async fn redraw_while_busy(cx: &mut gpui_kit::AsyncApp) {
      cx.background_executor().timer(Duration::from_millis(50)).await;
      while busy() {
-@@ -643,58 +538,23 @@ pub async fn redraw_while_busy(cx: &mut gpui_kit::AsyncApp) {
+@@ -643,58 +598,23 @@ pub async fn redraw_while_busy(cx: &mut gpui_kit::AsyncApp) {
      cx.update(|cx| cx.refresh_windows());
  }
  
@@ -107678,7 +107768,7 @@ index 64921be6..4952d7d1 100644
      let now = chrono::Utc::now().timestamp_millis();
      !s.star_asked && s.first_start_ms > 0 && s.starts >= 30 && now - s.first_start_ms >= 7 * 24 * 3600 * 1000
  }
-@@ -707,7 +567,7 @@ const DAY_MS: i64 = 24 * 3600 * 1000;
+@@ -707,7 +627,7 @@ const DAY_MS: i64 = 24 * 3600 * 1000;
  /// The "buy me a coffee" strip: after two weeks and 40 starts, then again some weeks after each
  /// answer, until turned off. Never on the same day as the star strip.
  pub fn donate_due(s: &crate::settings::Settings) -> bool {
@@ -107687,7 +107777,26 @@ index 64921be6..4952d7d1 100644
  }
  
  fn donate_due_at(s: &crate::settings::Settings, now: i64) -> bool {
-@@ -862,21 +722,8 @@ fn first_start_question(dialogs: bool, window: &mut gpui_kit::Window, cx: &mut g
+@@ -747,16 +667,14 @@ pub fn count_start(cx: &mut gpui_kit::App) {
+     }
+     START_COUNTED.store(true, std::sync::atomic::Ordering::Relaxed);
+     let now = chrono::Utc::now().timestamp_millis();
+-    let first = cx.global::<crate::settings::Settings>().first_start_ms == 0;
+     crate::settings::update(cx, |s| {
+         if s.first_start_ms == 0 {
+             s.first_start_ms = now;
+         }
+         s.starts = s.starts.saturating_add(1);
+     });
+-    if first {
+-        FIRST_START_ASK.store(true, std::sync::atomic::Ordering::Relaxed);
+-    }
++    // (the original asks here whether folders open in it. Qomra's first start changes nothing by itself: its setup window, `qamra::setup`,
++    // offers what there is to choose, BRL-28)
+ }
+ 
+ /// The window of a start that [`count_start`] counted is about to open: its opening is not counted a second time.
+@@ -862,21 +780,8 @@ fn first_start_question(dialogs: bool, window: &mut gpui_kit::Window, cx: &mut g
  
  #[cfg(test)]
  mod tests {
@@ -107710,7 +107819,7 @@ index 64921be6..4952d7d1 100644
  
      #[test]
      fn the_first_question_ticks_the_open_save_dialogs_unless_the_user_turned_them_off() {
-@@ -949,98 +796,6 @@ mod tests {
+@@ -949,98 +854,6 @@ mod tests {
          assert!(!asks_at_first_start(false, true, false), "another file manager is kept");
          assert!(!asks_at_first_start(false, false, true), "the Store edition: Settings or Quick setup");
      }
@@ -107809,7 +107918,7 @@ index 64921be6..4952d7d1 100644
  
      #[test]
      fn coffee_strip_now_and_then() {
-@@ -1091,101 +846,3 @@ mod tests {
+@@ -1091,101 +904,3 @@ mod tests {
          assert!(!star_due(&s));
      }
  }
@@ -107947,7 +108056,7 @@ index 41fc2591..0f38d141 100644
              std::thread::spawn(move || s.save());
              // The pages the last window's folder, pictures and image cache filled stay in the working set until Windows is short of
 diff --git a/crates/rf-app/src/lib.rs b/crates/rf-app/src/lib.rs
-index 5ea7f3a2..04d048fb 100644
+index 5ea7f3a2..3eadba98 100644
 --- a/crates/rf-app/src/lib.rs
 +++ b/crates/rf-app/src/lib.rs
 @@ -69,6 +69,8 @@ mod disk_dupes;
@@ -107959,6 +108068,15 @@ index 5ea7f3a2..04d048fb 100644
  #[cfg(windows)]
  mod desktop_page;
  #[cfg(windows)]
+@@ -375,7 +377,7 @@ pub(crate) fn file_dialogs_turned_off_by_hand() -> bool {
+ /// instead, is removed. Returns whether the registration changed.
+ pub(crate) fn dialog_registration(mode: DialogReg) -> anyhow::Result<bool> {
+     use rf_win::dialog_reg as reg;
+-    let root = PathBuf::from(std::env::var_os("LOCALAPPDATA").ok_or_else(|| anyhow::anyhow!("no LOCALAPPDATA"))?).join("rustyfiles").join("dialog");
++    let root = PathBuf::from(std::env::var_os("LOCALAPPDATA").ok_or_else(|| anyhow::anyhow!("no LOCALAPPDATA"))?).join(rf_win::ours::HOME).join("dialog");
+     // nothing of ours registered and no copies kept: nothing to follow, and no folder is made (issue 657: the portable copy made
+     // %LocalAppData%\rustyfiles at every start)
+     if mode == DialogReg::Follow && !root.exists() && !reg::any_ours(reg::CLASSES) {
 @@ -683,6 +685,7 @@ fn open_main_window_handle(
          Ok((handle, ws)) => {
              // (the first main window after an update opens the "What's new" tab; a window of a picker or a side process never comes here)
@@ -107991,6 +108109,15 @@ index 5ea7f3a2..04d048fb 100644
      start_mark("main");
      shell::timing::mark("main");
      wait_for_the_old_one();
+@@ -1464,7 +1484,7 @@ pub fn main() {
+     // (nor from the switcher preview, a try-out of one window: it re-points nothing in the registry, config directory or not)
+     // (nor from a portable copy while the installed one is there: those registrations are the installed copy's, discussion 1208)
+     let portable_beside_installed = rf_win::portable::data_dir().is_some()
+-        && std::env::var_os("LOCALAPPDATA").is_some_and(|d| std::path::Path::new(&d).join(r"rustyfiles\current\rustyfiles.exe").is_file());
++        && std::env::var_os("LOCALAPPDATA").is_some_and(|d| std::path::Path::new(&d).join(r"Programs\Qomra\rustyfiles.exe").is_file());
+     let registers = pick.is_none() && !dock && !switcher_preview && std::env::var_os("RUSTYFILES_CONFIG_DIR").is_none() && !portable_beside_installed;
+     let _ = std::thread::Builder::new().name("rf-start-checks".into()).spawn(move || {
+         // copies opened/copied out of archives days ago, and drops from archivers a transfer never finished with
 @@ -1834,7 +1854,6 @@ pub fn main() {
              state_api::apply(on, cx);
          }
@@ -108084,6 +108211,19 @@ index 3d58a7ee..31f89e6d 100644
      pub fn count_start(_cx: &mut App) {}
      pub fn count_window_from_none(_cx: &mut App) {}
      pub fn ask_first_start(_cx: &mut App) {}
+diff --git a/crates/rf-app/src/picker.rs b/crates/rf-app/src/picker.rs
+index 2ddedf77..d9a748e3 100644
+--- a/crates/rf-app/src/picker.rs
++++ b/crates/rf-app/src/picker.rs
+@@ -1530,7 +1530,7 @@ mod tests {
+ fn dialog_log(line: &str) {
+     use std::io::Write;
+     let Some(dir) = std::env::var_os("LOCALAPPDATA") else { return };
+-    let path = PathBuf::from(dir).join("rustyfiles").join("dialog.log");
++    let path = PathBuf::from(dir).join(rf_win::ours::HOME).join("dialog.log");
+     let secs = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs());
+     if let Ok(mut f) = std::fs::OpenOptions::new().append(true).open(&path) {
+         let _ = writeln!(f, "{secs} rustyfiles[{}] app {} {line}", std::process::id(), env!("CARGO_PKG_VERSION"));
 diff --git a/crates/rf-app/src/places.rs b/crates/rf-app/src/places.rs
 index 2c077e04..d12e3f76 100644
 --- a/crates/rf-app/src/places.rs
@@ -123494,13 +123634,13 @@ index 00000000..1cb921ed
 +}
 diff --git a/crates/rf-app/src/qamra_tasks.rs b/crates/rf-app/src/qamra_tasks.rs
 new file mode 100644
-index 00000000..a14f7c47
+index 00000000..cccf80bc
 --- /dev/null
 +++ b/crates/rf-app/src/qamra_tasks.rs
-@@ -0,0 +1,35 @@
-+//! Qomra spike: opens the task manager as a program of its own.
+@@ -0,0 +1,36 @@
++//! Opens the task manager, a program of its own beside this one.
 +//!
-+//! `QAMRA_TASK_MANAGER` is its path and `QAMRA_TASK_MANAGER_ARGS` its arguments, separated by spaces. A second start brings the
++//! `QAMRA_TASK_MANAGER` and `QAMRA_TASK_MANAGER_ARGS` name another one and its arguments, separated by spaces (tests). A second start brings the
 +//! window that is already open to the front: the task manager keeps one instance itself.
 +
 +use std::path::PathBuf;
@@ -123516,9 +123656,10 @@ index 00000000..a14f7c47
 +
 +/// Starts the program named in the environment, or Windows' Task Manager when there is none or it does not start.
 +pub fn open() {
-+    let program = std::env::var_os("QAMRA_TASK_MANAGER").filter(|v| !v.is_empty()).map(PathBuf::from);
++    let named = std::env::var_os("QAMRA_TASK_MANAGER").filter(|v| !v.is_empty()).map(PathBuf::from);
++    let program = named.or_else(|| Some(std::env::current_exe().ok()?.with_file_name("argus.exe")).filter(|p| p.is_file()));
 +    let Some(program) = program else {
-+        log::warn!("qamra: QAMRA_TASK_MANAGER is not set, opening Windows' Task Manager");
++        log::warn!("qamra: the task manager is not there, opening Windows' Task Manager");
 +        return crate::dock::actions::open_task_manager_using(false);
 +    };
 +    let args = std::env::var("QAMRA_TASK_MANAGER_ARGS").unwrap_or_default();
@@ -123561,6 +123702,19 @@ index 444ed392..40a7bd00 100644
          format!("\u{2067}\u{2066}{free}\u{2069} {free_word} / \u{2066}{total}\u{2069}\u{2069}")
      } else {
          format!("{free} {free_word} / {total}")
+diff --git a/crates/rf-app/src/settings.rs b/crates/rf-app/src/settings.rs
+index d24c724b..030120ad 100644
+--- a/crates/rf-app/src/settings.rs
++++ b/crates/rf-app/src/settings.rs
+@@ -1234,7 +1234,7 @@ fn sync_name_index(on: bool, excluded: &[String], hard_drives: bool, drives: &[S
+         // a copy with its own settings folder (tests, portable) keeps its index there too
+         let dir = match std::env::var_os("RUSTYFILES_CONFIG_DIR").map(std::path::PathBuf::from).or_else(rf_win::portable::data_dir) {
+             Some(cfg) => cfg.join("index"),
+-            None => std::env::var_os("LOCALAPPDATA").map_or_else(std::env::temp_dir, std::path::PathBuf::from).join("rustyfiles").join("index"),
++            None => std::env::var_os("LOCALAPPDATA").map_or_else(std::env::temp_dir, std::path::PathBuf::from).join(rf_win::ours::HOME).join("index"),
+         };
+         // RUSTYFILES_INDEX_ROOTS="E:\;F:\" picks the roots (testing)
+         let roots = match std::env::var("RUSTYFILES_INDEX_ROOTS") {
 diff --git a/crates/rf-app/src/settings_view.rs b/crates/rf-app/src/settings_view.rs
 index 113fff81..fce080c4 100644
 --- a/crates/rf-app/src/settings_view.rs
@@ -124407,6 +124561,19 @@ index 884cfdb8..e0263700 100644
  /// FIFO gate used when Settings › Copy › "Queue copy and move jobs one at a time" is enabled (issue 4717).
  struct TransferQueue {
      state: std::sync::Mutex<std::collections::VecDeque<u64>>,
+diff --git a/crates/rf-app/src/update_splash.rs b/crates/rf-app/src/update_splash.rs
+index 671365ca..ac989786 100644
+--- a/crates/rf-app/src/update_splash.rs
++++ b/crates/rf-app/src/update_splash.rs
+@@ -96,7 +96,7 @@ fn play(send: impl Fn(Arc<RenderImage>) -> bool) {
+ /// installed place was looked at; a portable copy lives in a folder of its own, so its new window was never seen, and the splash
+ /// stayed until its two minutes were up.
+ fn installed_exe() -> Option<PathBuf> {
+-    exe_from_args(std::env::args()).or_else(|| Some(PathBuf::from(std::env::var_os("LOCALAPPDATA")?).join("rustyfiles").join("current").join("rustyfiles.exe")))
++    exe_from_args(std::env::args()).or_else(|| Some(PathBuf::from(std::env::var_os("LOCALAPPDATA")?).join("Programs").join(rf_win::ours::HOME).join("rustyfiles.exe")))
+ }
+ 
+ /// The `--exe=<path>` among the arguments.
 diff --git a/crates/rf-app/src/whats_new.rs b/crates/rf-app/src/whats_new.rs
 index 137d99aa..7e43ca48 100644
 --- a/crates/rf-app/src/whats_new.rs
@@ -125775,8 +125942,34 @@ index 00000000..e4b8f46a
 +        assert_eq!(retyped("sales", "plan"), "plan");
 +    }
 +}
+diff --git a/crates/rf-dialog/src/lib.rs b/crates/rf-dialog/src/lib.rs
+index 0c994490..c3d33b59 100644
+--- a/crates/rf-dialog/src/lib.rs
++++ b/crates/rf-dialog/src/lib.rs
+@@ -20,7 +20,7 @@ mod ipc;
+ pub(crate) fn log(line: &str) {
+     use std::io::Write;
+     let Some(base) = std::env::var_os("LOCALAPPDATA") else { return };
+-    let dir = std::path::PathBuf::from(base).join("rustyfiles");
++    let dir = std::path::PathBuf::from(base).join("Qomra");
+     let path = dir.join("dialog.log");
+     if std::fs::metadata(&path).is_ok_and(|m| m.len() > 256 << 10) {
+         let _ = std::fs::remove_file(&path);
+diff --git a/crates/rf-dialog/src/proto.rs b/crates/rf-dialog/src/proto.rs
+index 7937c003..c64b8c14 100644
+--- a/crates/rf-dialog/src/proto.rs
++++ b/crates/rf-dialog/src/proto.rs
+@@ -85,7 +85,7 @@ pub fn windows_apps_path() -> Option<std::path::PathBuf> {
+     if let Some(dir) = std::env::var_os("RUSTYFILES_CONFIG_DIR") {
+         return Some(std::path::PathBuf::from(dir).join(WINDOWS_APPS_FILE));
+     }
+-    std::env::var_os("LOCALAPPDATA").map(|base| std::path::PathBuf::from(base).join("rustyfiles").join(WINDOWS_APPS_FILE))
++    std::env::var_os("LOCALAPPDATA").map(|base| std::path::PathBuf::from(base).join("Qomra").join(WINDOWS_APPS_FILE))
+ }
+ 
+ pub const WINDOWS_APPS_FILE: &str = "dialog-windows-apps.txt";
 diff --git a/crates/rf-settings/src/lib.rs b/crates/rf-settings/src/lib.rs
-index 0e8d0056..2819a94e 100644
+index 0e8d0056..9ce29fde 100644
 --- a/crates/rf-settings/src/lib.rs
 +++ b/crates/rf-settings/src/lib.rs
 @@ -1366,7 +1366,7 @@ pub struct Settings {
@@ -125796,6 +125989,326 @@ index 0e8d0056..2819a94e 100644
              auto_update: true,
              beta_updates: UpdateChannel::Stable,
              dismissed_update: None,
+@@ -3612,7 +3613,7 @@ pub fn local_data_dir() -> Option<std::path::PathBuf> {
+     if let Some(d) = rf_win::portable::data_dir() {
+         return Some(d);
+     }
+-    dirs::data_local_dir().map(|d| d.join("rustyfiles"))
++    dirs::data_local_dir().map(|d| d.join(rf_win::ours::HOME))
+ }
+ 
+ /// `%APPDATA%\rustyfiles`, or `RUSTYFILES_CONFIG_DIR` when set (portable use, tests).
+@@ -3624,5 +3625,5 @@ pub fn app_dir() -> Option<std::path::PathBuf> {
+     if let Some(d) = rf_win::portable::data_dir() {
+         return Some(d);
+     }
+-    dirs::config_dir().map(|d| d.join("rustyfiles"))
++    dirs::config_dir().map(|d| d.join(rf_win::ours::HOME))
+ }
+diff --git a/crates/rf-shellguard/Cargo.toml b/crates/rf-shellguard/Cargo.toml
+index 03f7d064..85bc4901 100644
+--- a/crates/rf-shellguard/Cargo.toml
++++ b/crates/rf-shellguard/Cargo.toml
+@@ -32,5 +32,6 @@ windows = { version = "0.62", features = [
+     "Win32_System_Threading",
+     "Win32_UI_HiDpi",
+     "Win32_UI_Input_KeyboardAndMouse",
++    "Win32_UI_Shell",
+     "Win32_UI_WindowsAndMessaging",
+ ] }
+diff --git a/crates/rf-shellguard/build.rs b/crates/rf-shellguard/build.rs
+index 146acf0a..785d3ea9 100644
+--- a/crates/rf-shellguard/build.rs
++++ b/crates/rf-shellguard/build.rs
+@@ -1,7 +1,7 @@
+ // The icon and the version resource of rustyfiles-shellguard.exe.
+ fn main() {
+     #[cfg(windows)]
+-    version_resource("rustyfiles shell guard", "rustyfiles-shellguard.exe");
++    version_resource("Qomra taskbar guard", "rustyfiles-shellguard.exe");
+ }
+ 
+ /// The version resource (Properties > Details, and what code signing checks: every signed file names the product and its version).
+@@ -17,7 +17,7 @@ fn version_resource(description: &str, file: &str) {
+     println!("cargo:rerun-if-changed={}", icon.display());
+     let icon = icon.display().to_string().replace('\\', "/");
+     let rc = format!(
+-        "1 ICON \"{icon}\"\n1 VERSIONINFO\nFILEVERSION {commas}\nPRODUCTVERSION {commas}\nFILEOS 0x40004\nFILETYPE {kind}\nBEGIN\n  BLOCK \"StringFileInfo\"\n  BEGIN\n    BLOCK \"040904B0\"\n    BEGIN\n      VALUE \"CompanyName\", \"Gelen Medya\"\n      VALUE \"FileDescription\", \"{description}\"\n      VALUE \"ProductName\", \"rustyfiles\"\n      VALUE \"FileVersion\", \"{ver}\"\n      VALUE \"ProductVersion\", \"{ver}\"\n      VALUE \"OriginalFilename\", \"{file}\"\n      VALUE \"LegalCopyright\", \"MIT License\"\n    END\n  END\n  BLOCK \"VarFileInfo\"\n  BEGIN\n    VALUE \"Translation\", 0x0409, 0x04B0\n  END\nEND\n",
++        "1 ICON \"{icon}\"\n1 VERSIONINFO\nFILEVERSION {commas}\nPRODUCTVERSION {commas}\nFILEOS 0x40004\nFILETYPE {kind}\nBEGIN\n  BLOCK \"StringFileInfo\"\n  BEGIN\n    BLOCK \"040904B0\"\n    BEGIN\n      VALUE \"CompanyName\", \"Qomra\"\n      VALUE \"FileDescription\", \"{description}\"\n      VALUE \"ProductName\", \"Qomra\"\n      VALUE \"FileVersion\", \"{ver}\"\n      VALUE \"ProductVersion\", \"{ver}\"\n      VALUE \"OriginalFilename\", \"{file}\"\n      VALUE \"LegalCopyright\", \"MIT License\"\n    END\n  END\n  BLOCK \"VarFileInfo\"\n  BEGIN\n    VALUE \"Translation\", 0x0409, 0x04B0\n  END\nEND\n",
+         kind = if file.ends_with(".dll") { "0x2" } else { "0x1" },
+     );
+     let path = out.join("version.rc");
+diff --git a/crates/rf-shellguard/src/beside.rs b/crates/rf-shellguard/src/beside.rs
+index 204ab3f2..0d4ba485 100644
+--- a/crates/rf-shellguard/src/beside.rs
++++ b/crates/rf-shellguard/src/beside.rs
+@@ -7,8 +7,9 @@
+ use crate::sys::{HostLink, PidWait, Sys};
+ use crate::tbmodel;
+ 
+-/// Explorer may be restarting just then (a crash of the dock is often not alone): try this often, this far apart.
+-pub const RETRIES: u8 = 5;
++/// Explorer may be restarting just then (a crash of the dock is often not alone): try this often, this far apart. A minute, not the
++/// five seconds it was: giving up leaves a PC with no taskbar at all, and waiting costs nothing (Qomra, OI-14).
++pub const RETRIES: u8 = 60;
+ pub const RETRY_MS: u64 = 1_000;
+ 
+ #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+@@ -168,6 +169,16 @@ pub fn run_beside_linked(sys: &mut Sys, mut link: Option<&mut dyn HostLink>, pid
+         log("beside-guard: armed");
+     }
+     let done = link.as_deref().map_or(0, |l| l.done_waitable());
++    drive(sys, pid, done, alive, log)
++}
++
++/// Brings Windows' taskbar back now, whoever hid it: for the uninstall and for the "bring the taskbar back" shortcut (Qomra, OI-14).
++/// The same steps as after the death of a host. The caller sees to it that no dock runs, or it would hide the taskbar again.
++pub fn run_restore(sys: &mut Sys, log: &mut dyn FnMut(&str)) -> i32 {
++    drive(sys, 0, 0, false, log)
++}
++
++fn drive(sys: &mut Sys, pid: u32, done: isize, alive: bool, log: &mut dyn FnMut(&str)) -> i32 {
+     let mut state = BState::Init;
+     let mut pending = std::collections::VecDeque::from([BEvent::Boot { host_alive: alive }]);
+     loop {
+diff --git a/crates/rf-shellguard/src/cli.rs b/crates/rf-shellguard/src/cli.rs
+index 078b8a19..87eeee61 100644
+--- a/crates/rf-shellguard/src/cli.rs
++++ b/crates/rf-shellguard/src/cli.rs
+@@ -3,6 +3,7 @@
+ //! ```text
+ //! rustyfiles-shellguard.exe                      run as the shell (what Winlogon starts)
+ //! rustyfiles-shellguard.exe --panic              give the user Explorer back, now
++//! rustyfiles-shellguard.exe --restore-taskbar    show Windows' taskbar again and undo what the dock changed, then end
+ //! rustyfiles-shellguard.exe --beside-guard <pid> watch the dock host, show the Windows taskbar when it dies
+ //!                           [--ready-event <name> --done-event <name>]   the host's two named events (Local\...): the guard
+ //!                           says "armed" through the first, the host says "restored cleanly" through the second
+@@ -33,6 +34,7 @@ pub enum Simulation {
+ pub enum Mode {
+     Shell,
+     Beside(u32),
++    Restore,
+     Check,
+ }
+ 
+@@ -79,6 +81,7 @@ pub fn parse<I: IntoIterator<Item = OsString>>(args: I) -> Result<Args, String>
+     let mut it = args.into_iter();
+     let mut beside = None;
+     let mut check = false;
++    let mut restore = false;
+     let (mut ready, mut done) = (None, None);
+     while let Some(raw) = it.next() {
+         let s = raw.to_string_lossy().into_owned();
+@@ -87,6 +90,7 @@ pub fn parse<I: IntoIterator<Item = OsString>>(args: I) -> Result<Args, String>
+             "--panic" => a.panic = true,
+             "--dry-run" => a.dry_run = true,
+             "--check" => check = true,
++            "--restore-taskbar" => restore = true,
+             "--test-hotkey" => a.test_hotkey = true,
+             "--beside-guard" => {
+                 let v = value("--beside-guard")?;
+@@ -133,6 +137,12 @@ pub fn parse<I: IntoIterator<Item = OsString>>(args: I) -> Result<Args, String>
+     } else if ready.is_some() || done.is_some() {
+         return Err("--ready-event and --done-event only make sense with --beside-guard".into());
+     }
++    if restore {
++        if a.mode != Mode::Shell || a.panic || a.dry_run || a.test_shell.is_some() {
++            return Err("--restore-taskbar stands alone".into());
++        }
++        a.mode = Mode::Restore;
++    }
+     if check {
+         a.mode = Mode::Check;
+     }
+@@ -160,6 +170,14 @@ mod tests {
+         parse(args.iter().map(OsString::from))
+     }
+ 
++    #[test]
++    fn restore_taskbar_stands_alone() {
++        assert_eq!(p(&["--restore-taskbar", "--state-dir", "x"]).unwrap().mode, Mode::Restore);
++        for other in [&["--panic"][..], &["--beside-guard", "7"], &["--dry-run"]] {
++            assert!(p(&[&["--restore-taskbar"], other].concat()).is_err(), "{other:?}");
++        }
++    }
++
+     #[test]
+     fn no_arguments_is_the_shell() {
+         assert_eq!(p(&[]).unwrap(), Args::default());
+diff --git a/crates/rf-shellguard/src/main.rs b/crates/rf-shellguard/src/main.rs
+index 91d450bc..ddd7bdca 100644
+--- a/crates/rf-shellguard/src/main.rs
++++ b/crates/rf-shellguard/src/main.rs
+@@ -12,7 +12,7 @@ use rf_shellguard::cli::{self, Mode};
+ use rf_shellguard::fakes::{MemRegistry, NoHotkey, NullTaskbar, NullWorkAreas, new_rec};
+ use rf_shellguard::runner::{RunConfig, run_guard};
+ use rf_shellguard::statefile::{self, FsStore, ShellStateFile};
+-use rf_shellguard::sys::{Clock, HostLaunch, HostLink, Hotkey, Registry, Sys, TaskbarVisibility, WorkAreas};
++use rf_shellguard::sys::{Clock, PidWait, HostLaunch, HostLink, Hotkey, Registry, Sys, TaskbarVisibility, WorkAreas};
+ use rf_shellguard::win::hotkey::RealHotkey;
+ use rf_shellguard::win::link::RealLink;
+ use rf_shellguard::win::procs::RealProcesses;
+@@ -77,14 +77,16 @@ fn main() -> ExitCode {
+     log.line(&format!("start: {:?} panic={} test_shell={} ignored={:?}", args.mode, args.panic, args.test_shell.is_some(), args.ignored));
+     let mut logf = |s: &str| log.line(s);
+     let code = match args.mode {
+-        Mode::Beside(pid) => run_beside(&args, &dir, pid, &mut logf),
++        Mode::Beside(pid) => run_beside(&args, &dir, Some(pid), &mut logf),
++        Mode::Restore => run_beside(&args, &dir, None, &mut logf),
+         _ => run_shell(&args, &dir, &mut logf),
+     };
+     log.line(&format!("exit {code}"));
+     ExitCode::from(code.clamp(0, 255) as u8)
+ }
+ 
+-fn run_beside(args: &cli::Args, dir: &std::path::Path, pid: u32, log: &mut dyn FnMut(&str)) -> i32 {
++/// The guard of the dock host `pid`, or without one the plain restore of `--restore-taskbar`.
++fn run_beside(args: &cli::Args, dir: &std::path::Path, pid: Option<u32>, log: &mut dyn FnMut(&str)) -> i32 {
+     let mut registry = RealRegistry;
+     let mut procs = RealProcesses::new(None);
+     let mut hotkey = NoHotkey;
+@@ -107,7 +109,24 @@ fn run_beside(args: &cli::Args, dir: &std::path::Path, pid: u32, log: &mut dyn F
+     };
+     // With the host's two events the guard confirms to the host that it is armed and hears when the host restored cleanly.
+     let mut link = args.link.as_ref().map(|(r, d)| RealLink::new(r, d));
+-    beside::run_beside_linked(&mut sys, link.as_mut().map(|l| l as &mut dyn HostLink), pid, log)
++    let code = match pid {
++        Some(pid) => beside::run_beside_linked(&mut sys, link.as_mut().map(|l| l as &mut dyn HostLink), pid, log),
++        None => beside::run_restore(&mut sys, log),
++    };
++    // The dock turned Explorer's auto-hide on. A dock that died cannot put the user's value back, and one that ended cleanly did it
++    // itself or means to come back (Qomra, OI-14).
++    let host_gone = pid.is_none_or(|p| sys.procs.wait_pid(p, 0, Some(0)) == PidWait::Gone);
++    if code == 0 && host_gone && !sys.session.session_ending() {
++        match rf_shellguard::win::autohide::release(dir) {
++            Ok(true) => log("action: put the taskbar's own auto-hide back as it was before the dock"),
++            Ok(false) => {}
++            Err(e) => {
++                log(&format!("the taskbar's auto-hide was not put back: {e}"));
++                return 1;
++            }
++        }
++    }
++    code
+ }
+ 
+ fn run_shell(args: &cli::Args, dir: &std::path::Path, log: &mut dyn FnMut(&str)) -> i32 {
+diff --git a/crates/rf-shellguard/src/paths.rs b/crates/rf-shellguard/src/paths.rs
+index 1d160980..516f1402 100644
+--- a/crates/rf-shellguard/src/paths.rs
++++ b/crates/rf-shellguard/src/paths.rs
+@@ -17,7 +17,7 @@ pub fn state_dir(arg: Option<&Path>, env: &dyn Fn(&str) -> Option<OsString>) ->
+         return PathBuf::from(d);
+     }
+     match env("APPDATA").filter(|d| !d.is_empty()) {
+-        Some(d) => PathBuf::from(d).join("rustyfiles"),
++        Some(d) => PathBuf::from(d).join("Qomra"),
+         // No APPDATA (it should always be set at sign-in): next to the guard.
+         None => PathBuf::from("."),
+     }
+@@ -62,9 +62,9 @@ mod tests {
+         assert_eq!(state_dir(Some(Path::new("D:\\x")), &env), PathBuf::from("D:\\x"));
+         assert_eq!(state_dir(None, &env), PathBuf::from("C:\\cfg"));
+         let env = env_of(&[("APPDATA", "C:\\roaming")]);
+-        assert_eq!(state_dir(None, &env), PathBuf::from("C:\\roaming").join("rustyfiles"));
++        assert_eq!(state_dir(None, &env), PathBuf::from("C:\\roaming").join("Qomra"));
+         let env = env_of(&[("RUSTYFILES_CONFIG_DIR", ""), ("APPDATA", "C:\\roaming")]);
+-        assert_eq!(state_dir(Some(Path::new("")), &env), PathBuf::from("C:\\roaming").join("rustyfiles"));
++        assert_eq!(state_dir(Some(Path::new("")), &env), PathBuf::from("C:\\roaming").join("Qomra"));
+         assert_eq!(state_dir(None, &env_of(&[])), PathBuf::from("."));
+     }
+ 
+diff --git a/crates/rf-shellguard/src/win/autohide.rs b/crates/rf-shellguard/src/win/autohide.rs
+new file mode 100644
+index 00000000..f7edcb12
+--- /dev/null
++++ b/crates/rf-shellguard/src/win/autohide.rs
+@@ -0,0 +1,37 @@
++//! Explorer's own auto-hide, which the dock turns on while it hides the taskbar (`rf_win::taskbar_autohide` notes the user's own value
++//! in the settings folder). When the dock died, nobody else puts that value back. Added for Qomra (OI-14).
++
++use std::path::Path;
++use std::time::Duration;
++
++use windows::Win32::Foundation::LPARAM;
++use windows::Win32::UI::Shell::{ABM_GETSTATE, ABM_SETSTATE, ABS_ALWAYSONTOP, ABS_AUTOHIDE, APPBARDATA, SHAppBarMessage};
++
++/// The same file as `rf_win::taskbar_autohide::NOTE_FILE`.
++const NOTE_FILE: &str = "taskbar-autohide-before";
++
++fn message(msg: u32, lparam: isize) -> usize {
++    let mut d = APPBARDATA { cbSize: size_of::<APPBARDATA>() as u32, lParam: LPARAM(lparam), ..Default::default() };
++    // SAFETY: a filled structure of the documented size, alive during the call. The dock is gone, so the taskbar found is Explorer's.
++    unsafe { SHAppBarMessage(msg, &mut d) }
++}
++
++fn is_on() -> bool {
++    message(ABM_GETSTATE, 0) as u32 & ABS_AUTOHIDE != 0
++}
++
++/// Puts the noted value back and removes the note. `Ok(false)`: there was no note, so nothing was changed.
++pub fn release(dir: &Path) -> Result<bool, String> {
++    let note = dir.join(NOTE_FILE);
++    let Ok(text) = std::fs::read_to_string(&note) else { return Ok(false) };
++    let before = text.trim() == "1";
++    for _ in 0..20 {
++        if is_on() == before {
++            std::fs::remove_file(&note).map_err(|e| e.to_string())?;
++            return Ok(true);
++        }
++        message(ABM_SETSTATE, (if before { ABS_AUTOHIDE } else { 0 } | ABS_ALWAYSONTOP) as isize);
++        std::thread::sleep(Duration::from_millis(250));
++    }
++    Err("Explorer did not take the value".into())
++}
+diff --git a/crates/rf-shellguard/src/win/mod.rs b/crates/rf-shellguard/src/win/mod.rs
+index df28cf27..cb77fe7c 100644
+--- a/crates/rf-shellguard/src/win/mod.rs
++++ b/crates/rf-shellguard/src/win/mod.rs
+@@ -10,6 +10,7 @@
+ //! * `link`: opens and sets the two named events of the dock host's beside-guard.
+ //! * `ui`: the one message box.
+ 
++pub mod autohide;
+ pub mod console;
+ pub mod hotkey;
+ pub mod link;
+diff --git a/crates/rf-shellguard/src/win/tbwin.rs b/crates/rf-shellguard/src/win/tbwin.rs
+index 4fc6011d..ca4659c5 100644
+--- a/crates/rf-shellguard/src/win/tbwin.rs
++++ b/crates/rf-shellguard/src/win/tbwin.rs
+@@ -190,6 +190,8 @@ impl TaskbarVisibility for RealTaskbar {
+         let live = list_taskbar_windows()?;
+         let plan = tbmodel::plan_restore(rec, &live);
+         show_and_verify(&plan.show)?;
+-        Ok(plan.restored_count())
++        // A record can name windows that are gone while another taskbar of Explorer's is hidden (it was left so by an earlier run, or
++        // Explorer restarted in between). The dock is dead when this runs, so nothing may stay hidden (Qomra, OI-14).
++        Ok(sweep_show_all()?.max(plan.restored_count()))
+     }
+ }
+diff --git a/crates/rf-win/src/app_icon.rs b/crates/rf-win/src/app_icon.rs
+index 75a977e6..a21f01d2 100644
+--- a/crates/rf-win/src/app_icon.rs
++++ b/crates/rf-win/src/app_icon.rs
+@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
+ use crate::shortcut;
+ 
+ /// The name Velopack gives the shortcuts (the package title).
+-const LINK: &str = "rustyfiles.lnk";
++const LINK: &str = "Qomra.lnk";
+ 
+ /// The places rustyfiles' shortcuts are kept in: the Start menu's programs, the desktop, the taskbar's pins.
+ pub fn candidates() -> Vec<PathBuf> {
+@@ -27,7 +27,7 @@ pub fn candidates() -> Vec<PathBuf> {
+ 
+ /// Whether a shortcut's target is rustyfiles' program.
+ fn points_at_us(target: &str) -> bool {
+-    Path::new(target).file_name().is_some_and(|n| n.eq_ignore_ascii_case("rustyfiles.exe"))
++    Path::new(target).file_name().is_some_and(|n| n.eq_ignore_ascii_case("rustyfiles.exe")) && crate::ours::is_ours(target)
+ }
+ 
+ /// The icon (`path`, index) a shortcut should have for the choice `wanted` (`None`: the program's own, an empty location).
 diff --git a/crates/rf-win/src/cliphist/listener.rs b/crates/rf-win/src/cliphist/listener.rs
 index 1a54ee65..b052f2ee 100644
 --- a/crates/rf-win/src/cliphist/listener.rs
@@ -125829,6 +126342,308 @@ index 1a54ee65..b052f2ee 100644
              || unsafe { GetClipboardOwner() }.is_ok_and(|o| o == hwnd);
          match super::read::snapshot(hwnd, ours) {
              Ok(super::read::Outcome::Item(kept)) => (st.on_item)(kept),
+diff --git a/crates/rf-win/src/default_fm.rs b/crates/rf-win/src/default_fm.rs
+index 06862634..f9a49b96 100644
+--- a/crates/rf-win/src/default_fm.rs
++++ b/crates/rf-win/src/default_fm.rs
+@@ -53,16 +53,16 @@ pub fn register_app(exe: &str, classes_root: &str) -> anyhow::Result<()> {
+     base.create(format!(r"{PROGID}\shell\open\command"))?.set_string("", format!("\"{exe}\" \"%1\""))?;
+     // the name and icon "Open with" / Default apps show for this handler
+     let app = base.create(format!(r"{PROGID}\Application"))?;
+-    app.set_string("ApplicationName", "rustyfiles")?;
++    app.set_string("ApplicationName", "Qomra")?;
+     app.set_string("ApplicationIcon", format!("\"{exe}\",0"))?;
+-    app.set_string("ApplicationCompany", "rustyfiles")?;
++    app.set_string("ApplicationCompany", "Qomra")?;
+     for e in ARCHIVE_EXTS {
+         base.create(format!(r"{e}\OpenWithProgids"))?.set_string(PROGID, "")?;
+     }
+     let root = software_root(classes_root);
+-    let caps_path = format!(r"{root}\rustyfiles\Capabilities");
++    let caps_path = format!(r"{root}\Qomra\Capabilities");
+     let caps = CURRENT_USER.create(&caps_path)?;
+-    caps.set_string("ApplicationName", "rustyfiles")?;
++    caps.set_string("ApplicationName", "Qomra")?;
+     caps.set_string("ApplicationDescription", crate::tr::tr("Hızlı dosya yöneticisi"))?;
+     let fa = caps.create("FileAssociations")?;
+     for e in ARCHIVE_EXTS {
+@@ -89,7 +89,7 @@ fn app_registered(exe: &str, classes_root: &str) -> bool {
+         && CURRENT_USER.open(format!(r"{classes_root}\{PROGID}")).and_then(|k| k.get_string("")).is_ok_and(|d| d == type_name())
+         // written before a type was added to `ARCHIVE_EXTS`: written again
+         && CURRENT_USER
+-            .open(format!(r"{}\rustyfiles\Capabilities\FileAssociations", software_root(classes_root)))
++            .open(format!(r"{}\Qomra\Capabilities\FileAssociations", software_root(classes_root)))
+             .is_ok_and(|k| ARCHIVE_EXTS.iter().all(|e| k.get_string(e).is_ok_and(|p| p == PROGID)))
+ }
+ 
+@@ -138,7 +138,7 @@ fn other_handler_of(classes_root: &str, class: &str) -> Option<OtherHandler> {
+         .filter(|v| !v.trim().is_empty())
+         .unwrap_or_else(|| "open".into());
+     let command = verb_command(classes_root, &format!(r"{class}\shell\{verb}"))?;
+-    if command.to_lowercase().contains("rustyfiles") {
++    if crate::ours::is_ours(&command) {
+         return None;
+     }
+     let program = program_of(&command);
+@@ -186,7 +186,7 @@ pub fn registered_exe(classes_root: &str) -> Option<std::path::PathBuf> {
+         Some(rest) => rest.split('"').next()?,
+         None => v.split(' ').next()?,
+     };
+-    exe.to_lowercase().contains("rustyfiles").then(|| exe.into())
++    crate::ours::is_ours(exe).then(|| exe.into())
+ }
+ 
+ /// While we are the default, a registered exe that no longer exists (moved, rebuilt elsewhere,
+@@ -203,7 +203,7 @@ pub fn heal(current: &str, classes_root: &str) -> bool {
+     match registered_exe(classes_root) {
+         Some(old) if !old.exists() => enable(current, classes_root).is_ok(),
+         Some(_) => false,
+-        None if verb_command(classes_root, r"Folder\shell\explore").is_some_and(|c| c.to_lowercase().contains("rustyfiles")) => {
++        None if verb_command(classes_root, r"Folder\shell\explore").is_some_and(|c| crate::ours::is_ours(&c)) => {
+             enable(current, classes_root).is_ok()
+         }
+         None => false,
+@@ -301,9 +301,9 @@ mod tests {
+         base.create(r"Directory\shell\open\command").unwrap().set_string("", &theirs).unwrap();
+         let h = other_folder_handler(&root).unwrap();
+         assert_eq!(h.program, Some(exe.clone()));
+-        take_over_folders(r"C:\x\rustyfiles.exe", &root).unwrap();
++        take_over_folders(r"C:\Qomra\rustyfiles.exe", &root).unwrap();
+         assert_eq!(other_folder_handler(&root), None, "ours now");
+-        take_over_folders(r"C:\x\rustyfiles.exe", &root).unwrap();
++        take_over_folders(r"C:\Qomra\rustyfiles.exe", &root).unwrap();
+         disable(&root).unwrap();
+         assert_eq!(other_folder_handler(&root).map(|h| h.command), Some(theirs), "the first program's own command back");
+         let _ = CURRENT_USER.remove_tree(root.trim_end_matches(r"\Classes"));
+@@ -316,7 +316,7 @@ mod tests {
+         let root = format!(r"Software\rustyfiles-test-drive-{}\Classes", std::process::id());
+         let base = CURRENT_USER.create(&root).unwrap();
+         // no Drive key of the user's: taking over the folders makes none
+-        take_over_folders(r"C:\x\rustyfiles.exe", &root).unwrap();
++        take_over_folders(r"C:\Qomra\rustyfiles.exe", &root).unwrap();
+         assert!(verb_command(&root, r"Drive\shell\open").is_none(), "no Drive key is made where there was none");
+         disable(&root).unwrap();
+         // the leftover: Directory is ours already, Drive still names the other program
+@@ -325,13 +325,13 @@ mod tests {
+         let exe = std::path::PathBuf::from(std::env::var("WINDIR").unwrap()).join(r"System32\cmd.exe");
+         let theirs = format!(r#""{}" "%1""#, exe.display());
+         base.create(r"Drive\shell\open\command").unwrap().set_string("", &theirs).unwrap();
+-        base.create(r"Directory\shell\open\command").unwrap().set_string("", r#""C:\x\rustyfiles.exe" "%1""#).unwrap();
++        base.create(r"Directory\shell\open\command").unwrap().set_string("", r#""C:\Qomra\rustyfiles.exe" "%1""#).unwrap();
+         let h = other_folder_handler(&root).expect("the drive's handler is seen");
+         assert_eq!(h.program, Some(exe.clone()));
+-        take_over_folders(r"C:\x\rustyfiles.exe", &root).unwrap();
++        take_over_folders(r"C:\Qomra\rustyfiles.exe", &root).unwrap();
+         assert_eq!(other_folder_handler(&root), None, "ours now");
+-        assert_eq!(verb_command(&root, r"Drive\shell\open").as_deref(), Some(r#""C:\x\rustyfiles.exe" "%1""#));
+-        take_over_folders(r"C:\x\rustyfiles.exe", &root).unwrap();
++        assert_eq!(verb_command(&root, r"Drive\shell\open").as_deref(), Some(r#""C:\Qomra\rustyfiles.exe" "%1""#));
++        take_over_folders(r"C:\Qomra\rustyfiles.exe", &root).unwrap();
+         disable(&root).unwrap();
+         assert_eq!(verb_command(&root, r"Drive\shell\open").as_deref(), Some(theirs.as_str()), "the other program's own command back");
+         let _ = CURRENT_USER.remove_tree(root.trim_end_matches(r"\Classes"));
+@@ -346,7 +346,7 @@ mod tests {
+         base.create(r"Directory\shell").unwrap().set_string("", "openinfp").unwrap();
+         base.create(r"Directory\shell\openinfp\command").unwrap().set_string("", r#""Z:\uninstalled\FPilot.exe" "%1""#).unwrap();
+         base.create(r"Directory\shell\open\command").unwrap().set_string("", r#""Z:\uninstalled\FPilot.exe" "%1""#).unwrap();
+-        take_over_folders(r"C:\x\rustyfiles.exe", &root).unwrap();
++        take_over_folders(r"C:\Qomra\rustyfiles.exe", &root).unwrap();
+         disable(&root).unwrap();
+         assert!(verb_command(&root, r"Directory\shell\open").is_none(), "no command naming the removed program");
+         let default = CURRENT_USER.open(format!(r"{root}\Directory\shell")).and_then(|k| k.get_string("")).unwrap_or_default();
+@@ -372,32 +372,32 @@ mod tests {
+     #[test]
+     fn enable_disable_in_scratch_key() {
+         let root = format!(r"Software\rustyfiles-test-{}\Classes", std::process::id());
+-        enable(r"C:\x\rustyfiles.exe", &root).unwrap();
++        enable(r"C:\Qomra\rustyfiles.exe", &root).unwrap();
+         assert!(is_enabled(&root));
+         let k = CURRENT_USER.open(format!(r"{root}\{WIN_E_CLSID}\shell\opennewwindow\command")).unwrap();
+-        assert_eq!(k.get_string("").unwrap(), "\"C:\\x\\rustyfiles.exe\"");
++        assert_eq!(k.get_string("").unwrap(), "\"C:\\Qomra\\rustyfiles.exe\"");
+         // the desktop Recycle Bin runs this verb (issue 2577)
+-        assert_eq!(verb_command(&root, &format!(r"{RECYCLE_BIN_CLSID}\shell\open")).as_deref(), Some(r#""C:\x\rustyfiles.exe" "shell:RecycleBinFolder""#));
++        assert_eq!(verb_command(&root, &format!(r"{RECYCLE_BIN_CLSID}\shell\open")).as_deref(), Some(r#""C:\Qomra\rustyfiles.exe" "shell:RecycleBinFolder""#));
+         // the desktop This PC icon runs this verb too (issue 2577)
+-        assert_eq!(verb_command(&root, &format!(r"{THIS_PC_CLSID}\shell\open")).as_deref(), Some(r#""C:\x\rustyfiles.exe" "shell:MyComputerFolder""#));
++        assert_eq!(verb_command(&root, &format!(r"{THIS_PC_CLSID}\shell\open")).as_deref(), Some(r#""C:\Qomra\rustyfiles.exe" "shell:MyComputerFolder""#));
+         // Windows' own archive handlers stay Explorer's
+         assert!(!ARCHIVE_VERBS.iter().any(|v| ours(&root, v)));
+-        assert!(app_registered(r"C:\x\rustyfiles.exe", &root));
+-        let fa = CURRENT_USER.open(format!(r"Software\rustyfiles-test-{}\rustyfiles\Capabilities\FileAssociations", std::process::id())).unwrap();
++        assert!(app_registered(r"C:\Qomra\rustyfiles.exe", &root));
++        let fa = CURRENT_USER.open(format!(r"Software\rustyfiles-test-{}\Qomra\Capabilities\FileAssociations", std::process::id())).unwrap();
+         assert_eq!(fa.get_string(".zip").unwrap(), PROGID);
+         // an older registration: its archive verb overrides go
+         let base = CURRENT_USER.create(&root).unwrap();
+-        set_command(&base, &format!(r"{}\command", ARCHIVE_VERBS[1]), r#""C:\x\rustyfiles.exe" "%1""#).unwrap();
+-        assert!(add_archives(r"C:\x\rustyfiles.exe", &root));
++        set_command(&base, &format!(r"{}\command", ARCHIVE_VERBS[1]), r#""C:\Qomra\rustyfiles.exe" "%1""#).unwrap();
++        assert!(add_archives(r"C:\Qomra\rustyfiles.exe", &root));
+         assert!(!ours(&root, ARCHIVE_VERBS[1]));
+-        assert!(!add_archives(r"C:\x\rustyfiles.exe", &root)); // nothing left to do
++        assert!(!add_archives(r"C:\Qomra\rustyfiles.exe", &root)); // nothing left to do
+         // an older registration with no shell class verbs gains them (issue 2577)
+         let _ = base.remove_tree(format!(r"{RECYCLE_BIN_CLSID}\shell\open"));
+         let _ = base.remove_tree(format!(r"{THIS_PC_CLSID}\shell\open"));
+-        assert!(add_archives(r"C:\x\rustyfiles.exe", &root));
++        assert!(add_archives(r"C:\Qomra\rustyfiles.exe", &root));
+         assert!(ours(&root, &format!(r"{RECYCLE_BIN_CLSID}\shell\open")));
+         assert!(ours(&root, &format!(r"{THIS_PC_CLSID}\shell\open")));
+-        assert!(!add_archives(r"C:\x\rustyfiles.exe", &root)); // nothing left to do
++        assert!(!add_archives(r"C:\Qomra\rustyfiles.exe", &root)); // nothing left to do
+         // the open verb lost while the explore verb is ours: written again whole (issue 97)
+         let _ = base.remove_tree(r"Folder\shell\open\command");
+         assert!(!is_enabled(&root));
+@@ -408,7 +408,7 @@ mod tests {
+         assert_eq!(verb_command(&root, &format!(r"{RECYCLE_BIN_CLSID}\shell\open")), None);
+         assert_eq!(verb_command(&root, &format!(r"{THIS_PC_CLSID}\shell\open")), None);
+         assert!(!ARCHIVE_VERBS.iter().any(|v| ours(&root, v)));
+-        assert!(!app_registered(r"C:\x\rustyfiles.exe", &root));
++        assert!(!app_registered(r"C:\Qomra\rustyfiles.exe", &root));
+         assert!(CURRENT_USER.open(format!(r"{root}\{PROGID}")).is_err());
+         // another app's archive verb survives
+         set_command(&base, &format!(r"{}\command", ARCHIVE_VERBS[0]), r"C:\7z\7zFM.exe %1").unwrap();
+@@ -432,19 +432,19 @@ mod tests {
+     #[test]
+     fn a_registration_from_before_an_archive_type_was_added_gains_it() {
+         let root = format!(r"Software\rustyfiles-types-{}\Classes", std::process::id());
+-        let fa = format!(r"Software\rustyfiles-types-{}\rustyfiles\Capabilities\FileAssociations", std::process::id());
++        let fa = format!(r"Software\rustyfiles-types-{}\Qomra\Capabilities\FileAssociations", std::process::id());
+         let progids = format!(r"{root}\.gz\OpenWithProgids");
+-        enable(r"C:\x\rustyfiles.exe", &root).unwrap();
++        enable(r"C:\Qomra\rustyfiles.exe", &root).unwrap();
+         assert_eq!(CURRENT_USER.open(&fa).unwrap().get_string(".gz").unwrap(), PROGID);
+         assert!(CURRENT_USER.open(&progids).unwrap().get_string(PROGID).is_ok());
+         // as a version that did not offer itself for .gz left it
+         CURRENT_USER.options().read().write().open(&fa).unwrap().remove_value(".gz").unwrap();
+         CURRENT_USER.options().read().write().open(&progids).unwrap().remove_value(PROGID).unwrap();
+-        assert!(!app_registered(r"C:\x\rustyfiles.exe", &root));
+-        assert!(add_archives(r"C:\x\rustyfiles.exe", &root));
++        assert!(!app_registered(r"C:\Qomra\rustyfiles.exe", &root));
++        assert!(add_archives(r"C:\Qomra\rustyfiles.exe", &root));
+         assert_eq!(CURRENT_USER.open(&fa).unwrap().get_string(".gz").unwrap(), PROGID);
+         assert!(CURRENT_USER.open(&progids).unwrap().get_string(PROGID).is_ok());
+-        assert!(!add_archives(r"C:\x\rustyfiles.exe", &root), "nothing left to do");
++        assert!(!add_archives(r"C:\Qomra\rustyfiles.exe", &root), "nothing left to do");
+         disable(&root).unwrap();
+         let _ = CURRENT_USER.remove_tree(format!(r"Software\rustyfiles-types-{}", std::process::id()));
+     }
+@@ -453,8 +453,8 @@ mod tests {
+     fn heals_a_missing_exe() {
+         let root = format!(r"Software\rustyfiles-heal-{}\Classes", std::process::id());
+         let me = std::env::current_exe().unwrap().display().to_string();
+-        enable(r"C:\yok\rustyfiles.exe", &root).unwrap();
+-        assert_eq!(registered_exe(&root), Some(std::path::PathBuf::from(r"C:\yok\rustyfiles.exe")));
++        enable(r"C:\yok\Qomra\rustyfiles.exe", &root).unwrap();
++        assert_eq!(registered_exe(&root), Some(std::path::PathBuf::from(r"C:\yok\Qomra\rustyfiles.exe")));
+         // current_exe is a test binary: name it like the app for the "is it ours" check
+         let fake = std::env::temp_dir().join(format!("rustyfiles-heal-{}.exe", std::process::id()));
+         std::fs::copy(&me, &fake).unwrap();
+@@ -488,7 +488,7 @@ mod tests {
+     fn disable_removes_the_archive_registration_values() {
+         let root = format!(r"Software\rustyfiles-test-unreg-{}\Classes", std::process::id());
+         let software = format!(r"Software\rustyfiles-test-unreg-{}", std::process::id());
+-        enable(r"C:\x\rustyfiles.exe", &root).unwrap();
++        enable(r"C:\Qomra\rustyfiles.exe", &root).unwrap();
+         assert!(CURRENT_USER.open(format!(r"{root}\.zip\OpenWithProgids")).and_then(|k| k.get_string(PROGID)).is_ok());
+         assert!(CURRENT_USER.open(format!(r"{software}\RegisteredApplications")).and_then(|k| k.get_string(APP_NAME)).is_ok());
+         disable(&root).unwrap();
+diff --git a/crates/rf-win/src/default_fm_undo.rs b/crates/rf-win/src/default_fm_undo.rs
+index e7221e83..21270c10 100644
+--- a/crates/rf-win/src/default_fm_undo.rs
++++ b/crates/rf-win/src/default_fm_undo.rs
+@@ -25,9 +25,9 @@ pub const ARCHIVE_VERBS: [&str; 2] = [r"CompressedFolder\shell\open", r"ArchiveF
+ /// app opens them is the user's choice (Windows keeps it signed; no program may set it).
+ /// (Windows types a file by its last extension: a `.tar.gz` is a `.gz` to it.)
+ pub const ARCHIVE_EXTS: [&str; 13] = [".zip", ".7z", ".rar", ".tar", ".tgz", ".txz", ".tzst", ".tbz2", ".tbz", ".gz", ".bz2", ".xz", ".zst"];
+-pub const PROGID: &str = "rustyfiles.Archive";
++pub const PROGID: &str = "Qomra.Archive";
+ /// Name under RegisteredApplications (`ms-settings:defaultapps?registeredAppUser=rustyfiles`).
+-pub const APP_NAME: &str = "rustyfiles";
++pub const APP_NAME: &str = "Qomra";
+ 
+ /// `Software` for `Software\Classes` (tests use a scratch root).
+ pub fn software_root(classes_root: &str) -> &str {
+@@ -55,7 +55,7 @@ pub fn verb_command(classes_root: &str, verb: &str) -> Option<String> {
+ }
+ 
+ pub fn ours(classes_root: &str, verb: &str) -> bool {
+-    verb_command(classes_root, verb).is_some_and(|v| v.to_lowercase().contains("rustyfiles"))
++    verb_command(classes_root, verb).is_some_and(|v| crate::ours::is_ours(&v))
+ }
+ 
+ /// Our old archive verb overrides go (another app's own ones stay).
+@@ -79,7 +79,7 @@ pub const HANDLER_CLASSES: [(&str, &str, &str, &str); 2] =
+ 
+ /// Where the other handler's values are kept while ours stand in their place (see [`take_over_folders`]).
+ pub fn backup_key(classes_root: &str) -> String {
+-    format!(r"{}\rustyfiles\FolderHandlerBackup", software_root(classes_root))
++    format!(r"{}\Qomra\FolderHandlerBackup", software_root(classes_root))
+ }
+ 
+ /// The program a command line starts: the quoted first part, or up to the first space; `%VARIABLES%` in it are expanded.
+@@ -177,6 +177,6 @@ pub fn is_enabled(classes_root: &str) -> bool {
+     CURRENT_USER
+         .open(format!(r"{classes_root}\Folder\shell\open\command"))
+         .and_then(|k| k.get_string(""))
+-        .map(|v| v.to_lowercase().contains("rustyfiles"))
++        .map(|v| crate::ours::is_ours(&v))
+         .unwrap_or(false)
+ }
+diff --git a/crates/rf-win/src/dialog_reg.rs b/crates/rf-win/src/dialog_reg.rs
+index ff06058b..4a3f6138 100644
+--- a/crates/rf-win/src/dialog_reg.rs
++++ b/crates/rf-win/src/dialog_reg.rs
+@@ -18,7 +18,7 @@ fn registered(classes_root: &str, clsid: &str) -> Option<String> {
+ }
+ 
+ fn ours(path: &str) -> bool {
+-    path.to_lowercase().ends_with(DLL_NAME)
++    path.to_lowercase().ends_with(DLL_NAME) && crate::ours::is_ours(path)
+ }
+ 
+ /// Points both classes at `dll`.
+@@ -84,7 +84,7 @@ mod tests {
+     #[test]
+     fn enable_disable_heal_in_scratch_key() {
+         let root = format!(r"Software\rustyfiles-dlg-test-{}\Classes", std::process::id());
+-        let dir = std::env::temp_dir().join(format!("rf-dlg-{}", std::process::id()));
++        let dir = std::env::temp_dir().join(format!("rf-dlg-{}", std::process::id())).join(crate::ours::HOME);
+         std::fs::create_dir_all(&dir).unwrap();
+         let dll = dir.join(DLL_NAME);
+         std::fs::write(&dll, b"x").unwrap();
+diff --git a/crates/rf-win/src/dialogs.rs b/crates/rf-win/src/dialogs.rs
+index 97bea3ae..7fb22115 100644
+--- a/crates/rf-win/src/dialogs.rs
++++ b/crates/rf-win/src/dialogs.rs
+@@ -70,7 +70,7 @@ pub fn pick(owner: HWND, title: &str, kind: Pick<'_>) -> Option<PathBuf> {
+ }
+ 
+ const RUN_KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
+-const RUN_VALUE: &str = "rustyfiles";
++const RUN_VALUE: &str = "Qomra";
+ 
+ /// Whether the app starts with Windows (HKCU Run entry, no admin rights needed).
+ pub fn starts_with_windows() -> bool {
+@@ -102,7 +102,7 @@ pub fn set_start_with_windows(exe: &Path, on: bool) -> windows::core::Result<()>
+ 
+ /// The sign-in task's name: one per user (the root folder of the Task Scheduler is shared by every account of the PC).
+ fn sign_in_task_name() -> String {
+-    format!("rustyfiles start ({})", std::env::var("USERNAME").unwrap_or_default())
++    format!("Qomra start ({})", std::env::var("USERNAME").unwrap_or_default())
+ }
+ 
+ fn xml_escape(s: &str) -> String {
+@@ -116,7 +116,7 @@ fn sign_in_task_xml(exe: &Path, user: &str) -> String {
+     format!(
+         r#"<?xml version="1.0" encoding="UTF-16"?>
+ <Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
+-  <RegistrationInfo><Description>Starts rustyfiles when you sign in, without the delay of Windows' start-up list, so the Dock is there first. Made and removed by Settings in rustyfiles (Start with Windows).</Description></RegistrationInfo>
++  <RegistrationInfo><Description>Starts Qomra when you sign in, without the delay of Windows' start-up list, so the Dock is there first. Made and removed by Settings in Qomra (Start with Windows).</Description></RegistrationInfo>
+   <Triggers><LogonTrigger><Enabled>true</Enabled><UserId>{user}</UserId></LogonTrigger></Triggers>
+   <Principals><Principal id="Author"><UserId>{user}</UserId><LogonType>InteractiveToken</LogonType><RunLevel>LeastPrivilege</RunLevel></Principal></Principals>
+   <Settings>
 diff --git a/crates/rf-win/src/indexer.rs b/crates/rf-win/src/indexer.rs
 index bf725cbe..356558e9 100644
 --- a/crates/rf-win/src/indexer.rs
@@ -125843,11 +126658,14 @@ index bf725cbe..356558e9 100644
      use windows::Win32::UI::Input::KeyboardAndMouse::{GetLastInputInfo, LASTINPUTINFO};
      let mut li = LASTINPUTINFO { cbSize: std::mem::size_of::<LASTINPUTINFO>() as u32, dwTime: 0 };
 diff --git a/crates/rf-win/src/lib.rs b/crates/rf-win/src/lib.rs
-index e8e9c12f..3c536385 100644
+index e8e9c12f..43908c2f 100644
 --- a/crates/rf-win/src/lib.rs
 +++ b/crates/rf-win/src/lib.rs
-@@ -55,6 +55,7 @@ pub mod everything;
+@@ -53,8 +53,10 @@ pub mod fileops;
+ pub mod foldersize;
+ pub mod everything;
  pub mod sysparams;
++pub mod ours;
  pub mod overlays;
  pub mod press_activate;
 +pub mod onedrive;
@@ -125920,6 +126738,49 @@ index 00000000..e169e5ca
 +        assert_eq!(ids(&[row(1, "Partager"), row(7, "&Share")]), [] as [u32; 0]);
 +    }
 +}
+diff --git a/crates/rf-win/src/ours.rs b/crates/rf-win/src/ours.rs
+new file mode 100644
+index 00000000..c03aa768
+--- /dev/null
++++ b/crates/rf-win/src/ours.rs
+@@ -0,0 +1,24 @@
++//! What on this PC is Qomra's own. The project Qomra is built on, rustyfiles, may be installed beside it: its settings, its running
++//! copy and what it registered in Windows are not Qomra's to read, change or undo. The program file keeps its old name, so a name
++//! alone says nothing: a path is ours when it goes through a folder called Qomra (the install folder, the data folder).
++
++/// The folder under `%APPDATA%` and `%LOCALAPPDATA%`, and the install folder's name.
++pub const HOME: &str = "Qomra";
++
++/// Whether a registered command or path is one of ours.
++pub fn is_ours(command: &str) -> bool {
++    command.to_lowercase().replace('/', "\\").contains("\\qomra\\")
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn the_original_beside_us_is_not_ours() {
++        assert!(is_ours(r#""C:\Users\Me\AppData\Local\Programs\Qomra\rustyfiles.exe" "%1""#));
++        assert!(is_ours(r"c:\users\me\appdata\local\QOMRA\dialog\1\rustyfiles_dialog.dll"));
++        assert!(!is_ours(r#""C:\Users\Me\AppData\Local\rustyfiles\current\rustyfiles.exe" "%1""#));
++        assert!(!is_ours(r"C:\Users\Qomra Tech\rustyfiles.exe"));
++    }
++}
+diff --git a/crates/rf-win/src/portable.rs b/crates/rf-win/src/portable.rs
+index ebadcec5..1d49ee27 100644
+--- a/crates/rf-win/src/portable.rs
++++ b/crates/rf-win/src/portable.rs
+@@ -72,7 +72,7 @@ fn fill_new(root: &Path, dir: &Path) {
+     if let Some(prev) = newest_sibling_data(root) {
+         log::info!("portable: settings taken from {}", prev.display());
+         first_fill(&prev, dir);
+-    } else if let Some(old) = std::env::var_os("APPDATA").map(|a| PathBuf::from(a).join("rustyfiles")) {
++    } else if let Some(old) = std::env::var_os("APPDATA").map(|a| PathBuf::from(a).join(crate::ours::HOME)) {
+         first_fill(&old, dir);
+         // (AppData's settings are the installed copy's: its tabs and window place are not this copy's)
+         strip_inherited(&dir.join("settings.toml"));
 diff --git a/crates/rf-win/src/search.rs b/crates/rf-win/src/search.rs
 index bd885f3d..ef57efc3 100644
 --- a/crates/rf-win/src/search.rs
@@ -126002,6 +126863,77 @@ index 5acce9b5..076b9f59 100644
 +        assert!(matches!(Matcher::new("exact:"), Matcher::All));
 +    }
 +}
+diff --git a/crates/rf-win/src/shell_switch.rs b/crates/rf-win/src/shell_switch.rs
+index f9a1d396..fc17a3b7 100644
+--- a/crates/rf-win/src/shell_switch.rs
++++ b/crates/rf-win/src/shell_switch.rs
+@@ -61,7 +61,7 @@ pub fn set(guard: &Path, on: bool) -> windows::core::Result<()> {
+         key.set_string("Shell", value_for(guard))
+     } else {
+         match key.get_string("Shell") {
+-            Ok(v) if v.to_ascii_lowercase().contains(&GUARD_FILE.to_ascii_lowercase()) => key.remove_value("Shell"),
++            Ok(v) if is_ours(&v) => key.remove_value("Shell"),
+             _ => Ok(()),
+         }
+     }
+@@ -69,7 +69,7 @@ pub fn set(guard: &Path, on: bool) -> windows::core::Result<()> {
+ 
+ /// Whether a `Shell` value (as read) is one of ours: it names the guard, wherever that copy was installed. Pure.
+ pub fn is_ours(value: &str) -> bool {
+-    value.to_ascii_lowercase().contains(&GUARD_FILE.to_ascii_lowercase())
++    value.to_ascii_lowercase().contains(&GUARD_FILE.to_ascii_lowercase()) && crate::ours::is_ours(value)
+ }
+ 
+ /// Whether Explorer is this session's shell right now: the shell's window is a visible window of an explorer.exe process.
+@@ -187,8 +187,9 @@ mod tests {
+ 
+     #[test]
+     fn a_shell_value_is_ours_when_it_names_the_guard_wherever_it_was_installed() {
+-        assert!(is_ours(r#""C:\Users\Me\AppData\Local\rustyfiles\current\rustyfiles-shellguard.exe""#));
+-        assert!(is_ours(r"D:\Apps\RUSTYFILES-SHELLGUARD.EXE"));
++        assert!(is_ours(r#""C:\Users\Me\AppData\Local\Programs\Qomra\rustyfiles-shellguard.exe""#));
++        assert!(is_ours(r"D:\Qomra\RUSTYFILES-SHELLGUARD.EXE"));
++        assert!(!is_ours(r"C:\Users\Me\AppData\Local\rustyfiles\current\rustyfiles-shellguard.exe"), "the original beside us keeps its own");
+         assert!(!is_ours("explorer.exe"));
+         assert!(!is_ours(r"C:\Program Files\OtherShell\shell.exe"));
+     }
+@@ -202,10 +203,10 @@ mod tests {
+ 
+     #[test]
+     fn the_value_is_the_guard_in_quotes_and_is_recognised_either_way() {
+-        let g = Path::new(r"C:\Users\Me\AppData\Local\rustyfiles\current\rustyfiles-shellguard.exe");
+-        assert_eq!(value_for(g), r#""C:\Users\Me\AppData\Local\rustyfiles\current\rustyfiles-shellguard.exe""#);
++        let g = Path::new(r"C:\Users\Me\AppData\Local\Programs\Qomra\rustyfiles-shellguard.exe");
++        assert_eq!(value_for(g), r#""C:\Users\Me\AppData\Local\Programs\Qomra\rustyfiles-shellguard.exe""#);
+         assert!(names_guard(&value_for(g), g));
+-        assert!(names_guard(r"c:\users\me\appdata\local\rustyfiles\current\RUSTYFILES-SHELLGUARD.EXE", g));
++        assert!(names_guard(r"c:\users\me\appdata\local\programs\qomra\RUSTYFILES-SHELLGUARD.EXE", g));
+         assert!(!names_guard("explorer.exe", g));
+     }
+ 
+diff --git a/crates/rf-win/src/single_instance.rs b/crates/rf-win/src/single_instance.rs
+index 556cc450..ffa921e4 100644
+--- a/crates/rf-win/src/single_instance.rs
++++ b/crates/rf-win/src/single_instance.rs
+@@ -44,6 +44,9 @@ pub(crate) fn names_for(app: &str) -> (String, String) {
+ 
+ /// [`names_for`] for a given session (the tests need to ask for another one).
+ fn names_in_session(app: &str, session: u32) -> (String, String) {
++    // Qomra beside an installed rustyfiles: a start of one must not open a window of the other, nor stop its dock.
++    let scoped = SESSION_SCOPED.contains(&app);
++    let app = &format!("qomra-{app}");
+     let user = std::env::var("USERNAME").unwrap_or_else(|_| "user".into());
+     // A separate settings folder (tests, portable copies) is a separate instance group:
+     // its second launch must not land in the user's everyday window. A portable copy has its own folder without the variable
+@@ -58,7 +61,7 @@ fn names_in_session(app: &str, session: u32) -> (String, String) {
+         }
+         None => String::new(),
+     };
+-    let session = if SESSION_SCOPED.contains(&app) && session > LEGACY_SESSIONS { format!("-s{session}") } else { String::new() };
++    let session = if scoped && session > LEGACY_SESSIONS { format!("-s{session}") } else { String::new() };
+     (format!("Local\\{app}-{user}{suffix}{session}"), format!(r"\\.\pipe\{app}-{user}{suffix}{session}"))
+ }
+ 
 diff --git a/crates/rf-win/src/syncroots.rs b/crates/rf-win/src/syncroots.rs
 index 01f3ead1..57e00126 100644
 --- a/crates/rf-win/src/syncroots.rs
@@ -126053,6 +126985,19 @@ index 01f3ead1..57e00126 100644
      #[test]
      fn a_folder_pinned_to_the_navigation_pane_is_read_with_its_name() {
          let base = format!(r"Software\rustyfiles-test\pinned-{}", std::process::id());
+diff --git a/crates/rf-win/src/taskbar_autohide.rs b/crates/rf-win/src/taskbar_autohide.rs
+index be53177e..b53e2c1c 100644
+--- a/crates/rf-win/src/taskbar_autohide.rs
++++ b/crates/rf-win/src/taskbar_autohide.rs
+@@ -162,7 +162,7 @@ mod live {
+         let _ = std::fs::remove_dir_all(&dir);
+ 
+         let exe = std::env::current_exe().unwrap();
+-        let name = format!("rustyfiles start ({})", std::env::var("USERNAME").unwrap_or_default());
++        let name = format!("Qomra start ({})", std::env::var("USERNAME").unwrap_or_default());
+         let query = || std::process::Command::new("schtasks").args(["/Query", "/TN", &name]).output().map(|o| o.status.success()).unwrap_or(false);
+         crate::dialogs::set_sign_in_task(&exe, true).expect("made without administrator rights");
+         assert!(query(), "the task is there");
 diff --git a/scripts/qamra_notices.py b/scripts/qamra_notices.py
 new file mode 100644
 index 00000000..b9e9bd27
