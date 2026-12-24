@@ -107870,6 +107870,19 @@ index 53c1ada0..2019ec70 100644
  /// The proxy the user's own traffic goes through, if there is one. ureq reads only the environment on its own (issue 1477: with
  /// a global proxy on, the add-on list still ended in "timeout: connect", because that proxy lives in Windows' settings). The
  /// environment still comes first (ALL_PROXY, HTTPS_PROXY, HTTP_PROXY; a SOCKS5 URL passes as it is), as ureq would take it, so
+diff --git a/crates/rf-app/src/addons_page.rs b/crates/rf-app/src/addons_page.rs
+index 4621ebb8..b5e749b7 100644
+--- a/crates/rf-app/src/addons_page.rs
++++ b/crates/rf-app/src/addons_page.rs
+@@ -1934,7 +1934,7 @@ pub fn page(p: &Palette, cx: &mut App) -> Vec<AnyElement> {
+         v_flex()
+             .pb_1()
+             // (the page's title, "Eklenti mağazası", is the Settings shell's own)
+-            .child(div().max_w(px(640.)).text_sm().text_color(p.text_secondary).child(t!("Eklentiler rustyfiles'a ayrı programlar olarak eklenir: yalnızca siz kurunca indirilir, rustyfiles'ın listesindeki parmak iziyle (SHA-256) denetlenir ve istediğiniz zaman kaldırılır.")))
++            .child(div().max_w(px(640.)).text_sm().text_color(p.text_secondary).child(crate::qamra::text::prose(t!("Eklentiler rustyfiles'a ayrı programlar olarak eklenir: yalnızca siz kurunca indirilir, rustyfiles'ın listesindeki parmak iziyle (SHA-256) denetlenir ve istediğiniz zaman kaldırılır."))))
+             .into_any_element(),
+     ];
+     let st = state(cx);
 diff --git a/crates/rf-app/src/admin_helper.rs b/crates/rf-app/src/admin_helper.rs
 index e7d39b87..df1e9ebd 100644
 --- a/crates/rf-app/src/admin_helper.rs
@@ -107889,7 +107902,7 @@ index e7d39b87..df1e9ebd 100644
  /// Whether the helper's task is there for this user.
  pub static ON: AtomicBool = AtomicBool::new(false);
 diff --git a/crates/rf-app/src/app_icon.rs b/crates/rf-app/src/app_icon.rs
-index 48185286..a43f1796 100644
+index 48185286..fdc7432d 100644
 --- a/crates/rf-app/src/app_icon.rs
 +++ b/crates/rf-app/src/app_icon.rs
 @@ -1,7 +1,12 @@
@@ -107906,7 +107919,7 @@ index 48185286..a43f1796 100644
  use crate::t;
  
  /// The Choose… button: a file dialog for an icon, then [`set`].
-@@ -20,29 +25,163 @@ pub fn pick(window: &mut Window, cx: &mut App) {
+@@ -20,29 +25,164 @@ pub fn pick(window: &mut Window, cx: &mut App) {
      .detach();
  }
  
@@ -108053,7 +108066,8 @@ index 48185286..a43f1796 100644
 +
 +#[cfg(test)]
 +mod tests {
-+    use super::*;
++    // (not `super::*`: it brings in the interface library's own `test`)
++    use super::{IconThemePref, Settings, folder_of, from, ico};
 +
 +    #[test]
 +    fn the_icon_file_holds_every_size_where_it_says() {
@@ -108737,6 +108751,19 @@ index 78f2a733..50a52922 100644
  fn split_shell_items(me: &Me, session: u64, shell: Vec<ShellItem>, background: bool, send_to_names: &[String], cx: &mut App) -> (Pending, Pending, Pending) {
      let is_hidden = |it: &ShellItem| !it.verb.is_empty() && HIDDEN_VERBS.contains(&it.verb.to_ascii_lowercase().as_str());
      let has_child_verb = |it: &ShellItem, verb: &str| it.children.iter().any(|c| c.verb.eq_ignore_ascii_case(verb));
+diff --git a/crates/rf-app/src/desktop_page.rs b/crates/rf-app/src/desktop_page.rs
+index 4bea7cf3..c592cdc0 100644
+--- a/crates/rf-app/src/desktop_page.rs
++++ b/crates/rf-app/src/desktop_page.rs
+@@ -231,7 +231,7 @@ pub(crate) fn grouped(all: &[Entry]) -> Vec<(Section, Vec<Entry>)> {
+ 
+ /// The page: the intro, the lines that say whose is whose, then the sections.
+ pub(crate) fn page(p: &Palette, s: &Settings) -> Vec<AnyElement> {
+-    let text = |t: &'static str| div().pb_1().text_sm().text_color(p.text_secondary).child(t).into_any_element();
++    let text = |t: &'static str| div().pb_1().text_sm().text_color(p.text_secondary).child(crate::qamra::text::prose(t)).into_any_element();
+     let mut out: Vec<AnyElement> = vec![text(intro()), text(parts::desktop_comes_with_the_dock()), text(whose_line()), text(layout_line())];
+     for (sec, rows) in grouped(&entries()) {
+         out.push(section(p, sec.title()));
 diff --git a/crates/rf-app/src/disk_usage.rs b/crates/rf-app/src/disk_usage.rs
 index 0f14370e..7df16133 100644
 --- a/crates/rf-app/src/disk_usage.rs
@@ -108823,9 +108850,27 @@ index 27ad5630..68e1bfbe 100644
  // the input language shown at the caret when it was switched (a setting, off by default)
  mod lang_hint;
 diff --git a/crates/rf-app/src/dock_page.rs b/crates/rf-app/src/dock_page.rs
-index 53983c91..62d1da09 100644
+index 53983c91..3bb82f36 100644
 --- a/crates/rf-app/src/dock_page.rs
 +++ b/crates/rf-app/src/dock_page.rs
+@@ -1197,7 +1197,7 @@ pub(crate) fn page(p: &Palette, s: &Settings, size_slider: Option<AnyElement>, s
+     } else {
+         s
+     };
+-    let mut out: Vec<AnyElement> = vec![div().pb_1().text_sm().text_color(p.text_secondary).child(intro()).into_any_element()];
++    let mut out: Vec<AnyElement> = vec![div().pb_1().text_sm().text_color(p.text_secondary).child(crate::qamra::text::prose(intro())).into_any_element()];
+     let mut size_slider = size_slider;
+     let mut side_card = side_card;
+     let mut opacity_slider = opacity_slider;
+@@ -1357,7 +1357,7 @@ fn held_off_card(p: &Palette, s: &Settings) -> Option<AnyElement> {
+ static HOW_OPEN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+ 
+ fn note_line(p: &Palette, text: impl Into<SharedString>, warning: bool) -> Div {
+-    div().pl(px(50.)).pr_4().pb_3().text_xs().text_color(if warning { p.danger } else { p.text_secondary }).child(text.into())
++    div().pl(px(50.)).pr_4().pb_3().text_xs().text_color(if warning { p.danger } else { p.text_secondary }).child(crate::qamra::text::prose(text))
+ }
+ 
+ fn apps_where_choices() -> Vec<(DockAppsWhere, String)> {
 @@ -1696,17 +1696,6 @@ pub(crate) fn while_turkish(body: impl Fn()) {
      panic!("the interface language did not settle on Turkish");
  }
@@ -111009,10 +111054,10 @@ index 5f53efb1..cb459147 100644
                              .children(self.body.as_ref().map(|b| b.view.clone()))
 diff --git a/crates/rf-app/src/qamra/about.rs b/crates/rf-app/src/qamra/about.rs
 new file mode 100644
-index 00000000..03a0b1cf
+index 00000000..c1178f4c
 --- /dev/null
 +++ b/crates/rf-app/src/qamra/about.rs
-@@ -0,0 +1,182 @@
+@@ -0,0 +1,184 @@
 +//! About Qomra (SC-94): the version, the licence, the source of exactly this version, whom it is built on, and every licence.
 +
 +use gpui_kit::assets::IconName as L;
@@ -111181,6 +111226,8 @@ index 00000000..03a0b1cf
 +#[cfg(test)]
 +mod tests {
 +    use super::*;
++    // (the interface library has a `test` of its own, and `super::*` brings it in)
++    use core::prelude::v1::test;
 +
 +    #[test]
 +    fn every_text_is_there() {
@@ -120711,10 +120758,10 @@ index 00000000..0080b0c5
 +}
 diff --git a/crates/rf-app/src/qamra/search.rs b/crates/rf-app/src/qamra/search.rs
 new file mode 100644
-index 00000000..db300800
+index 00000000..a35ef3a4
 --- /dev/null
 +++ b/crates/rf-app/src/qamra/search.rs
-@@ -0,0 +1,582 @@
+@@ -0,0 +1,584 @@
 +//! The bar of an open search (SC-20): by name or inside the files, exact letters, the filters, saved searches, and what could not be
 +//! read. The results below it stay the files window's own list (BRL-29).
 +
@@ -121282,6 +121329,8 @@ index 00000000..db300800
 +#[cfg(test)]
 +mod tests {
 +    use super::*;
++    // (the interface library has a `test` of its own, and `super::*` brings it in)
++    use core::prelude::v1::test;
 +
 +    #[test]
 +    fn numbers_in_threes() {
@@ -124174,10 +124223,10 @@ index 00000000..745b8ee1
 +}
 diff --git a/crates/rf-app/src/qamra/text.rs b/crates/rf-app/src/qamra/text.rs
 new file mode 100644
-index 00000000..303d4013
+index 00000000..d7feafd5
 --- /dev/null
 +++ b/crates/rf-app/src/qamra/text.rs
-@@ -0,0 +1,266 @@
+@@ -0,0 +1,275 @@
 +//! The texts of Qomra's pages: `.child(para(..))` in place of `.child(..)` with a string.
 +//!
 +//! WHY: the toolkit wraps a line by walking its letters from the left, so the first row of an Arabic text that wraps got its last
@@ -124201,6 +124250,13 @@ index 00000000..303d4013
 +/// A text that wraps in reading order and, in an Arabic interface, starts from the right whatever its first letter is.
 +pub fn para(text: impl Into<Para>) -> Para {
 +    text.into()
++}
++
++/// A text of the settings that may wrap: Arabic in reading order ([`para`]; drawn plainly its second row stood above the first), any
++/// other as it always was.
++pub fn prose(text: impl Into<SharedString>) -> AnyElement {
++    let text = text.into();
++    if rf_core::qamra::text::has_rtl(&text) { para(text).into_any_element() } else { text.into_any_element() }
 +}
 +
 +/// The name of a file or a program: its own first letter says which side it starts from, as in the files list.
@@ -124416,6 +124472,8 @@ index 00000000..303d4013
 +#[cfg(test)]
 +mod tests {
 +    use super::*;
++    // (the interface library has a `test` of its own, and `super::*` brings it in)
++    use core::prelude::v1::test;
 +
 +    /// One unit per letter, so that the rows can be counted by hand.
 +    fn rows(text: &str, max: f32) -> Vec<String> {
@@ -126661,7 +126719,7 @@ index d24c724b..f9db5581 100644
          // RUSTYFILES_INDEX_ROOTS="E:\;F:\" picks the roots (testing)
          let roots = match std::env::var("RUSTYFILES_INDEX_ROOTS") {
 diff --git a/crates/rf-app/src/settings_view.rs b/crates/rf-app/src/settings_view.rs
-index 113fff81..de3ab0a0 100644
+index 113fff81..6a1d85f8 100644
 --- a/crates/rf-app/src/settings_view.rs
 +++ b/crates/rf-app/src/settings_view.rs
 @@ -245,6 +245,10 @@ fn selectable(id: String, text: &str) -> AnyElement {
@@ -126675,7 +126733,37 @@ index 113fff81..de3ab0a0 100644
          return text.child(selectable(format!("desc-text-{title}"), &desc)).into_any_element();
      };
      // Whether it fits is known only after layout: measured there, for the next frame.
-@@ -977,7 +981,7 @@ pub(crate) fn card_body_marked(p: &Palette, icon: L, title: SharedString, experi
+@@ -270,10 +274,29 @@ fn desc_view(p: &Palette, title: &str, desc: SharedString) -> AnyElement {
+     .absolute()
+     .size_full();
+     let found = FIND.with(|f| f.borrow().as_ref().is_some_and(|t| t.title == title));
++    let arabic = rf_core::qamra::text::has_rtl(&desc);
+     if found || DESC_FITS.with(|f| f.borrow().get(&fits_key).copied()).unwrap_or(false) {
++        if arabic {
++            return text.relative().child(probe).child(crate::qamra::text::para(desc)).into_any_element();
++        }
+         return text.relative().child(probe).child(selectable(format!("desc-text-{title}"), &desc)).into_any_element();
+     }
+     let open = DESC_OPEN.with(|o| o.borrow().contains(title));
++    // Qomra: Arabic wraps in reading order, with "More" under it (the text view above drew the rows of a line upside down)
++    if arabic {
++        let words = if open { desc.to_string() } else { desc_short(&desc, at).to_string() };
++        let key = title.to_string();
++        return div()
++            .id(SharedString::from(format!("desc-{title}")))
++            .cursor_pointer()
++            .on_click(move |_, window, cx| {
++                cx.stop_propagation();
++                desc_toggle(&key);
++                window.refresh();
++            })
++            .child(text.relative().child(probe).child(crate::qamra::text::para(words)).child(div().text_color(p.accent).child(if open { t!("Daha az") } else { t!("Devamı") })))
++            .into_any_element();
++    }
+     let shown = if open {
+         format!("{} [{}](less)", md_literal(&desc), md_literal(t!("Daha az")))
+     } else {
+@@ -977,7 +1000,7 @@ pub(crate) fn card_body_marked(p: &Palette, icon: L, title: SharedString, experi
                                  .items_center()
                                  // (the title wraps inside the words' room: a long one, as the dock's ignored-apps row has, otherwise
                                  // stands on one line under the control and off the card, issue 3554)
@@ -126684,7 +126772,7 @@ index 113fff81..de3ab0a0 100644
                                  .when(experimental, |r| r.child(experimental_pill(p))),
                          )
                          .children(desc.map(|d| desc_view(p, &title, d))),
-@@ -1242,6 +1246,15 @@ pub(crate) fn section(p: &Palette, title: &str) -> AnyElement {
+@@ -1242,6 +1265,15 @@ pub(crate) fn section(p: &Palette, title: &str) -> AnyElement {
  }
  
  fn link_row(p: &Palette, id: &'static str, icon: L, title: &str, desc: Option<&str>, run: impl Fn(&mut Window, &mut App) + 'static) -> AnyElement {
@@ -126700,7 +126788,7 @@ index 113fff81..de3ab0a0 100644
      shell(p)
          .id(id)
          .hover(|s| s.bg(p.pressed))
-@@ -1251,7 +1264,7 @@ fn link_row(p: &Palette, id: &'static str, icon: L, title: &str, desc: Option<&s
+@@ -1251,7 +1283,7 @@ fn link_row(p: &Palette, id: &'static str, icon: L, title: &str, desc: Option<&s
              icon,
              title.to_string().into(),
              desc.map(|d| d.to_string().into()),
@@ -126709,7 +126797,7 @@ index 113fff81..de3ab0a0 100644
          ))
          .into_any_element()
  }
-@@ -1272,7 +1285,15 @@ pub fn render(p: &Palette, window: &mut Window, cx: &mut App, lens_owner: bool,
+@@ -1272,7 +1304,15 @@ pub fn render(p: &Palette, window: &mut Window, cx: &mut App, lens_owner: bool,
      }
      let s = cx.global::<Settings>().clone();
      let search = match ui(cx).search.clone() {
@@ -126726,7 +126814,7 @@ index 113fff81..de3ab0a0 100644
          None => {
              let e = cx.new(|cx| InputState::new(window, cx).placeholder(t!("Ayarlarda ara")));
              // typing redraws the page (the box is not part of a view of its own)
-@@ -6838,9 +6859,9 @@ fn advanced(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
+@@ -6838,9 +6878,9 @@ fn advanced(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
      ]);
      // The one switch for the jobs that need administrator rights (off by default; crate::admin_helper): Windows asks once when it is
      // turned on, and again when it is turned off (the helper and its task are removed then). Shown once a feature uses it
@@ -126738,7 +126826,7 @@ index 113fff81..de3ab0a0 100644
          let on = crate::admin_helper::ON.load(std::sync::atomic::Ordering::Relaxed);
          let busy = crate::admin_helper::busy();
          let mut row = div().child(card(
-@@ -7097,370 +7118,48 @@ fn open_url(url: &'static str) {
+@@ -7097,370 +7137,48 @@ fn open_url(url: &'static str) {
      });
  }
  
@@ -126929,13 +127017,13 @@ index 113fff81..de3ab0a0 100644
 -fn setup_line(win11: bool, build: u32, arch: &str, scale_pct: u32, mode: &str, material: &str, lang: &str) -> String {
 -    format!("Windows {}, build {build}, {arch}, {scale_pct} %, {mode}, {material}, {lang}", if win11 { 11 } else { 10 })
 -}
--
+ 
 -/// The address of the bug form with its `version` and `windows` fields set (GitHub fills issue-form fields from query
 -/// parameters named after their ids). Pure.
 -fn bug_report_url_with(version: &str, setup: &str) -> String {
 -    format!("{ISSUES_URL}?template=bug_report.yml&version={}&windows={}", query_value(version), query_value(setup))
 -}
- 
+-
 -/// Percent-encodes everything but unreserved URL characters, so spaces, "·" and "%" survive the trip. Pure.
 -fn query_value(v: &str) -> String {
 -    let mut out = String::with_capacity(v.len());
@@ -126986,17 +127074,31 @@ index 113fff81..de3ab0a0 100644
 -        Vec::new()
 -    } else {
 -        vec![
--        card(
--            p,
--            L::Download,
--            t!("Güncellemeleri kendiliğinden indir"),
--            Some(t!("Arka planda denetlenir ve indirilir; bir sonraki açılışta uygulanır.")),
--            sw("auto-upd", p, s.auto_update, |s, v| s.auto_update = v),
--        ),
 +    let mut v = vec![crate::qamra::about::head(p)];
 +    v.extend(crate::qamra::update::cards(p, cx));
 +    v.extend([
 +        crate::qamra::about::source(p),
+         card(
+             p,
+-            L::Download,
+-            t!("Güncellemeleri kendiliğinden indir"),
+-            Some(t!("Arka planda denetlenir ve indirilir; bir sonraki açılışta uygulanır.")),
+-            sw("auto-upd", p, s.auto_update, |s, v| s.auto_update = v),
++            L::Info,
++            tr("رقم النسخة بالكامل", "Full version"),
++            Some(&ver.clone()),
++            button("copy-ver", p, tr("انسخ", "Copy"), move |_, cx| cx.write_to_clipboard(ClipboardItem::new_string(format!("Qomra {ver}")))),
+         ),
++        section(p, tr("مساعدة", "Help")),
++        link_row(p, "site", L::Globe, tr("موقع قمرة", "Qomra's website"), Some("qomraos.app"), |_, _| open_url(SITE_URL)),
++        link_row(p, "gh-notes", L::ScrollText, tr("الإصدارات والجديد فيها", "Releases and what is new"), None, |_, _| open_url(crate::qamra::update::RELEASES)),
++        page_row(p, "ask-problem", L::MessageSquare, tr("بلّغ عن مشكلة", "Report a problem"), Some(tr("هتشوف كل اللي هيتبعت قبل ما تبعت.", "You see everything that is sent before you send it.")), |window, cx| {
++            crate::qamra::feedback::open(qamra_support::Kind::Problem, window, cx)
++        }),
++        page_row(p, "ask-idea", L::Lightbulb, tr("اقترح فكرة", "Suggest an idea"), None, |window, cx| crate::qamra::feedback::open(qamra_support::Kind::Idea, window, cx)),
++        page_row(p, "coffee", L::Coffee, tr("اعزمني على قهوة", "Buy me a coffee"), Some(tr("اختياري بالكامل. قمرة مجانية وهتفضل كده.", "Entirely optional. Qomra is free and stays that way.")), |window, cx| {
++            crate::qamra::open_tab(rf_core::qamra::Page::Support, window, cx)
++        }),
          card(
              p,
 -            L::Sparkles,
@@ -127017,27 +127119,13 @@ index 113fff81..de3ab0a0 100644
 -                ],
 -                |s, v| s.beta_updates = v,
 -            ),
-+            L::Info,
-+            tr("رقم النسخة بالكامل", "Full version"),
-+            Some(&ver.clone()),
-+            button("copy-ver", p, tr("انسخ", "Copy"), move |_, cx| cx.write_to_clipboard(ClipboardItem::new_string(format!("Qomra {ver}")))),
-         ),
+-        ),
 -        ]
 -    };
 -    let mut v = vec![
 -        about_wordmark(p),
-+        section(p, tr("مساعدة", "Help")),
-+        link_row(p, "site", L::Globe, tr("موقع قمرة", "Qomra's website"), Some("qomraos.app"), |_, _| open_url(SITE_URL)),
-+        link_row(p, "gh-notes", L::ScrollText, tr("الإصدارات والجديد فيها", "Releases and what is new"), None, |_, _| open_url(crate::qamra::update::RELEASES)),
-+        page_row(p, "ask-problem", L::MessageSquare, tr("بلّغ عن مشكلة", "Report a problem"), Some(tr("هتشوف كل اللي هيتبعت قبل ما تبعت.", "You see everything that is sent before you send it.")), |window, cx| {
-+            crate::qamra::feedback::open(qamra_support::Kind::Problem, window, cx)
-+        }),
-+        page_row(p, "ask-idea", L::Lightbulb, tr("اقترح فكرة", "Suggest an idea"), None, |window, cx| crate::qamra::feedback::open(qamra_support::Kind::Idea, window, cx)),
-+        page_row(p, "coffee", L::Coffee, tr("اعزمني على قهوة", "Buy me a coffee"), Some(tr("اختياري بالكامل. قمرة مجانية وهتفضل كده.", "Entirely optional. Qomra is free and stays that way.")), |window, cx| {
-+            crate::qamra::open_tab(rf_core::qamra::Page::Support, window, cx)
-+        }),
-         card(
-             p,
+-        card(
+-            p,
 -            L::FolderOpen,
 -            "rustyfiles",
 -            Some(&version),
@@ -127136,7 +127224,7 @@ index 113fff81..de3ab0a0 100644
      v
  }
  
-@@ -7535,7 +7234,7 @@ fn pick_into(window: &mut Window, cx: &mut App, title: &str, target: PickTarget)
+@@ -7535,7 +7253,7 @@ fn pick_into(window: &mut Window, cx: &mut App, title: &str, target: PickTarget)
              0 => pick(owner, &title, Pick::File { filters: &f(&images) }),
              1 | 4 | 5 | 6 => pick(owner, &title, Pick::File { filters: &f(&exe) }),
              7 => pick(owner, &title, Pick::File { filters: &[("QuickLook", "QuickLook.exe")] }),
@@ -127145,7 +127233,16 @@ index 113fff81..de3ab0a0 100644
              _ => pick(owner, &title, Pick::File { filters: &f(&toml) }),
          };
          let _ = tx.send(r);
-@@ -8581,17 +8280,3 @@ mod placement_tests {
+@@ -7769,7 +7487,7 @@ fn index_drives_card(p: &Palette, s: &Settings, cx: &mut App) -> AnyElement {
+                             .flex_1()
+                             .min_w_0()
+                             .child(div().text_sm().child(t!("Bulut klasörleri")))
+-                            .child(div().text_xs().text_color(p.text_secondary).child(t!("OneDrive ve benzeri bulut klasörleri buradan seçilir: seçilen klasörün kendi dizini tutulur, seçilmeyen disk taranırken atlanır."))),
++                            .child(div().text_xs().text_color(p.text_secondary).child(crate::qamra::text::prose(t!("OneDrive ve benzeri bulut klasörleri buradan seçilir: seçilen klasörün kendi dizini tutulur, seçilmeyen disk taranırken atlanır.")))),
+                     ),
+             );
+         for r in clouds {
+@@ -8581,17 +8299,3 @@ mod placement_tests {
          assert!(without_rt.contains("ShellAppRuntime.exe"));
      }
  }
