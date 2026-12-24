@@ -179,6 +179,18 @@ foreach ($pack in '', 'Qomra Kids', 'Qomra Pharaonic', 'Qomra Business') {
   "icon ${name}: files made: $(@(Get-ChildItem "$env:RUSTYFILES_CONFIG_DIR\app-icon" -Filter *.ico -ErrorAction SilentlyContinue).Count)"
   if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }; Start-Sleep 1
 }
+# deleting a file that another program holds: the window names it, closes it, and the delete goes on by itself
+$held = "$env:RUNNER_TEMP\held"; New-Item -ItemType Directory -Force $held | Out-Null; 'x' | Set-Content "$held\locked.txt"
+$holder = Start-Process pwsh -ArgumentList '-NoProfile', '-Command', "`$f = [IO.File]::Open('$held\locked.txt', 'Open', 'Read', 'None'); Start-Sleep 300" -WindowStyle Hidden -PassThru
+$p = Start-Process "$here\rustyfiles.exe" -ArgumentList "`"$held`"" -PassThru -RedirectStandardError "$Shots\held.log"
+Start-Sleep 9; [U]::SetCursorPos(690, 243) | Out-Null
+[System.Windows.Forms.SendKeys]::SendWait('^a'); Start-Sleep 1
+[System.Windows.Forms.SendKeys]::SendWait('+{F10}'); Start-Sleep 3; Shot 'held-menu'; [System.Windows.Forms.SendKeys]::SendWait('{ESC}'); Start-Sleep 1
+[System.Windows.Forms.SendKeys]::SendWait('{DEL}'); Start-Sleep 8; Shot 'held-1'
+Click-Named $p 'إغلاق البرامج وتنفيذ'; Start-Sleep 8; Shot 'held-2'
+if (-not $holder.HasExited) { Click-Named $p 'فرض الإغلاق وتنفيذ'; Start-Sleep 4 }; Shot 'held-3'
+"held file: holder ended $($holder.HasExited), file deleted $(-not (Test-Path "$held\locked.txt"))"
+if (-not $holder.HasExited) { Stop-Process -Id $holder.Id -Force }; if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
 # the Dock's settings, in English and in Arabic
 foreach ($l in 'en', 'ar') {
   $keep -replace '(?m)^language = .*$', "language = `"$l`"" | Set-Content $set

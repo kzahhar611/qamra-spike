@@ -70017,7 +70017,7 @@ index 018fd089..94bdabf4 100644
   {
    "id": "bbecf93b",
 diff --git a/crates/rf-app/locales/af.json b/crates/rf-app/locales/af.json
-index 0bdabbff..5889a108 100644
+index 0bdabbff..7f6d2d94 100644
 --- a/crates/rf-app/locales/af.json
 +++ b/crates/rf-app/locales/af.json
 @@ -189,8 +189,8 @@
@@ -70755,7 +70755,7 @@ index 0bdabbff..5889a108 100644
   "2c2609ce": "Nie nou nie",
   "6bc5ae9f": "Versteek kortpadpyltjies",
   "b0aaa508": "Die klein pyltjie in die hoek van 'n kortpad se ikoon word nie geteken nie, in gidse en op die lessenaar",
-@@ -3547,26 +3547,26 @@
+@@ -3547,26 +3547,28 @@
   "6b268bb7": "Steek 'n skyf of geheuekaart in",
   "628f8dae": "Neem 'n knipsel",
   "4085750d": "hypersnip neem die skermknipsels",
@@ -70787,11 +70787,15 @@ index 0bdabbff..5889a108 100644
 - "ee713f98": "rustyfiles word die Windows-skil wanneer jy afmeld en weer aanmeld. Stoor eers jou oop werk.",
 + "ee713f98": "Qomra word die Windows-skil wanneer jy afmeld en weer aanmeld. Stoor eers jou oop werk.",
   "bbecf93b": "Hernoem 'n nuwe item dadelik",
-  "11bab896": "Na die skep van 'n nuwe lêer of gids, maak die naam dadelik oop vir redigering met die naam gekies. Af: die nuwe item word net gekies."
- }
+- "11bab896": "Na die skep van 'n nuwe lêer of gids, maak die naam dadelik oop vir redigering met die naam gekies. Af: die nuwe item word net gekies."
+-}
 \ No newline at end of file
++ "11bab896": "Na die skep van 'n nuwe lêer of gids, maak die naam dadelik oop vir redigering met die naam gekies. Af: die nuwe item word net gekies.",
++ "f5721e94": "Sluit die programme",
++ "36eb814a": "Dwing sluit"
++}
 diff --git a/crates/rf-app/locales/ar.json b/crates/rf-app/locales/ar.json
-index cd111fe3..920049b7 100644
+index cd111fe3..2a47cf0b 100644
 --- a/crates/rf-app/locales/ar.json
 +++ b/crates/rf-app/locales/ar.json
 @@ -45,7 +45,7 @@
@@ -71688,7 +71692,7 @@ index cd111fe3..920049b7 100644
   "2c2609ce": "ليس الآن",
   "6bc5ae9f": "إخفاء أسهم الاختصارات",
   "b0aaa508": "لا يُرسم السهم الصغير في زاوية أيقونة الاختصار، في المجلدات وعلى سطح المكتب",
-@@ -3547,26 +3547,101 @@
+@@ -3547,26 +3547,103 @@
   "6b268bb7": "أدخل قرصًا أو بطاقة ذاكرة",
   "628f8dae": "التقاط لقطة",
   "4085750d": "تلتقط hypersnip لقطات الشاشة",
@@ -71798,10 +71802,12 @@ index cd111fe3..920049b7 100644
 + "fb18a18f": "الجزيرة الوسطى بارتفاع الجزيرتين الجانبيتين",
 + "30775cda": "تُرسم الجزيرة الوسطى دائمًا بارتفاع الجزيرتين اليمنى واليسرى ولا تكبر عند مرور المؤشر فوقها، وتقل كذلك المساحة التي يحجزها Dock. لا يتأثر إعداد تكبير الأيقونات.",
 + "84c8576e": "التخطيط من اليمين إلى اليسار جديد: قد تظل بعض الأماكن تُقرأ من اليسار إلى اليمين.",
-+ "b9e1a6e1": "بدون Ctrl، تزيل الأسهم وHome/End وPage Up/Down كل العلامات والتحديد أثناء تحريك المؤشر. مع Ctrl يتحرك المؤشر وتبقى العلامات، ويوسّع Shift التحديد، ويظل Insert والمسافة و* للتعليم. يعمل أثناء تشغيل مفاتيح Total Commander."
++ "b9e1a6e1": "بدون Ctrl، تزيل الأسهم وHome/End وPage Up/Down كل العلامات والتحديد أثناء تحريك المؤشر. مع Ctrl يتحرك المؤشر وتبقى العلامات، ويوسّع Shift التحديد، ويظل Insert والمسافة و* للتعليم. يعمل أثناء تشغيل مفاتيح Total Commander.",
++ "f5721e94": "إغلاق البرامج وتنفيذ",
++ "36eb814a": "فرض الإغلاق وتنفيذ"
 +}
 diff --git a/crates/rf-app/locales/be-BY.json b/crates/rf-app/locales/be-BY.json
-index b97b4f87..7f2d13db 100644
+index b97b4f87..dd7e26ea 100644
 --- a/crates/rf-app/locales/be-BY.json
 +++ b/crates/rf-app/locales/be-BY.json
 @@ -189,8 +189,8 @@
@@ -72595,7 +72601,7 @@ index b97b4f87..7f2d13db 100644
   "2c2609ce": "Не зараз",
   "6bc5ae9f": "Схаваць стрэлкі ярлыкоў",
   "b0aaa508": "Маленькая стрэлка ў куце значка ярлыка не малюецца, у папках і на працоўным стале",
-@@ -3547,26 +3547,26 @@
+@@ -3547,26 +3547,28 @@
   "6b268bb7": "Устаўце дыск або карту памяці",
   "628f8dae": "Зрабіць здымак",
   "4085750d": "hypersnip робіць здымкі фрагментаў экрана",
@@ -72627,11 +72633,15 @@ index b97b4f87..7f2d13db 100644
 - "ee713f98": "rustyfiles стане абалонкай Windows пры выхадзе з сістэмы і новым уваходзе. Спачатку захавайце адкрытую працу.",
 + "ee713f98": "Qomra стане абалонкай Windows пры выхадзе з сістэмы і новым уваходзе. Спачатку захавайце адкрытую працу.",
   "bbecf93b": "Перайменоўваць новы элемент адразу",
-  "11bab896": "Пасля стварэння новага файла або папкі яго назва адразу адкрываецца для рэдагавання з выдзеленнем. Выключана: новы элемент толькі выдзяляецца."
- }
+- "11bab896": "Пасля стварэння новага файла або папкі яго назва адразу адкрываецца для рэдагавання з выдзеленнем. Выключана: новы элемент толькі выдзяляецца."
+-}
 \ No newline at end of file
++ "11bab896": "Пасля стварэння новага файла або папкі яго назва адразу адкрываецца для рэдагавання з выдзеленнем. Выключана: новы элемент толькі выдзяляецца.",
++ "f5721e94": "Закрыць праграмы",
++ "36eb814a": "Закрыць прымусова"
++}
 diff --git a/crates/rf-app/locales/bg.json b/crates/rf-app/locales/bg.json
-index cba57572..0d76f549 100644
+index cba57572..11cde1b8 100644
 --- a/crates/rf-app/locales/bg.json
 +++ b/crates/rf-app/locales/bg.json
 @@ -189,8 +189,8 @@
@@ -73432,7 +73442,7 @@ index cba57572..0d76f549 100644
   "2c2609ce": "Не сега",
   "6bc5ae9f": "Скриване на стрелките на преки пътища",
   "b0aaa508": "Малката стрелка в ъгъла на иконата на пряк път не се рисува в папките и на работния плот",
-@@ -3547,26 +3547,26 @@
+@@ -3547,26 +3547,28 @@
   "6b268bb7": "Поставете диск или карта с памет",
   "628f8dae": "Заснемане на част",
   "4085750d": "hypersnip заснема части от екрана",
@@ -73464,11 +73474,15 @@ index cba57572..0d76f549 100644
 - "ee713f98": "rustyfiles става системна обвивка на Windows, когато излезете и влезете отново. Първо запазете отворената си работа.",
 + "ee713f98": "Qomra става системна обвивка на Windows, когато излезете и влезете отново. Първо запазете отворената си работа.",
   "bbecf93b": "Преименуване на новия елемент веднага",
-  "11bab896": "След създаване на нов файл или папка името му се отваря веднага за редактиране с избрано име. Изключено: новият елемент само се маркира."
- }
+- "11bab896": "След създаване на нов файл или папка името му се отваря веднага за редактиране с избрано име. Изключено: новият елемент само се маркира."
+-}
 \ No newline at end of file
++ "11bab896": "След създаване на нов файл или папка името му се отваря веднага за редактиране с избрано име. Изключено: новият елемент само се маркира.",
++ "f5721e94": "Затвори програмите",
++ "36eb814a": "Принудително затваряне"
++}
 diff --git a/crates/rf-app/locales/ca.json b/crates/rf-app/locales/ca.json
-index c57641dc..a810d644 100644
+index c57641dc..d72011e4 100644
 --- a/crates/rf-app/locales/ca.json
 +++ b/crates/rf-app/locales/ca.json
 @@ -189,8 +189,8 @@
@@ -74262,7 +74276,7 @@ index c57641dc..a810d644 100644
   "2c2609ce": "Ara no",
   "6bc5ae9f": "Amaga les fletxes de les dreceres",
   "b0aaa508": "La petita fletxa de la cantonada de la icona d'una drecera no es dibuixa, a les carpetes i a l'escriptori",
-@@ -3547,26 +3547,26 @@
+@@ -3547,26 +3547,28 @@
   "6b268bb7": "Insereix un disc o una targeta de memòria",
   "628f8dae": "Fes una captura",
   "4085750d": "hypersnip fa les captures de pantalla",
@@ -74294,11 +74308,15 @@ index c57641dc..a810d644 100644
 - "ee713f98": "rustyfiles passa a ser l'intèrpret de shell de Windows quan tanqueu la sessió i la torneu a iniciar. Deseu primer el treball obert.",
 + "ee713f98": "Qomra passa a ser l'intèrpret de shell de Windows quan tanqueu la sessió i la torneu a iniciar. Deseu primer el treball obert.",
   "bbecf93b": "Canvia el nom d'un element nou tot seguit",
-  "11bab896": "Després de crear un fitxer o una carpeta nova, obre'n el nom per editar-lo de seguida amb el nom seleccionat. Desactivat: el nou element només se selecciona."
- }
+- "11bab896": "Després de crear un fitxer o una carpeta nova, obre'n el nom per editar-lo de seguida amb el nom seleccionat. Desactivat: el nou element només se selecciona."
+-}
 \ No newline at end of file
++ "11bab896": "Després de crear un fitxer o una carpeta nova, obre'n el nom per editar-lo de seguida amb el nom seleccionat. Desactivat: el nou element només se selecciona.",
++ "f5721e94": "Tanca els programes",
++ "36eb814a": "Força el tancament"
++}
 diff --git a/crates/rf-app/locales/cs-CZ.json b/crates/rf-app/locales/cs-CZ.json
-index c3dc0c4e..f744105f 100644
+index c3dc0c4e..38e8d452 100644
 --- a/crates/rf-app/locales/cs-CZ.json
 +++ b/crates/rf-app/locales/cs-CZ.json
 @@ -189,8 +189,8 @@
@@ -75092,7 +75110,7 @@ index c3dc0c4e..f744105f 100644
   "2c2609ce": "Teď ne",
   "6bc5ae9f": "Skrýt šipky zkratek",
   "b0aaa508": "Malá šipka v rohu ikony zkratky se nekreslí, ve složkách i na ploše",
-@@ -3547,26 +3547,26 @@
+@@ -3547,26 +3547,28 @@
   "6b268bb7": "Vložte disk nebo paměťovou kartu",
   "628f8dae": "Pořídit výřez",
   "4085750d": "hypersnip pořizuje výřezy obrazovky",
@@ -75124,11 +75142,15 @@ index c3dc0c4e..f744105f 100644
 - "ee713f98": "Až se odhlásíte a znovu přihlásíte, rustyfiles se stane shellem Windows. Nejprve uložte rozpracovanou práci.",
 + "ee713f98": "Až se odhlásíte a znovu přihlásíte, Qomra se stane shellem Windows. Nejprve uložte rozpracovanou práci.",
   "bbecf93b": "Přejmenovat novou položku hned",
-  "11bab896": "Po vytvoření nového souboru nebo složky se jeho název hned otevře k úpravě a bude vybraný. Vypnuto: nová položka se jen vybere."
- }
+- "11bab896": "Po vytvoření nového souboru nebo složky se jeho název hned otevře k úpravě a bude vybraný. Vypnuto: nová položka se jen vybere."
+-}
 \ No newline at end of file
++ "11bab896": "Po vytvoření nového souboru nebo složky se jeho název hned otevře k úpravě a bude vybraný. Vypnuto: nová položka se jen vybere.",
++ "f5721e94": "Zavřít programy",
++ "36eb814a": "Vynutit zavření"
++}
 diff --git a/crates/rf-app/locales/da.json b/crates/rf-app/locales/da.json
-index 912ed457..4786a225 100644
+index 912ed457..8b6bbaca 100644
 --- a/crates/rf-app/locales/da.json
 +++ b/crates/rf-app/locales/da.json
 @@ -189,8 +189,8 @@
@@ -75885,7 +75907,7 @@ index 912ed457..4786a225 100644
   "2c2609ce": "Ikke nu",
   "6bc5ae9f": "Skjul genvejspile",
   "b0aaa508": "Den lille pil i hjørnet af en genvejs ikon tegnes ikke, hverken i mapper eller på skrivebordet",
-@@ -3547,26 +3547,26 @@
+@@ -3547,26 +3547,28 @@
   "6b268bb7": "Isæt en disk eller et hukommelseskort",
   "628f8dae": "Tag et udklip",
   "4085750d": "hypersnip tager skærmudklip",
@@ -75917,11 +75939,15 @@ index 912ed457..4786a225 100644
 - "ee713f98": "rustyfiles bliver Windows-skallen, når du logger af og ind igen. Gem dit åbne arbejde først.",
 + "ee713f98": "Qomra bliver Windows-skallen, når du logger af og ind igen. Gem dit åbne arbejde først.",
   "bbecf93b": "Omdøb et nyt element med det samme",
-  "11bab896": "Efter en ny fil eller mappe er oprettet, åbnes dens navn straks til redigering med navnet markeret. Fra: det nye element bliver kun markeret."
- }
+- "11bab896": "Efter en ny fil eller mappe er oprettet, åbnes dens navn straks til redigering med navnet markeret. Fra: det nye element bliver kun markeret."
+-}
 \ No newline at end of file
++ "11bab896": "Efter en ny fil eller mappe er oprettet, åbnes dens navn straks til redigering med navnet markeret. Fra: det nye element bliver kun markeret.",
++ "f5721e94": "Luk programmerne",
++ "36eb814a": "Tvangsluk"
++}
 diff --git a/crates/rf-app/locales/de-DE.json b/crates/rf-app/locales/de-DE.json
-index 39b225bd..0584457c 100644
+index 39b225bd..4476ffa0 100644
 --- a/crates/rf-app/locales/de-DE.json
 +++ b/crates/rf-app/locales/de-DE.json
 @@ -189,8 +189,8 @@
@@ -76635,7 +76661,7 @@ index 39b225bd..0584457c 100644
   "2c2609ce": "Nicht jetzt",
   "6bc5ae9f": "Verknüpfungspfeile ausblenden",
   "b0aaa508": "Der kleine Pfeil in der Ecke des Verknüpfungssymbols wird nicht gezeichnet, in Ordnern und auf dem Desktop",
-@@ -3547,26 +3547,26 @@
+@@ -3547,26 +3547,28 @@
   "6b268bb7": "Disc oder Speicherkarte einlegen",
   "628f8dae": "Ausschnitt aufnehmen",
   "4085750d": "hypersnip erstellt die Bildschirmausschnitte",
@@ -76667,11 +76693,15 @@ index 39b225bd..0584457c 100644
 - "ee713f98": "rustyfiles wird beim Abmelden und erneuten Anmelden zur Windows-Shell. Vorher offene Arbeit speichern.",
 + "ee713f98": "Qomra wird beim Abmelden und erneuten Anmelden zur Windows-Shell. Vorher offene Arbeit speichern.",
   "bbecf93b": "Neues Element sofort umbenennen",
-  "11bab896": "Nach dem Erstellen einer neuen Datei oder eines neuen Ordners wird sein Name sofort mit markiertem Namen zum Bearbeiten geöffnet. Aus: Das neue Element wird nur markiert."
- }
+- "11bab896": "Nach dem Erstellen einer neuen Datei oder eines neuen Ordners wird sein Name sofort mit markiertem Namen zum Bearbeiten geöffnet. Aus: Das neue Element wird nur markiert."
+-}
 \ No newline at end of file
++ "11bab896": "Nach dem Erstellen einer neuen Datei oder eines neuen Ordners wird sein Name sofort mit markiertem Namen zum Bearbeiten geöffnet. Aus: Das neue Element wird nur markiert.",
++ "f5721e94": "Programme schließen",
++ "36eb814a": "Erzwungen schließen"
++}
 diff --git a/crates/rf-app/locales/el.json b/crates/rf-app/locales/el.json
-index 69e8f38d..c03fc665 100644
+index 69e8f38d..addf0c1b 100644
 --- a/crates/rf-app/locales/el.json
 +++ b/crates/rf-app/locales/el.json
 @@ -189,8 +189,8 @@
@@ -77465,7 +77495,7 @@ index 69e8f38d..c03fc665 100644
   "2c2609ce": "Όχι τώρα",
   "6bc5ae9f": "Απόκρυψη βελών συντομεύσεων",
   "b0aaa508": "Το μικρό βέλος στη γωνία του εικονιδίου μιας συντόμευσης δεν σχεδιάζεται, σε φακέλους και στην επιφάνεια εργασίας",
-@@ -3547,26 +3547,26 @@
+@@ -3547,26 +3547,28 @@
   "6b268bb7": "Τοποθετήστε έναν δίσκο ή κάρτα μνήμης",
   "628f8dae": "Λήψη αποκόμματος",
   "4085750d": "Το hypersnip δημιουργεί αποκόμματα οθόνης",
@@ -77497,11 +77527,15 @@ index 69e8f38d..c03fc665 100644
 - "ee713f98": "Το rustyfiles γίνεται το κέλυφος των Windows όταν αποσυνδεθείτε και συνδεθείτε ξανά. Αποθηκεύστε πρώτα την εργασία σας.",
 + "ee713f98": "Το Qomra γίνεται το κέλυφος των Windows όταν αποσυνδεθείτε και συνδεθείτε ξανά. Αποθηκεύστε πρώτα την εργασία σας.",
   "bbecf93b": "Μετονομασία νέου στοιχείου αμέσως",
-  "11bab896": "Μετά τη δημιουργία νέου αρχείου ή φακέλου, το όνομά του ανοίγει αμέσως για επεξεργασία με επιλεγμένο το όνομα. Όταν είναι απενεργοποιημένο, το νέο στοιχείο απλώς επιλέγεται."
- }
+- "11bab896": "Μετά τη δημιουργία νέου αρχείου ή φακέλου, το όνομά του ανοίγει αμέσως για επεξεργασία με επιλεγμένο το όνομα. Όταν είναι απενεργοποιημένο, το νέο στοιχείο απλώς επιλέγεται."
+-}
 \ No newline at end of file
++ "11bab896": "Μετά τη δημιουργία νέου αρχείου ή φακέλου, το όνομά του ανοίγει αμέσως για επεξεργασία με επιλεγμένο το όνομα. Όταν είναι απενεργοποιημένο, το νέο στοιχείο απλώς επιλέγεται.",
++ "f5721e94": "Κλείσιμο προγραμμάτων",
++ "36eb814a": "Αναγκαστικό κλείσιμο"
++}
 diff --git a/crates/rf-app/locales/en-GB.json b/crates/rf-app/locales/en-GB.json
-index 5b12c8a4..892c16a8 100644
+index 5b12c8a4..a52f2493 100644
 --- a/crates/rf-app/locales/en-GB.json
 +++ b/crates/rf-app/locales/en-GB.json
 @@ -189,8 +189,8 @@
@@ -78310,7 +78344,7 @@ index 5b12c8a4..892c16a8 100644
   "2c2609ce": "Not now",
   "6bc5ae9f": "Hide shortcut arrows",
   "b0aaa508": "The small arrow in the corner of a shortcut's icon is not drawn, in folders and on the desktop",
-@@ -3547,26 +3547,26 @@
+@@ -3547,26 +3547,28 @@
   "6b268bb7": "Insert a disc or memory card",
   "628f8dae": "Take a snip",
   "4085750d": "hypersnip takes the screen snips",
@@ -78342,11 +78376,15 @@ index 5b12c8a4..892c16a8 100644
 - "ee713f98": "rustyfiles becomes the Windows shell when you sign out and sign in again. Save your open work first.",
 + "ee713f98": "Qomra becomes the Windows shell when you sign out and sign in again. Save your open work first.",
   "bbecf93b": "Rename a new item right away",
-  "11bab896": "After creating a new file or folder, open its name for editing at once with the name selected. Off: the new item is only selected."
- }
+- "11bab896": "After creating a new file or folder, open its name for editing at once with the name selected. Off: the new item is only selected."
+-}
 \ No newline at end of file
++ "11bab896": "After creating a new file or folder, open its name for editing at once with the name selected. Off: the new item is only selected.",
++ "f5721e94": "Close the programs",
++ "36eb814a": "Force close"
++}
 diff --git a/crates/rf-app/locales/es-419.json b/crates/rf-app/locales/es-419.json
-index d978c262..00262ec9 100644
+index d978c262..3d333a6f 100644
 --- a/crates/rf-app/locales/es-419.json
 +++ b/crates/rf-app/locales/es-419.json
 @@ -189,8 +189,8 @@
@@ -79140,7 +79178,7 @@ index d978c262..00262ec9 100644
   "2c2609ce": "Ahora no",
   "6bc5ae9f": "Ocultar flechas de los accesos directos",
   "b0aaa508": "No se dibuja la pequeña flecha de la esquina del ícono de un acceso directo, en carpetas y en el escritorio",
-@@ -3547,26 +3547,26 @@
+@@ -3547,26 +3547,28 @@
   "6b268bb7": "Inserte un disco o una tarjeta de memoria",
   "628f8dae": "Capturar un recorte",
   "4085750d": "hypersnip realiza los recortes de pantalla",
@@ -79172,11 +79210,15 @@ index d978c262..00262ec9 100644
 - "ee713f98": "rustyfiles pasa a ser el shell de Windows al cerrar sesión e iniciarla de nuevo. Guarde antes su trabajo abierto.",
 + "ee713f98": "Qomra pasa a ser el shell de Windows al cerrar sesión e iniciarla de nuevo. Guarde antes su trabajo abierto.",
   "bbecf93b": "Cambiar el nombre de un elemento nuevo de inmediato",
-  "11bab896": "Después de crear un archivo o una carpeta nuevos, abra de inmediato su nombre para editarlo, con el nombre seleccionado. Desactivado: el elemento nuevo solo queda seleccionado."
- }
+- "11bab896": "Después de crear un archivo o una carpeta nuevos, abra de inmediato su nombre para editarlo, con el nombre seleccionado. Desactivado: el elemento nuevo solo queda seleccionado."
+-}
 \ No newline at end of file
++ "11bab896": "Después de crear un archivo o una carpeta nuevos, abra de inmediato su nombre para editarlo, con el nombre seleccionado. Desactivado: el elemento nuevo solo queda seleccionado.",
++ "f5721e94": "Cerrar los programas",
++ "36eb814a": "Forzar cierre"
++}
 diff --git a/crates/rf-app/locales/es-ES.json b/crates/rf-app/locales/es-ES.json
-index a6667a4f..df42f6df 100644
+index a6667a4f..d7b370f6 100644
 --- a/crates/rf-app/locales/es-ES.json
 +++ b/crates/rf-app/locales/es-ES.json
 @@ -189,8 +189,8 @@
@@ -79970,7 +80012,7 @@ index a6667a4f..df42f6df 100644
   "2c2609ce": "Ahora no",
   "6bc5ae9f": "Ocultar las flechas de los accesos directos",
   "b0aaa508": "No se dibuja la pequeña flecha de la esquina del icono de un acceso directo, en las carpetas y en el escritorio",
-@@ -3547,26 +3547,26 @@
+@@ -3547,26 +3547,28 @@
   "6b268bb7": "Inserte un disco o una tarjeta de memoria",
   "628f8dae": "Capturar un recorte",
   "4085750d": "hypersnip toma los recortes de pantalla",
@@ -80002,11 +80044,15 @@ index a6667a4f..df42f6df 100644
 - "ee713f98": "rustyfiles pasa a ser el shell de Windows al cerrar la sesión y volver a iniciarla. Guarde antes su trabajo abierto.",
 + "ee713f98": "Qomra pasa a ser el shell de Windows al cerrar la sesión y volver a iniciarla. Guarde antes su trabajo abierto.",
   "bbecf93b": "Cambiar el nombre de un elemento nuevo al instante",
-  "11bab896": "Tras crear un archivo o una carpeta, abre su nombre para editarlo al momento con el nombre seleccionado. Desactivado: el elemento nuevo solo se selecciona."
- }
+- "11bab896": "Tras crear un archivo o una carpeta, abre su nombre para editarlo al momento con el nombre seleccionado. Desactivado: el elemento nuevo solo se selecciona."
+-}
 \ No newline at end of file
++ "11bab896": "Tras crear un archivo o una carpeta, abre su nombre para editarlo al momento con el nombre seleccionado. Desactivado: el elemento nuevo solo se selecciona.",
++ "f5721e94": "Cerrar los programas",
++ "36eb814a": "Forzar cierre"
++}
 diff --git a/crates/rf-app/locales/fa-IR.json b/crates/rf-app/locales/fa-IR.json
-index 70999e0a..c191f942 100644
+index 70999e0a..648b1124 100644
 --- a/crates/rf-app/locales/fa-IR.json
 +++ b/crates/rf-app/locales/fa-IR.json
 @@ -189,8 +189,8 @@
@@ -80824,7 +80870,7 @@ index 70999e0a..c191f942 100644
   "2c2609ce": "نه، فعلاً نه",
   "6bc5ae9f": "پنهان کردن فلش میان‌برها",
   "b0aaa508": "فلش کوچک گوشۀ نماد میان‌بر در پوشه‌ها و روی دسکتاپ کشیده نمی‌شود",
-@@ -3547,26 +3547,26 @@
+@@ -3547,26 +3547,28 @@
   "6b268bb7": "یک دیسک یا کارت حافظه وارد کنید",
   "628f8dae": "گرفتن برش",
   "4085750d": "hypersnip برش‌های صفحه را می‌گیرد",
@@ -80856,11 +80902,15 @@ index 70999e0a..c191f942 100644
 - "ee713f98": "هنگام خروج از حساب و ورود دوباره، rustyfiles پوستهٔ ویندوز می‌شود. ابتدا کارهای باز خود را ذخیره کنید.",
 + "ee713f98": "هنگام خروج از حساب و ورود دوباره، Qomra پوستهٔ ویندوز می‌شود. ابتدا کارهای باز خود را ذخیره کنید.",
   "bbecf93b": "تغییر نام مورد جدید بلافاصله",
-  "11bab896": "پس از ایجاد پرونده یا پوشهٔ جدید، نام آن بلافاصله با انتخاب کل نام برای ویرایش باز شود. خاموش: مورد جدید فقط انتخاب می‌شود."
- }
+- "11bab896": "پس از ایجاد پرونده یا پوشهٔ جدید، نام آن بلافاصله با انتخاب کل نام برای ویرایش باز شود. خاموش: مورد جدید فقط انتخاب می‌شود."
+-}
 \ No newline at end of file
++ "11bab896": "پس از ایجاد پرونده یا پوشهٔ جدید، نام آن بلافاصله با انتخاب کل نام برای ویرایش باز شود. خاموش: مورد جدید فقط انتخاب می‌شود.",
++ "f5721e94": "بستن برنامه‌ها",
++ "36eb814a": "بستن اجباری"
++}
 diff --git a/crates/rf-app/locales/fi-FI.json b/crates/rf-app/locales/fi-FI.json
-index 5f9437c0..9a9699f2 100644
+index 5f9437c0..3400c433 100644
 --- a/crates/rf-app/locales/fi-FI.json
 +++ b/crates/rf-app/locales/fi-FI.json
 @@ -189,8 +189,8 @@
@@ -81647,7 +81697,7 @@ index 5f9437c0..9a9699f2 100644
   "2c2609ce": "Ei nyt",
   "6bc5ae9f": "Piilota pikakuvakkeiden nuolet",
   "b0aaa508": "Pikakuvakkeen kuvakkeen kulmassa olevaa pientä nuolta ei piirretä kansioissa eikä työpöydällä",
-@@ -3547,26 +3547,26 @@
+@@ -3547,26 +3547,28 @@
   "6b268bb7": "Aseta levy tai muistikortti",
   "628f8dae": "Ota kaappaus",
   "4085750d": "hypersnip ottaa näytöstä kaappauksia",
@@ -81679,11 +81729,15 @@ index 5f9437c0..9a9699f2 100644
 - "ee713f98": "rustyfilesistä tulee Windowsin kuori, kun kirjaudut ulos ja sisään uudelleen. Tallenna avoimet työsi ensin.",
 + "ee713f98": "Qomraistä tulee Windowsin kuori, kun kirjaudut ulos ja sisään uudelleen. Tallenna avoimet työsi ensin.",
   "bbecf93b": "Nimeä uusi kohde heti",
-  "11bab896": "Uuden tiedoston tai kansion luomisen jälkeen sen nimi avataan heti muokattavaksi ja nimi valitaan. Pois päältä: uusi kohde vain valitaan."
- }
+- "11bab896": "Uuden tiedoston tai kansion luomisen jälkeen sen nimi avataan heti muokattavaksi ja nimi valitaan. Pois päältä: uusi kohde vain valitaan."
+-}
 \ No newline at end of file
++ "11bab896": "Uuden tiedoston tai kansion luomisen jälkeen sen nimi avataan heti muokattavaksi ja nimi valitaan. Pois päältä: uusi kohde vain valitaan.",
++ "f5721e94": "Sulje ohjelmat",
++ "36eb814a": "Pakota sulkeminen"
++}
 diff --git a/crates/rf-app/locales/fil-PH.json b/crates/rf-app/locales/fil-PH.json
-index 5592f900..4f93f501 100644
+index 5592f900..705d0438 100644
 --- a/crates/rf-app/locales/fil-PH.json
 +++ b/crates/rf-app/locales/fil-PH.json
 @@ -189,8 +189,8 @@
@@ -82469,7 +82523,7 @@ index 5592f900..4f93f501 100644
   "2c2609ce": "Hindi ngayon",
   "6bc5ae9f": "Itago ang mga arrow ng shortcut",
   "b0aaa508": "Hindi iginuguhit ang maliit na arrow sa sulok ng icon ng shortcut, sa mga folder at sa desktop",
-@@ -3547,26 +3547,26 @@
+@@ -3547,26 +3547,28 @@
   "6b268bb7": "Maglagay ng disc o memory card",
   "628f8dae": "Kumuha ng snip",
   "4085750d": "Kumukuha ng snip ng screen ang hypersnip",
@@ -82501,11 +82555,15 @@ index 5592f900..4f93f501 100644
 - "ee713f98": "Magiging shell ng Windows ang rustyfiles kapag nag-sign out at nag-sign in ka muli. I-save muna ang mga bukas mong gawain.",
 + "ee713f98": "Magiging shell ng Windows ang Qomra kapag nag-sign out at nag-sign in ka muli. I-save muna ang mga bukas mong gawain.",
   "bbecf93b": "Palitan agad ang pangalan ng bagong item",
-  "11bab896": "Pagkatapos gumawa ng bagong file o folder, bubuksan agad ang pangalan nito para i-edit na nakapili ang pangalan. Naka-off: pipiliin lang ang bagong item."
- }
+- "11bab896": "Pagkatapos gumawa ng bagong file o folder, bubuksan agad ang pangalan nito para i-edit na nakapili ang pangalan. Naka-off: pipiliin lang ang bagong item."
+-}
 \ No newline at end of file
++ "11bab896": "Pagkatapos gumawa ng bagong file o folder, bubuksan agad ang pangalan nito para i-edit na nakapili ang pangalan. Naka-off: pipiliin lang ang bagong item.",
++ "f5721e94": "Isara ang mga programa",
++ "36eb814a": "Puwersahang isara"
++}
 diff --git a/crates/rf-app/locales/fr-FR.json b/crates/rf-app/locales/fr-FR.json
-index 38877380..a8af76b2 100644
+index 38877380..18b5edef 100644
 --- a/crates/rf-app/locales/fr-FR.json
 +++ b/crates/rf-app/locales/fr-FR.json
 @@ -189,8 +189,8 @@
@@ -83318,7 +83376,7 @@ index 38877380..a8af76b2 100644
   "2c2609ce": "Pas maintenant",
   "6bc5ae9f": "Masquer les flèches des raccourcis",
   "b0aaa508": "La petite flèche dans le coin de l'icône d'un raccourci n'est pas dessinée, dans les dossiers et sur le bureau",
-@@ -3547,26 +3547,26 @@
+@@ -3547,26 +3547,28 @@
   "6b268bb7": "Insérez un disque ou une carte mémoire",
   "628f8dae": "Capturer une zone",
   "4085750d": "hypersnip effectue les captures de zones d'écran",
@@ -83350,11 +83408,15 @@ index 38877380..a8af76b2 100644
 - "ee713f98": "rustyfiles devient le shell Windows à la fermeture puis à la réouverture de votre session. Enregistrez d'abord votre travail en cours.",
 + "ee713f98": "Qomra devient le shell Windows à la fermeture puis à la réouverture de votre session. Enregistrez d'abord votre travail en cours.",
   "bbecf93b": "Renommer immédiatement un nouvel élément",
-  "11bab896": "Après la création d'un fichier ou d'un dossier, ouvrir aussitôt son nom en modification, avec le nom sélectionné. Désactivé : le nouvel élément est seulement sélectionné."
- }
+- "11bab896": "Après la création d'un fichier ou d'un dossier, ouvrir aussitôt son nom en modification, avec le nom sélectionné. Désactivé : le nouvel élément est seulement sélectionné."
+-}
 \ No newline at end of file
++ "11bab896": "Après la création d'un fichier ou d'un dossier, ouvrir aussitôt son nom en modification, avec le nom sélectionné. Désactivé : le nouvel élément est seulement sélectionné.",
++ "f5721e94": "Fermer les programmes",
++ "36eb814a": "Forcer la fermeture"
++}
 diff --git a/crates/rf-app/locales/he-IL.json b/crates/rf-app/locales/he-IL.json
-index b19b1a82..81a50a1a 100644
+index b19b1a82..e723f558 100644
 --- a/crates/rf-app/locales/he-IL.json
 +++ b/crates/rf-app/locales/he-IL.json
 @@ -208,8 +208,8 @@
@@ -84031,7 +84093,7 @@ index b19b1a82..81a50a1a 100644
   "2c2609ce": "לא עכשיו",
   "6bc5ae9f": "הסתר חיצי קיצור דרך",
   "b0aaa508": "החץ הקטן בפינת הסמל של קיצור דרך אינו מצויר, בתיקיות ובשולחן העבודה",
-@@ -3547,26 +3547,26 @@
+@@ -3547,26 +3547,28 @@
   "6b268bb7": "הכנס דיסק או כרטיס זיכרון",
   "628f8dae": "צלם קטע מסך",
   "4085750d": "hypersnip מצלם קטעי מסך",
@@ -84062,11 +84124,15 @@ index b19b1a82..81a50a1a 100644
 - "ee713f98": "rustyfiles יהפוך למעטפת של Windows כשתצא מהחשבון ותיכנס שוב. שמור תחילה את העבודה הפתוחה.",
 + "ee713f98": "Qomra יהפוך למעטפת של Windows כשתצא מהחשבון ותיכנס שוב. שמור תחילה את העבודה הפתוחה.",
   "bbecf93b": "שינוי שם מיידי לפריט חדש",
-  "11bab896": "לאחר יצירת קובץ או תיקייה חדשים, שמם נפתח לעריכה מיד עם הבחירה בשם. כבוי: הפריט החדש רק מסומן."
- }
+- "11bab896": "לאחר יצירת קובץ או תיקייה חדשים, שמם נפתח לעריכה מיד עם הבחירה בשם. כבוי: הפריט החדש רק מסומן."
+-}
 \ No newline at end of file
++ "11bab896": "לאחר יצירת קובץ או תיקייה חדשים, שמם נפתח לעריכה מיד עם הבחירה בשם. כבוי: הפריט החדש רק מסומן.",
++ "f5721e94": "סגור את התוכנות",
++ "36eb814a": "סגירה בכוח"
++}
 diff --git a/crates/rf-app/locales/hi-IN.json b/crates/rf-app/locales/hi-IN.json
-index 8b4d1962..cc813f33 100644
+index 8b4d1962..8f646a2c 100644
 --- a/crates/rf-app/locales/hi-IN.json
 +++ b/crates/rf-app/locales/hi-IN.json
 @@ -189,8 +189,8 @@
@@ -84884,7 +84950,7 @@ index 8b4d1962..cc813f33 100644
   "2c2609ce": "अभी नहीं",
   "6bc5ae9f": "शॉर्टकट के तीर छिपाएँ",
   "b0aaa508": "फ़ोल्डरों और डेस्कटॉप पर शॉर्टकट आइकन के कोने का छोटा तीर नहीं बनाया जाता",
-@@ -3547,26 +3547,26 @@
+@@ -3547,26 +3547,28 @@
   "6b268bb7": "एक डिस्क या मेमोरी कार्ड डालें",
   "628f8dae": "स्निप लें",
   "4085750d": "hypersnip स्क्रीन स्निप लेता है",
@@ -84916,11 +84982,15 @@ index 8b4d1962..cc813f33 100644
 - "ee713f98": "साइन आउट करके फिर से साइन इन करने पर rustyfiles Windows शेल बन जाता है। पहले अपना खुला काम सहेज लें।",
 + "ee713f98": "साइन आउट करके फिर से साइन इन करने पर Qomra Windows शेल बन जाता है। पहले अपना खुला काम सहेज लें।",
   "bbecf93b": "नया आइटम तुरंत नाम बदलें",
-  "11bab896": "नई फ़ाइल या फ़ोल्डर बनाने के बाद उसका नाम तुरंत चयनित अवस्था में संपादन के लिए खुलता है। बंद: नया आइटम केवल चुना जाता है।"
- }
+- "11bab896": "नई फ़ाइल या फ़ोल्डर बनाने के बाद उसका नाम तुरंत चयनित अवस्था में संपादन के लिए खुलता है। बंद: नया आइटम केवल चुना जाता है।"
+-}
 \ No newline at end of file
++ "11bab896": "नई फ़ाइल या फ़ोल्डर बनाने के बाद उसका नाम तुरंत चयनित अवस्था में संपादन के लिए खुलता है। बंद: नया आइटम केवल चुना जाता है।",
++ "f5721e94": "प्रोग्राम बंद करें",
++ "36eb814a": "ज़बरदस्ती बंद करें"
++}
 diff --git a/crates/rf-app/locales/hr-HR.json b/crates/rf-app/locales/hr-HR.json
-index dada678d..20c4960f 100644
+index dada678d..e30a7d55 100644
 --- a/crates/rf-app/locales/hr-HR.json
 +++ b/crates/rf-app/locales/hr-HR.json
 @@ -189,8 +189,8 @@
@@ -85735,7 +85805,7 @@ index dada678d..20c4960f 100644
   "2c2609ce": "Ne sada",
   "6bc5ae9f": "Sakrij strelice prečaca",
   "b0aaa508": "Mala strelica u kutu ikone prečaca se ne crta, u mapama i na radnoj površini",
-@@ -3547,26 +3547,26 @@
+@@ -3547,26 +3547,28 @@
   "6b268bb7": "Umetnite disk ili memorijsku karticu",
   "628f8dae": "Snimi isječak",
   "4085750d": "hypersnip snima isječke zaslona",
@@ -85767,11 +85837,15 @@ index dada678d..20c4960f 100644
 - "ee713f98": "rustyfiles postaje Windows ljuska kad se odjavite i ponovno prijavite. Prije toga spremite otvorene radove.",
 + "ee713f98": "Qomra postaje Windows ljuska kad se odjavite i ponovno prijavite. Prije toga spremite otvorene radove.",
   "bbecf93b": "Odmah preimenuj novu stavku",
-  "11bab896": "Nakon stvaranja nove datoteke ili mape odmah otvori njezin naziv za uređivanje s odabranim nazivom. Isključeno: nova stavka se samo odabere."
- }
+- "11bab896": "Nakon stvaranja nove datoteke ili mape odmah otvori njezin naziv za uređivanje s odabranim nazivom. Isključeno: nova stavka se samo odabere."
+-}
 \ No newline at end of file
++ "11bab896": "Nakon stvaranja nove datoteke ili mape odmah otvori njezin naziv za uređivanje s odabranim nazivom. Isključeno: nova stavka se samo odabere.",
++ "f5721e94": "Zatvori programe",
++ "36eb814a": "Prisilno zatvori"
++}
 diff --git a/crates/rf-app/locales/hu-HU.json b/crates/rf-app/locales/hu-HU.json
-index a993af72..1e32991e 100644
+index a993af72..2dd384f2 100644
 --- a/crates/rf-app/locales/hu-HU.json
 +++ b/crates/rf-app/locales/hu-HU.json
 @@ -189,8 +189,8 @@
@@ -86552,7 +86626,7 @@ index a993af72..1e32991e 100644
   "2c2609ce": "Most nem",
   "6bc5ae9f": "Parancsikon-nyilak elrejtése",
   "b0aaa508": "A parancsikon ikonjának sarkában lévő kis nyíl nem rajzolódik ki, a mappákban és az asztalon egyaránt",
-@@ -3547,26 +3547,26 @@
+@@ -3547,26 +3547,28 @@
   "6b268bb7": "Helyezzen be lemezt vagy memóriakártyát",
   "628f8dae": "Képrészlet készítése",
   "4085750d": "A hypersnip készíti a képernyő-képrészleteket",
@@ -86584,11 +86658,15 @@ index a993af72..1e32991e 100644
 - "ee713f98": "A rustyfiles a kijelentkezés és az újbóli bejelentkezés után veszi át a Windows felületének szerepét. Mentse előbb a nyitott munkáit.",
 + "ee713f98": "A Qomra a kijelentkezés és az újbóli bejelentkezés után veszi át a Windows felületének szerepét. Mentse előbb a nyitott munkáit.",
   "bbecf93b": "Új elem nevének azonnali szerkesztése",
-  "11bab896": "Új fájl vagy mappa létrehozása után a neve azonnal szerkeszthetővé válik, a név kijelölve. Ki: az új elem csak ki lesz jelölve."
- }
+- "11bab896": "Új fájl vagy mappa létrehozása után a neve azonnal szerkeszthetővé válik, a név kijelölve. Ki: az új elem csak ki lesz jelölve."
+-}
 \ No newline at end of file
++ "11bab896": "Új fájl vagy mappa létrehozása után a neve azonnal szerkeszthetővé válik, a név kijelölve. Ki: az új elem csak ki lesz jelölve.",
++ "f5721e94": "Programok bezárása",
++ "36eb814a": "Kényszerített bezárás"
++}
 diff --git a/crates/rf-app/locales/hy-AM.json b/crates/rf-app/locales/hy-AM.json
-index 1b478f09..cc60026a 100644
+index 1b478f09..b12776a8 100644
 --- a/crates/rf-app/locales/hy-AM.json
 +++ b/crates/rf-app/locales/hy-AM.json
 @@ -411,8 +411,8 @@
@@ -86638,8 +86716,19 @@ index 1b478f09..cc60026a 100644
   "41558c7e": "Աղբարկղ. 10 000 ֆայլից բաղկացած թղթապանակ",
   "1ae5df75": "Ընդմիշտ ջնջում. 10 000 ֆայլից բաղկացած թղթապանակ",
   "b2e260bb": "Տեղափոխում նույն սկավառակի վրա. 10 000 ֆայլ",
+@@ -3568,5 +3568,7 @@
+  "6fe48a88": "Հիմա դուրս գալ՞",
+  "ee713f98": "rustyfiles-ը դառնում է Windows-ի թաղանթը, երբ դուրս գաք և նորից մտնեք։ Նախ պահեք ձեր բաց աշխատանքը։",
+  "bbecf93b": "Նոր տարրն անմիջապես վերանվանել",
+- "11bab896": "Նոր ֆայլ կամ թղթապանակ ստեղծելուց հետո դրա անունը անմիջապես բացվում է խմբագրման՝ ընտրված վիճակում։ Անջատված՝ նոր տարրը միայն ընտրվում է։"
+-}
+\ No newline at end of file
++ "11bab896": "Նոր ֆայլ կամ թղթապանակ ստեղծելուց հետո դրա անունը անմիջապես բացվում է խմբագրման՝ ընտրված վիճակում։ Անջատված՝ նոր տարրը միայն ընտրվում է։",
++ "f5721e94": "Փակել ծրագրերը",
++ "36eb814a": "Ստիպողաբար փակել"
++}
 diff --git a/crates/rf-app/locales/id-ID.json b/crates/rf-app/locales/id-ID.json
-index 0a56aa6a..c46e3dd2 100644
+index 0a56aa6a..924669b7 100644
 --- a/crates/rf-app/locales/id-ID.json
 +++ b/crates/rf-app/locales/id-ID.json
 @@ -189,8 +189,8 @@
@@ -87442,7 +87531,7 @@ index 0a56aa6a..c46e3dd2 100644
   "2c2609ce": "Jangan sekarang",
   "6bc5ae9f": "Sembunyikan panah pintasan",
   "b0aaa508": "Panah kecil di sudut ikon pintasan tidak digambar, di folder maupun di desktop",
-@@ -3547,26 +3547,26 @@
+@@ -3547,26 +3547,28 @@
   "6b268bb7": "Masukkan disk atau kartu memori",
   "628f8dae": "Ambil cuplikan",
   "4085750d": "hypersnip mengambil cuplikan layar",
@@ -87474,11 +87563,15 @@ index 0a56aa6a..c46e3dd2 100644
 - "ee713f98": "rustyfiles menjadi shell Windows saat Anda keluar lalu masuk lagi. Simpan pekerjaan yang sedang terbuka terlebih dahulu.",
 + "ee713f98": "Qomra menjadi shell Windows saat Anda keluar lalu masuk lagi. Simpan pekerjaan yang sedang terbuka terlebih dahulu.",
   "bbecf93b": "Ganti nama item baru segera",
-  "11bab896": "Setelah membuat file atau folder baru, namanya langsung dibuka untuk diubah dengan nama terpilih. Nonaktif: item baru hanya dipilih."
- }
+- "11bab896": "Setelah membuat file atau folder baru, namanya langsung dibuka untuk diubah dengan nama terpilih. Nonaktif: item baru hanya dipilih."
+-}
 \ No newline at end of file
++ "11bab896": "Setelah membuat file atau folder baru, namanya langsung dibuka untuk diubah dengan nama terpilih. Nonaktif: item baru hanya dipilih.",
++ "f5721e94": "Tutup program",
++ "36eb814a": "Paksa tutup"
++}
 diff --git a/crates/rf-app/locales/it-IT.json b/crates/rf-app/locales/it-IT.json
-index 2132cf79..164c372e 100644
+index 2132cf79..59a803fd 100644
 --- a/crates/rf-app/locales/it-IT.json
 +++ b/crates/rf-app/locales/it-IT.json
 @@ -189,8 +189,8 @@
@@ -88272,7 +88365,7 @@ index 2132cf79..164c372e 100644
   "2c2609ce": "Non ora",
   "6bc5ae9f": "Nascondi le frecce delle scorciatoie",
   "b0aaa508": "La piccola freccia nell'angolo dell'icona di una scorciatoia non viene disegnata, nelle cartelle e sul desktop",
-@@ -3547,26 +3547,26 @@
+@@ -3547,26 +3547,28 @@
   "6b268bb7": "Inserisci un disco o una scheda di memoria",
   "628f8dae": "Acquisisci un ritaglio",
   "4085750d": "hypersnip acquisisce i ritagli dello schermo",
@@ -88304,11 +88397,15 @@ index 2132cf79..164c372e 100644
 - "ee713f98": "rustyfiles diventa la shell di Windows quando ti disconnetti e accedi di nuovo. Salva prima il lavoro aperto.",
 + "ee713f98": "Qomra diventa la shell di Windows quando ti disconnetti e accedi di nuovo. Salva prima il lavoro aperto.",
   "bbecf93b": "Rinomina subito un nuovo elemento",
-  "11bab896": "Dopo aver creato un nuovo file o una nuova cartella, apri subito il suo nome per modificarlo, con il nome selezionato. Disattivato: il nuovo elemento viene solo selezionato."
- }
+- "11bab896": "Dopo aver creato un nuovo file o una nuova cartella, apri subito il suo nome per modificarlo, con il nome selezionato. Disattivato: il nuovo elemento viene solo selezionato."
+-}
 \ No newline at end of file
++ "11bab896": "Dopo aver creato un nuovo file o una nuova cartella, apri subito il suo nome per modificarlo, con il nome selezionato. Disattivato: il nuovo elemento viene solo selezionato.",
++ "f5721e94": "Chiudi i programmi",
++ "36eb814a": "Forza chiusura"
++}
 diff --git a/crates/rf-app/locales/ja-JP.json b/crates/rf-app/locales/ja-JP.json
-index 4e1c4ddb..2a97fb41 100644
+index 4e1c4ddb..4f762190 100644
 --- a/crates/rf-app/locales/ja-JP.json
 +++ b/crates/rf-app/locales/ja-JP.json
 @@ -189,8 +189,8 @@
@@ -89124,7 +89221,7 @@ index 4e1c4ddb..2a97fb41 100644
   "2c2609ce": "今はしない",
   "6bc5ae9f": "ショートカットの矢印を隠す",
   "b0aaa508": "フォルダーとデスクトップで、ショートカットのアイコン右下の小さな矢印を表示しません",
-@@ -3547,26 +3547,26 @@
+@@ -3547,26 +3547,28 @@
   "6b268bb7": "ディスクまたはメモリカードを挿入してください",
   "628f8dae": "画面を切り取る",
   "4085750d": "hypersnip で画面をスニップします",
@@ -89156,11 +89253,15 @@ index 4e1c4ddb..2a97fb41 100644
 - "ee713f98": "サインアウトして再度サインインすると、rustyfiles が Windows のシェルになります。先に作業中の内容を保存してください。",
 + "ee713f98": "サインアウトして再度サインインすると、Qomra が Windows のシェルになります。先に作業中の内容を保存してください。",
   "bbecf93b": "新しい項目の名前をすぐに変更する",
-  "11bab896": "新しいファイルまたはフォルダーを作成した後、名前を選択した状態ですぐに編集できるようにします。オフの場合、新しい項目は選択されるだけです。"
- }
+- "11bab896": "新しいファイルまたはフォルダーを作成した後、名前を選択した状態ですぐに編集できるようにします。オフの場合、新しい項目は選択されるだけです。"
+-}
 \ No newline at end of file
++ "11bab896": "新しいファイルまたはフォルダーを作成した後、名前を選択した状態ですぐに編集できるようにします。オフの場合、新しい項目は選択されるだけです。",
++ "f5721e94": "プログラムを閉じる",
++ "36eb814a": "強制終了"
++}
 diff --git a/crates/rf-app/locales/ka.json b/crates/rf-app/locales/ka.json
-index c3c9946c..58a00944 100644
+index c3c9946c..759b74e8 100644
 --- a/crates/rf-app/locales/ka.json
 +++ b/crates/rf-app/locales/ka.json
 @@ -209,7 +209,7 @@
@@ -89571,18 +89672,22 @@ index c3c9946c..58a00944 100644
   "82c7a12d": "ავტომატური დამალვა გამორთულია: ეს პარამეტრი მუშაობს მხოლოდ მაშინ, როცა ჩართულია „პანელის ავტომატურად დამალვა“.",
   "f51dd662": "rustyfiles-ის გაშვება სისტემაში შესვლისას",
   "ea17ce07": "დაშიფრული არქივების პაროლების დამახსოვრება ამ სესიისთვის",
-@@ -3566,7 +3566,7 @@
+@@ -3566,7 +3566,9 @@
   "030d1907": "აპლიკაცია: ახლო დროები „5 წთ წინ“ სახით, უფრო ძველი — სისტემის ფორმატით; სისტემა: ყოველთვის სისტემის თარიღისა და დროის ფორმატი; უნივერსალური: 2026-11-05 13:45",
   "cb12bf8a": "ახლა არაფერი შეიცვლება: Explorer გააგრძელებს მუშაობას სანამ სისტემიდან არ გახვალთ. გადასართავად გამოდით სისტემიდან და ისევ შედით, ან გადატვირთეთ კომპიუტერი.",
   "6fe48a88": "გახვიდეთ სისტემიდან ახლა?",
 - "ee713f98": "სისტემიდან გასვლისა და ხელახლა შესვლისას rustyfiles გახდება Windows-ის გარსი. ჯერ შეინახეთ ღია სამუშაო.",
 + "ee713f98": "სისტემიდან გასვლისა და ხელახლა შესვლისას Qomra გახდება Windows-ის გარსი. ჯერ შეინახეთ ღია სამუშაო.",
   "bbecf93b": "ახალი ელემენტის სახელის მაშინვე შეცვლა",
-  "11bab896": "ახალი ფაილის ან საქაღალდის შექმნის შემდეგ მისი სახელი მაშინვე გახდება რედაქტირებადი და მონიშნული იქნება. გამორთულია: ახალი ელემენტი მხოლოდ მონიშნება."
- }
+- "11bab896": "ახალი ფაილის ან საქაღალდის შექმნის შემდეგ მისი სახელი მაშინვე გახდება რედაქტირებადი და მონიშნული იქნება. გამორთულია: ახალი ელემენტი მხოლოდ მონიშნება."
+-}
 \ No newline at end of file
++ "11bab896": "ახალი ფაილის ან საქაღალდის შექმნის შემდეგ მისი სახელი მაშინვე გახდება რედაქტირებადი და მონიშნული იქნება. გამორთულია: ახალი ელემენტი მხოლოდ მონიშნება.",
++ "f5721e94": "პროგრამების დახურვა",
++ "36eb814a": "იძულებითი დახურვა"
++}
 diff --git a/crates/rf-app/locales/km-KH.json b/crates/rf-app/locales/km-KH.json
-index 186c74ab..0a71d5f0 100644
+index 186c74ab..040c5f6e 100644
 --- a/crates/rf-app/locales/km-KH.json
 +++ b/crates/rf-app/locales/km-KH.json
 @@ -189,8 +189,8 @@
@@ -90393,7 +90498,7 @@ index 186c74ab..0a71d5f0 100644
   "2c2609ce": "មិនមែនឥឡូវនេះ",
   "6bc5ae9f": "លាក់ព្រួញផ្លូវកាត់",
   "b0aaa508": "ព្រួញតូចនៅមុំរូបតំណាងផ្លូវកាត់ មិនត្រូវបានគូរទេ នៅក្នុងថត និងលើផ្ទៃតុក",
-@@ -3547,26 +3547,26 @@
+@@ -3547,26 +3547,28 @@
   "6b268bb7": "ដាក់ឌីស ឬកាតអង្គចងចាំ",
   "628f8dae": "ថតផ្នែកអេក្រង់",
   "4085750d": "hypersnip ថតផ្នែកអេក្រង់",
@@ -90425,11 +90530,15 @@ index 186c74ab..0a71d5f0 100644
 - "ee713f98": "rustyfiles នឹងក្លាយជា Windows shell នៅពេលអ្នកចេញពីគណនី ហើយចូលម្ដងទៀត។ សូមរក្សាទុកការងារដែលបើកចោលជាមុនសិន។",
 + "ee713f98": "Qomra នឹងក្លាយជា Windows shell នៅពេលអ្នកចេញពីគណនី ហើយចូលម្ដងទៀត។ សូមរក្សាទុកការងារដែលបើកចោលជាមុនសិន។",
   "bbecf93b": "ប្ដូរឈ្មោះធាតុថ្មីភ្លាមៗ",
-  "11bab896": "បន្ទាប់ពីបង្កើតឯកសារ ឬថតថ្មី ឈ្មោះរបស់វាបើកសម្រាប់កែសម្រួលភ្លាមៗ ដោយជ្រើសឈ្មោះទាំងមូល។ បិទ៖ ធាតុថ្មីគ្រាន់តែត្រូវបានជ្រើសប៉ុណ្ណោះ។"
- }
+- "11bab896": "បន្ទាប់ពីបង្កើតឯកសារ ឬថតថ្មី ឈ្មោះរបស់វាបើកសម្រាប់កែសម្រួលភ្លាមៗ ដោយជ្រើសឈ្មោះទាំងមូល។ បិទ៖ ធាតុថ្មីគ្រាន់តែត្រូវបានជ្រើសប៉ុណ្ណោះ។"
+-}
 \ No newline at end of file
++ "11bab896": "បន្ទាប់ពីបង្កើតឯកសារ ឬថតថ្មី ឈ្មោះរបស់វាបើកសម្រាប់កែសម្រួលភ្លាមៗ ដោយជ្រើសឈ្មោះទាំងមូល។ បិទ៖ ធាតុថ្មីគ្រាន់តែត្រូវបានជ្រើសប៉ុណ្ណោះ។",
++ "f5721e94": "បិទកម្មវិធីទាំងនេះ",
++ "36eb814a": "បង្ខំឱ្យបិទ"
++}
 diff --git a/crates/rf-app/locales/ko-KR.json b/crates/rf-app/locales/ko-KR.json
-index 2e6f08b9..662bebd4 100644
+index 2e6f08b9..a2893fa3 100644
 --- a/crates/rf-app/locales/ko-KR.json
 +++ b/crates/rf-app/locales/ko-KR.json
 @@ -189,8 +189,8 @@
@@ -91248,7 +91357,7 @@ index 2e6f08b9..662bebd4 100644
   "2c2609ce": "나중에",
   "6bc5ae9f": "바로 가기 화살표 숨기기",
   "b0aaa508": "폴더와 바탕 화면에서 바로 가기 아이콘 모서리의 작은 화살표를 그리지 않습니다",
-@@ -3547,26 +3547,26 @@
+@@ -3547,26 +3547,28 @@
   "6b268bb7": "디스크 또는 메모리 카드를 넣으세요",
   "628f8dae": "화면 캡처",
   "4085750d": "hypersnip이 화면 스니프를 담당합니다",
@@ -91280,11 +91389,15 @@ index 2e6f08b9..662bebd4 100644
 - "ee713f98": "로그아웃했다가 다시 로그인하면 rustyfiles가 Windows 셸이 됩니다. 먼저 작업 중인 내용을 저장하세요.",
 + "ee713f98": "로그아웃했다가 다시 로그인하면 Qomra가 Windows 셸이 됩니다. 먼저 작업 중인 내용을 저장하세요.",
   "bbecf93b": "새 항목의 이름을 바로 바꾸기",
-  "11bab896": "새 파일이나 폴더를 만들면 이름이 선택된 상태로 바로 편집할 수 있습니다. 끄면 새 항목은 선택되기만 합니다."
- }
+- "11bab896": "새 파일이나 폴더를 만들면 이름이 선택된 상태로 바로 편집할 수 있습니다. 끄면 새 항목은 선택되기만 합니다."
+-}
 \ No newline at end of file
++ "11bab896": "새 파일이나 폴더를 만들면 이름이 선택된 상태로 바로 편집할 수 있습니다. 끄면 새 항목은 선택되기만 합니다.",
++ "f5721e94": "프로그램 닫기",
++ "36eb814a": "강제 종료"
++}
 diff --git a/crates/rf-app/locales/lt-LT.json b/crates/rf-app/locales/lt-LT.json
-index 3dd010ca..8002080d 100644
+index 3dd010ca..6fb5b580 100644
 --- a/crates/rf-app/locales/lt-LT.json
 +++ b/crates/rf-app/locales/lt-LT.json
 @@ -189,8 +189,8 @@
@@ -92101,7 +92214,7 @@ index 3dd010ca..8002080d 100644
   "2c2609ce": "Ne dabar",
   "6bc5ae9f": "Slėpti nuorodų rodykles",
   "b0aaa508": "Mažoji rodyklė nuorodos piktogramos kampe nepiešiama aplankuose ir darbalaukyje",
-@@ -3547,26 +3547,26 @@
+@@ -3547,26 +3547,28 @@
   "6b268bb7": "Įdėkite diską arba atminties kortelę",
   "628f8dae": "Padaryti ekrano iškarpą",
   "4085750d": "hypersnip daro ekrano iškarpas",
@@ -92133,11 +92246,15 @@ index 3dd010ca..8002080d 100644
 - "ee713f98": "Atsijungus ir vėl prisijungus rustyfiles tampa Windows apvalkalu. Pirmiausia išsaugokite atidarytą darbą.",
 + "ee713f98": "Atsijungus ir vėl prisijungus Qomra tampa Windows apvalkalu. Pirmiausia išsaugokite atidarytą darbą.",
   "bbecf93b": "Iš karto pervardyti naują elementą",
-  "11bab896": "Sukūrus naują failą ar aplanką, jo pavadinimas iš karto atidaromas redaguoti su pažymėtu pavadinimu. Išjungta: naujas elementas tiesiog pažymimas."
- }
+- "11bab896": "Sukūrus naują failą ar aplanką, jo pavadinimas iš karto atidaromas redaguoti su pažymėtu pavadinimu. Išjungta: naujas elementas tiesiog pažymimas."
+-}
 \ No newline at end of file
++ "11bab896": "Sukūrus naują failą ar aplanką, jo pavadinimas iš karto atidaromas redaguoti su pažymėtu pavadinimu. Išjungta: naujas elementas tiesiog pažymimas.",
++ "f5721e94": "Uždaryti programas",
++ "36eb814a": "Priverstinai uždaryti"
++}
 diff --git a/crates/rf-app/locales/lv-LV.json b/crates/rf-app/locales/lv-LV.json
-index 30c84e5f..0122b76b 100644
+index 30c84e5f..9443e775 100644
 --- a/crates/rf-app/locales/lv-LV.json
 +++ b/crates/rf-app/locales/lv-LV.json
 @@ -189,8 +189,8 @@
@@ -92946,7 +93063,7 @@ index 30c84e5f..0122b76b 100644
   "2c2609ce": "Ne tagad",
   "6bc5ae9f": "Slēpt saīsņu bultiņas",
   "b0aaa508": "Mazā bultiņa saīsnes ikonas stūrī netiek zīmēta mapēs un darbvirsmā",
-@@ -3547,26 +3547,26 @@
+@@ -3547,26 +3547,28 @@
   "6b268bb7": "Ievietojiet disku vai atmiņas karti",
   "628f8dae": "Uzņemt fragmentu",
   "4085750d": "hypersnip uzņem ekrāna fragmentus",
@@ -92978,11 +93095,15 @@ index 30c84e5f..0122b76b 100644
 - "ee713f98": "rustyfiles kļūs par Windows čaulu, kad izrakstīsieties un pierakstīsieties vēlreiz. Vispirms saglabājiet atvērto darbu.",
 + "ee713f98": "Qomra kļūs par Windows čaulu, kad izrakstīsieties un pierakstīsieties vēlreiz. Vispirms saglabājiet atvērto darbu.",
   "bbecf93b": "Uzreiz pārdēvēt jaunu vienumu",
-  "11bab896": "Pēc jauna faila vai mapes izveides tās nosaukums uzreiz tiek atvērts rediģēšanai ar atlasītu nosaukumu. Izslēgts: jaunais vienums tiek tikai atlasīts."
- }
+- "11bab896": "Pēc jauna faila vai mapes izveides tās nosaukums uzreiz tiek atvērts rediģēšanai ar atlasītu nosaukumu. Izslēgts: jaunais vienums tiek tikai atlasīts."
+-}
 \ No newline at end of file
++ "11bab896": "Pēc jauna faila vai mapes izveides tās nosaukums uzreiz tiek atvērts rediģēšanai ar atlasītu nosaukumu. Izslēgts: jaunais vienums tiek tikai atlasīts.",
++ "f5721e94": "Aizvērt programmas",
++ "36eb814a": "Piespiedu kārtā aizvērt"
++}
 diff --git a/crates/rf-app/locales/ms-MY.json b/crates/rf-app/locales/ms-MY.json
-index bb04ab18..c7ff8c73 100644
+index bb04ab18..927a459d 100644
 --- a/crates/rf-app/locales/ms-MY.json
 +++ b/crates/rf-app/locales/ms-MY.json
 @@ -189,8 +189,8 @@
@@ -93785,7 +93906,7 @@ index bb04ab18..c7ff8c73 100644
   "2c2609ce": "Jangan sekarang",
   "6bc5ae9f": "Sembunyikan anak panah pintasan",
   "b0aaa508": "Anak panah kecil di sudut ikon pintasan tidak dilukis, dalam folder dan di desktop",
-@@ -3547,26 +3547,26 @@
+@@ -3547,26 +3547,28 @@
   "6b268bb7": "Masukkan cakera atau kad memori",
   "628f8dae": "Ambil tangkapan skrin",
   "4085750d": "hypersnip mengambil tangkapan skrin bahagian skrin",
@@ -93817,11 +93938,15 @@ index bb04ab18..c7ff8c73 100644
 - "ee713f98": "rustyfiles menjadi shell Windows apabila anda log keluar dan log masuk semula. Simpan kerja yang sedang dibuka dahulu.",
 + "ee713f98": "Qomra menjadi shell Windows apabila anda log keluar dan log masuk semula. Simpan kerja yang sedang dibuka dahulu.",
   "bbecf93b": "Namakan item baharu serta-merta",
-  "11bab896": "Selepas mencipta fail atau folder baharu, buka namanya untuk disunting serta-merta dengan nama dipilih. Mati: item baharu hanya dipilih."
- }
+- "11bab896": "Selepas mencipta fail atau folder baharu, buka namanya untuk disunting serta-merta dengan nama dipilih. Mati: item baharu hanya dipilih."
+-}
 \ No newline at end of file
++ "11bab896": "Selepas mencipta fail atau folder baharu, buka namanya untuk disunting serta-merta dengan nama dipilih. Mati: item baharu hanya dipilih.",
++ "f5721e94": "Tutup program",
++ "36eb814a": "Paksa tutup"
++}
 diff --git a/crates/rf-app/locales/nb-NO.json b/crates/rf-app/locales/nb-NO.json
-index 480cd3e9..cfdc985e 100644
+index 480cd3e9..3b1d3799 100644
 --- a/crates/rf-app/locales/nb-NO.json
 +++ b/crates/rf-app/locales/nb-NO.json
 @@ -189,8 +189,8 @@
@@ -94579,7 +94704,7 @@ index 480cd3e9..cfdc985e 100644
   "2c2609ce": "Ikke nå",
   "6bc5ae9f": "Skjul snarvei-piler",
   "b0aaa508": "Den lille pilen i hjørnet av en snarveis ikon tegnes ikke, verken i mapper eller på skrivebordet",
-@@ -3547,26 +3547,26 @@
+@@ -3547,26 +3547,28 @@
   "6b268bb7": "Sett inn en plate eller et minnekort",
   "628f8dae": "Ta et skjermutklipp",
   "4085750d": "hypersnip tar skjermutklipp",
@@ -94611,11 +94736,15 @@ index 480cd3e9..cfdc985e 100644
 - "ee713f98": "rustyfiles blir Windows-skallet når du logger av og logger på igjen. Lagre åpent arbeid først.",
 + "ee713f98": "Qomra blir Windows-skallet når du logger av og logger på igjen. Lagre åpent arbeid først.",
   "bbecf93b": "Gi et nytt element navn med en gang",
-  "11bab896": "Etter at en ny fil eller mappe er opprettet, åpnes navnet for redigering med en gang, med navnet valgt. Av: det nye elementet blir bare valgt."
- }
+- "11bab896": "Etter at en ny fil eller mappe er opprettet, åpnes navnet for redigering med en gang, med navnet valgt. Av: det nye elementet blir bare valgt."
+-}
 \ No newline at end of file
++ "11bab896": "Etter at en ny fil eller mappe er opprettet, åpnes navnet for redigering med en gang, med navnet valgt. Av: det nye elementet blir bare valgt.",
++ "f5721e94": "Lukk programmene",
++ "36eb814a": "Tvangslukk"
++}
 diff --git a/crates/rf-app/locales/nl-NL.json b/crates/rf-app/locales/nl-NL.json
-index 5e23943e..915fe381 100644
+index 5e23943e..afab732e 100644
 --- a/crates/rf-app/locales/nl-NL.json
 +++ b/crates/rf-app/locales/nl-NL.json
 @@ -189,8 +189,8 @@
@@ -95342,7 +95471,7 @@ index 5e23943e..915fe381 100644
   "2c2609ce": "Niet nu",
   "6bc5ae9f": "Pijltjes van snelkoppelingen verbergen",
   "b0aaa508": "Het kleine pijltje in de hoek van het pictogram van een snelkoppeling wordt niet getekend, in mappen en op het bureaublad",
-@@ -3547,26 +3547,26 @@
+@@ -3547,26 +3547,28 @@
   "6b268bb7": "Plaats een schijf of geheugenkaart",
   "628f8dae": "Een snip maken",
   "4085750d": "hypersnip maakt schermknipsels",
@@ -95374,11 +95503,15 @@ index 5e23943e..915fe381 100644
 - "ee713f98": "rustyfiles wordt de Windows-shell wanneer u zich afmeldt en daarna weer aanmeldt. Sla eerst uw openstaande werk op.",
 + "ee713f98": "Qomra wordt de Windows-shell wanneer u zich afmeldt en daarna weer aanmeldt. Sla eerst uw openstaande werk op.",
   "bbecf93b": "Een nieuw item meteen hernoemen",
-  "11bab896": "Na het maken van een nieuw bestand of nieuwe map wordt de naam meteen bewerkbaar met de naam geselecteerd. Uit: het nieuwe item wordt alleen geselecteerd."
- }
+- "11bab896": "Na het maken van een nieuw bestand of nieuwe map wordt de naam meteen bewerkbaar met de naam geselecteerd. Uit: het nieuwe item wordt alleen geselecteerd."
+-}
 \ No newline at end of file
++ "11bab896": "Na het maken van een nieuw bestand of nieuwe map wordt de naam meteen bewerkbaar met de naam geselecteerd. Uit: het nieuwe item wordt alleen geselecteerd.",
++ "f5721e94": "Programma's sluiten",
++ "36eb814a": "Geforceerd sluiten"
++}
 diff --git a/crates/rf-app/locales/pl-PL.json b/crates/rf-app/locales/pl-PL.json
-index 4f8f0072..413e8b27 100644
+index 4f8f0072..40c05312 100644
 --- a/crates/rf-app/locales/pl-PL.json
 +++ b/crates/rf-app/locales/pl-PL.json
 @@ -189,8 +189,8 @@
@@ -96172,7 +96305,7 @@ index 4f8f0072..413e8b27 100644
   "2c2609ce": "Nie teraz",
   "6bc5ae9f": "Ukryj strzałki skrótów",
   "b0aaa508": "Mała strzałka w rogu ikony skrótu nie jest rysowana w folderach i na pulpicie",
-@@ -3547,26 +3547,26 @@
+@@ -3547,26 +3547,28 @@
   "6b268bb7": "Włóż dysk lub kartę pamięci",
   "628f8dae": "Zrób wycinek",
   "4085750d": "hypersnip wykonuje wycinki ekranu",
@@ -96204,11 +96337,15 @@ index 4f8f0072..413e8b27 100644
 - "ee713f98": "rustyfiles stanie się powłoką Windows po wylogowaniu i ponownym zalogowaniu. Najpierw zapisz otwarte prace.",
 + "ee713f98": "Qomra stanie się powłoką Windows po wylogowaniu i ponownym zalogowaniu. Najpierw zapisz otwarte prace.",
   "bbecf93b": "Od razu zmieniaj nazwę nowej pozycji",
-  "11bab896": "Po utworzeniu nowego pliku lub folderu jego nazwa od razu otwiera się do edycji z zaznaczonym tekstem. Wyłączone: nowa pozycja jest tylko zaznaczana."
- }
+- "11bab896": "Po utworzeniu nowego pliku lub folderu jego nazwa od razu otwiera się do edycji z zaznaczonym tekstem. Wyłączone: nowa pozycja jest tylko zaznaczana."
+-}
 \ No newline at end of file
++ "11bab896": "Po utworzeniu nowego pliku lub folderu jego nazwa od razu otwiera się do edycji z zaznaczonym tekstem. Wyłączone: nowa pozycja jest tylko zaznaczana.",
++ "f5721e94": "Zamknij programy",
++ "36eb814a": "Wymuś zamknięcie"
++}
 diff --git a/crates/rf-app/locales/pt-BR.json b/crates/rf-app/locales/pt-BR.json
-index 329ba1ac..38d63039 100644
+index 329ba1ac..58316466 100644
 --- a/crates/rf-app/locales/pt-BR.json
 +++ b/crates/rf-app/locales/pt-BR.json
 @@ -189,8 +189,8 @@
@@ -97003,7 +97140,7 @@ index 329ba1ac..38d63039 100644
   "2c2609ce": "Agora não",
   "6bc5ae9f": "Ocultar setas de atalhos",
   "b0aaa508": "A pequena seta no canto do ícone de um atalho não é desenhada, nas pastas e na área de trabalho",
-@@ -3547,26 +3547,26 @@
+@@ -3547,26 +3547,28 @@
   "6b268bb7": "Insira um disco ou cartão de memória",
   "628f8dae": "Fazer recorte",
   "4085750d": "O hypersnip faz os recortes de tela",
@@ -97035,11 +97172,15 @@ index 329ba1ac..38d63039 100644
 - "ee713f98": "O rustyfiles se torna o shell do Windows quando você encerra a sessão e entra novamente. Salve antes o seu trabalho aberto.",
 + "ee713f98": "O Qomra se torna o shell do Windows quando você encerra a sessão e entra novamente. Salve antes o seu trabalho aberto.",
   "bbecf93b": "Renomear um item novo imediatamente",
-  "11bab896": "Depois de criar um novo arquivo ou pasta, abrir o nome para edição na hora, com o nome selecionado. Desativado: o item novo só fica selecionado."
- }
+- "11bab896": "Depois de criar um novo arquivo ou pasta, abrir o nome para edição na hora, com o nome selecionado. Desativado: o item novo só fica selecionado."
+-}
 \ No newline at end of file
++ "11bab896": "Depois de criar um novo arquivo ou pasta, abrir o nome para edição na hora, com o nome selecionado. Desativado: o item novo só fica selecionado.",
++ "f5721e94": "Fechar os programas",
++ "36eb814a": "Forçar fechamento"
++}
 diff --git a/crates/rf-app/locales/pt-PT.json b/crates/rf-app/locales/pt-PT.json
-index 698bad19..a349abbd 100644
+index 698bad19..071778dd 100644
 --- a/crates/rf-app/locales/pt-PT.json
 +++ b/crates/rf-app/locales/pt-PT.json
 @@ -189,8 +189,8 @@
@@ -97833,7 +97974,7 @@ index 698bad19..a349abbd 100644
   "2c2609ce": "Agora não",
   "6bc5ae9f": "Ocultar setas dos atalhos",
   "b0aaa508": "A pequena seta no canto do ícone de um atalho não é desenhada, nas pastas e no ambiente de trabalho",
-@@ -3547,26 +3547,26 @@
+@@ -3547,26 +3547,28 @@
   "6b268bb7": "Introduza um disco ou cartão de memória",
   "628f8dae": "Fazer um recorte",
   "4085750d": "O hypersnip faz os recortes do ecrã",
@@ -97865,11 +98006,15 @@ index 698bad19..a349abbd 100644
 - "ee713f98": "O rustyfiles passa a ser o shell do Windows quando terminar a sessão e a iniciar de novo. Guarde primeiro o trabalho que tem aberto.",
 + "ee713f98": "O Qomra passa a ser o shell do Windows quando terminar a sessão e a iniciar de novo. Guarde primeiro o trabalho que tem aberto.",
   "bbecf93b": "Mudar o nome de um item novo logo",
-  "11bab896": "Depois de criar um novo ficheiro ou pasta, o nome fica logo em edição, com o nome selecionado. Desativado: o novo item fica apenas selecionado."
- }
+- "11bab896": "Depois de criar um novo ficheiro ou pasta, o nome fica logo em edição, com o nome selecionado. Desativado: o novo item fica apenas selecionado."
+-}
 \ No newline at end of file
++ "11bab896": "Depois de criar um novo ficheiro ou pasta, o nome fica logo em edição, com o nome selecionado. Desativado: o novo item fica apenas selecionado.",
++ "f5721e94": "Fechar os programas",
++ "36eb814a": "Forçar encerramento"
++}
 diff --git a/crates/rf-app/locales/ro-RO.json b/crates/rf-app/locales/ro-RO.json
-index 04913447..152e910e 100644
+index 04913447..1608e7f6 100644
 --- a/crates/rf-app/locales/ro-RO.json
 +++ b/crates/rf-app/locales/ro-RO.json
 @@ -189,8 +189,8 @@
@@ -98663,7 +98808,7 @@ index 04913447..152e910e 100644
   "2c2609ce": "Nu acum",
   "6bc5ae9f": "Ascunde săgețile scurtăturilor",
   "b0aaa508": "Săgeata mică din colțul pictogramei unei scurtături nu se desenează, în foldere și pe desktop",
-@@ -3547,26 +3547,26 @@
+@@ -3547,26 +3547,28 @@
   "6b268bb7": "Introduceți un disc sau un card de memorie",
   "628f8dae": "Realizează o captură",
   "4085750d": "hypersnip realizează capturile de ecran",
@@ -98695,11 +98840,15 @@ index 04913447..152e910e 100644
 - "ee713f98": "rustyfiles devine shell-ul Windows când vă deconectați și vă conectați din nou. Salvați mai întâi lucrările deschise.",
 + "ee713f98": "Qomra devine shell-ul Windows când vă deconectați și vă conectați din nou. Salvați mai întâi lucrările deschise.",
   "bbecf93b": "Redenumește imediat un element nou",
-  "11bab896": "După crearea unui fișier sau dosar nou, numele său se deschide imediat pentru editare, cu numele selectat. Dezactivat: elementul nou este doar selectat."
- }
+- "11bab896": "După crearea unui fișier sau dosar nou, numele său se deschide imediat pentru editare, cu numele selectat. Dezactivat: elementul nou este doar selectat."
+-}
 \ No newline at end of file
++ "11bab896": "După crearea unui fișier sau dosar nou, numele său se deschide imediat pentru editare, cu numele selectat. Dezactivat: elementul nou este doar selectat.",
++ "f5721e94": "Închide programele",
++ "36eb814a": "Forțare închidere"
++}
 diff --git a/crates/rf-app/locales/ru-RU.json b/crates/rf-app/locales/ru-RU.json
-index 6bafe3e3..98159f25 100644
+index 6bafe3e3..d666a650 100644
 --- a/crates/rf-app/locales/ru-RU.json
 +++ b/crates/rf-app/locales/ru-RU.json
 @@ -189,8 +189,8 @@
@@ -99493,7 +99642,7 @@ index 6bafe3e3..98159f25 100644
   "2c2609ce": "Не сейчас",
   "6bc5ae9f": "Скрывать стрелки ярлыков",
   "b0aaa508": "Маленькая стрелка в углу значка ярлыка не рисуется в папках и на рабочем столе",
-@@ -3547,26 +3547,26 @@
+@@ -3547,26 +3547,28 @@
   "6b268bb7": "Вставьте диск или карту памяти",
   "628f8dae": "Сделать фрагмент экрана",
   "4085750d": "hypersnip делает фрагменты экрана",
@@ -99525,11 +99674,15 @@ index 6bafe3e3..98159f25 100644
 - "ee713f98": "rustyfiles станет оболочкой Windows после выхода из системы и повторного входа. Сначала сохраните открытую работу.",
 + "ee713f98": "Qomra станет оболочкой Windows после выхода из системы и повторного входа. Сначала сохраните открытую работу.",
   "bbecf93b": "Сразу переименовывать новый элемент",
-  "11bab896": "После создания нового файла или папки сразу открыть её имя для редактирования с выделенным именем. Выкл.: новый элемент только выделяется."
- }
+- "11bab896": "После создания нового файла или папки сразу открыть её имя для редактирования с выделенным именем. Выкл.: новый элемент только выделяется."
+-}
 \ No newline at end of file
++ "11bab896": "После создания нового файла или папки сразу открыть её имя для редактирования с выделенным именем. Выкл.: новый элемент только выделяется.",
++ "f5721e94": "Закрыть программы",
++ "36eb814a": "Принудительно закрыть"
++}
 diff --git a/crates/rf-app/locales/sk-SK.json b/crates/rf-app/locales/sk-SK.json
-index 279987c7..f464e1ad 100644
+index 279987c7..f0037dc1 100644
 --- a/crates/rf-app/locales/sk-SK.json
 +++ b/crates/rf-app/locales/sk-SK.json
 @@ -189,8 +189,8 @@
@@ -100322,7 +100475,7 @@ index 279987c7..f464e1ad 100644
   "2c2609ce": "Teraz nie",
   "6bc5ae9f": "Skryť šípky skratiek",
   "b0aaa508": "Malá šípka v rohu ikony skratky sa nekreslí, v priečinkoch ani na ploche",
-@@ -3547,26 +3547,26 @@
+@@ -3547,26 +3547,28 @@
   "6b268bb7": "Vložte disk alebo pamäťovú kartu",
   "628f8dae": "Vytvoriť výstrižok",
   "4085750d": "hypersnip vytvára výstrižky obrazovky",
@@ -100354,11 +100507,15 @@ index 279987c7..f464e1ad 100644
 - "ee713f98": "rustyfiles sa stane shellom systému Windows po odhlásení a novom prihlásení. Najskôr uložte rozpracovanú prácu.",
 + "ee713f98": "Qomra sa stane shellom systému Windows po odhlásení a novom prihlásení. Najskôr uložte rozpracovanú prácu.",
   "bbecf93b": "Hneď premenovať novú položku",
-  "11bab896": "Po vytvorení nového súboru alebo priečinka hneď otvoriť jeho názov na úpravu s vybratým názvom. Vypnuté: nová položka sa iba vyberie."
- }
+- "11bab896": "Po vytvorení nového súboru alebo priečinka hneď otvoriť jeho názov na úpravu s vybratým názvom. Vypnuté: nová položka sa iba vyberie."
+-}
 \ No newline at end of file
++ "11bab896": "Po vytvorení nového súboru alebo priečinka hneď otvoriť jeho názov na úpravu s vybratým názvom. Vypnuté: nová položka sa iba vyberie.",
++ "f5721e94": "Zavrieť programy",
++ "36eb814a": "Vynútiť zatvorenie"
++}
 diff --git a/crates/rf-app/locales/sq-AL.json b/crates/rf-app/locales/sq-AL.json
-index 4152189f..09c9a51e 100644
+index 4152189f..430228be 100644
 --- a/crates/rf-app/locales/sq-AL.json
 +++ b/crates/rf-app/locales/sq-AL.json
 @@ -189,8 +189,8 @@
@@ -101149,7 +101306,7 @@ index 4152189f..09c9a51e 100644
   "2c2609ce": "Jo tani",
   "6bc5ae9f": "Fshih shigjetat e shkurtoreve",
   "b0aaa508": "Shigjeta e vogël në qoshen e ikonës së një shkurtoreje nuk vizatohet, në dosje dhe në desktop",
-@@ -3547,26 +3547,26 @@
+@@ -3547,26 +3547,28 @@
   "6b268bb7": "Fut një disk ose kartë memorie",
   "628f8dae": "Bëj një prerje ekrani",
   "4085750d": "hypersnip bën prerjet e ekranit",
@@ -101181,11 +101338,15 @@ index 4152189f..09c9a51e 100644
 - "ee713f98": "rustyfiles bëhet guaska e Windows kur dilni dhe hyni përsëri. Ruani fillimisht punën e hapur.",
 + "ee713f98": "Qomra bëhet guaska e Windows kur dilni dhe hyni përsëri. Ruani fillimisht punën e hapur.",
   "bbecf93b": "Riemërto menjëherë një element të ri",
-  "11bab896": "Pasi krijohet një skedar ose dosje e re, emri i saj hapet menjëherë për redaktim, me emrin e zgjedhur. Çaktivizuar: elementi i ri thjesht zgjidhet."
- }
+- "11bab896": "Pasi krijohet një skedar ose dosje e re, emri i saj hapet menjëherë për redaktim, me emrin e zgjedhur. Çaktivizuar: elementi i ri thjesht zgjidhet."
+-}
 \ No newline at end of file
++ "11bab896": "Pasi krijohet një skedar ose dosje e re, emri i saj hapet menjëherë për redaktim, me emrin e zgjedhur. Çaktivizuar: elementi i ri thjesht zgjidhet.",
++ "f5721e94": "Mbyll programet",
++ "36eb814a": "Mbyllje me forcë"
++}
 diff --git a/crates/rf-app/locales/sr-Cyrl.json b/crates/rf-app/locales/sr-Cyrl.json
-index 2b0f62d1..51c8aaf8 100644
+index 2b0f62d1..b65bcb16 100644
 --- a/crates/rf-app/locales/sr-Cyrl.json
 +++ b/crates/rf-app/locales/sr-Cyrl.json
 @@ -189,8 +189,8 @@
@@ -101857,7 +102018,7 @@ index 2b0f62d1..51c8aaf8 100644
   "2c2609ce": "Не сада",
   "6bc5ae9f": "Сакриј стрелице пречица",
   "b0aaa508": "Мала стрелица у углу иконе пречице не црта се, ни у фасциклама ни на радној површини",
-@@ -3547,26 +3547,26 @@
+@@ -3547,26 +3547,28 @@
   "6b268bb7": "Уметните диск или меморијску картицу",
   "628f8dae": "Направи исечак",
   "4085750d": "hypersnip прави исечке екрана",
@@ -101889,11 +102050,15 @@ index 2b0f62d1..51c8aaf8 100644
 - "ee713f98": "rustyfiles постаје Windows-ова шкољка када се одјавите и поново пријавите. Прво сачувајте отворени рад.",
 + "ee713f98": "Qomra постаје Windows-ова шкољка када се одјавите и поново пријавите. Прво сачувајте отворени рад.",
   "bbecf93b": "Одмах преименуј нову ставку",
-  "11bab896": "Након стварања нове датотеке или фасцикле, њен назив се одмах отвара за уређивање, с изабраним називом. Искључено: нова ставка се само изабере."
- }
+- "11bab896": "Након стварања нове датотеке или фасцикле, њен назив се одмах отвара за уређивање, с изабраним називом. Искључено: нова ставка се само изабере."
+-}
 \ No newline at end of file
++ "11bab896": "Након стварања нове датотеке или фасцикле, њен назив се одмах отвара за уређивање, с изабраним називом. Искључено: нова ставка се само изабере.",
++ "f5721e94": "Затвори програме",
++ "36eb814a": "Принудно затвори"
++}
 diff --git a/crates/rf-app/locales/sv-SE.json b/crates/rf-app/locales/sv-SE.json
-index a7eb0c1a..717b0729 100644
+index a7eb0c1a..23edd118 100644
 --- a/crates/rf-app/locales/sv-SE.json
 +++ b/crates/rf-app/locales/sv-SE.json
 @@ -189,8 +189,8 @@
@@ -102696,7 +102861,7 @@ index a7eb0c1a..717b0729 100644
   "2c2609ce": "Inte nu",
   "6bc5ae9f": "Dölj genvägspilar",
   "b0aaa508": "Den lilla pilen i hörnet på en genvägs ikon ritas inte, i mappar och på skrivbordet",
-@@ -3547,26 +3547,26 @@
+@@ -3547,26 +3547,28 @@
   "6b268bb7": "Sätt i en skiva eller ett minneskort",
   "628f8dae": "Ta ett skärmklipp",
   "4085750d": "hypersnip tar skärmklipp",
@@ -102728,11 +102893,15 @@ index a7eb0c1a..717b0729 100644
 - "ee713f98": "rustyfiles blir Windows-skal när du loggar ut och in igen. Spara ditt öppna arbete först.",
 + "ee713f98": "Qomra blir Windows-skal när du loggar ut och in igen. Spara ditt öppna arbete först.",
   "bbecf93b": "Byt namn på ett nytt objekt direkt",
-  "11bab896": "Efter att en ny fil eller mapp har skapats öppnas dess namn direkt för redigering med namnet markerat. Av: det nya objektet markeras bara."
- }
+- "11bab896": "Efter att en ny fil eller mapp har skapats öppnas dess namn direkt för redigering med namnet markerat. Av: det nya objektet markeras bara."
+-}
 \ No newline at end of file
++ "11bab896": "Efter att en ny fil eller mapp har skapats öppnas dess namn direkt för redigering med namnet markerat. Av: det nya objektet markeras bara.",
++ "f5721e94": "Stäng programmen",
++ "36eb814a": "Tvinga avslut"
++}
 diff --git a/crates/rf-app/locales/ta.json b/crates/rf-app/locales/ta.json
-index 445bc38b..fe5605db 100644
+index 445bc38b..759d88e7 100644
 --- a/crates/rf-app/locales/ta.json
 +++ b/crates/rf-app/locales/ta.json
 @@ -411,8 +411,8 @@
@@ -103394,18 +103563,22 @@ index 445bc38b..fe5605db 100644
   "82c7a12d": "தானாக மறைதல் முடக்கத்தில் உள்ளது: \"கப்பியை தானாக மறை\" இயக்கத்தில் இருக்கும்போது மட்டுமே இந்த அமைப்பு செயல்படும்.",
   "f51dd662": "உள்நுழையும்போது rustyfiles-ஐத் திற",
   "ea17ce07": "இந்த அமர்வுக்கு குறியாக்கப்பட்ட காப்பக கடவுச்சொற்களை நினைவில் வை",
-@@ -3566,7 +3566,7 @@
+@@ -3566,7 +3566,9 @@
   "030d1907": "பயன்பாடு: சமீபத்திய நேரங்கள் \"5 நிமி முன்\" எனவும், பழையவை கணினி வடிவத்திலும்; கணினி: எப்போதும் கணினியின் தேதி நேர வடிவம்; உலகளாவிய: 2026-11-05 13:45",
   "cb12bf8a": "இப்போது எதுவும் மாறாது: நீங்கள் வெளியேறும் வரை Explorer இயங்கிக் கொண்டிருக்கும். மாற, வெளியேறி மீண்டும் உள்நுழையவும், அல்லது கணினியை மறுதொடங்கவும்.",
   "6fe48a88": "இப்போது வெளியேறவா?",
 - "ee713f98": "வெளியேறி மீண்டும் உள்நுழையும்போது rustyfiles Windows shell ஆகிவிடும். முதலில் திறந்திருக்கும் பணியைச் சேமிக்கவும்.",
 + "ee713f98": "வெளியேறி மீண்டும் உள்நுழையும்போது Qomra Windows shell ஆகிவிடும். முதலில் திறந்திருக்கும் பணியைச் சேமிக்கவும்.",
   "bbecf93b": "புதிய உருப்படியின் பெயரை உடனே மாற்று",
-  "11bab896": "புதிய கோப்பு அல்லது கோப்புறையை உருவாக்கிய பிறகு, அதன் பெயரை தேர்ந்தெடுக்கப்பட்ட நிலையில் உடனே திருத்தத் திற. முடக்கத்தில்: புதிய உருப்படி மட்டும் தேர்ந்தெடுக்கப்படும்."
- }
+- "11bab896": "புதிய கோப்பு அல்லது கோப்புறையை உருவாக்கிய பிறகு, அதன் பெயரை தேர்ந்தெடுக்கப்பட்ட நிலையில் உடனே திருத்தத் திற. முடக்கத்தில்: புதிய உருப்படி மட்டும் தேர்ந்தெடுக்கப்படும்."
+-}
 \ No newline at end of file
++ "11bab896": "புதிய கோப்பு அல்லது கோப்புறையை உருவாக்கிய பிறகு, அதன் பெயரை தேர்ந்தெடுக்கப்பட்ட நிலையில் உடனே திருத்தத் திற. முடக்கத்தில்: புதிய உருப்படி மட்டும் தேர்ந்தெடுக்கப்படும்.",
++ "f5721e94": "நிரல்களை மூடு",
++ "36eb814a": "கட்டாயமாக மூடு"
++}
 diff --git a/crates/rf-app/locales/th-TH.json b/crates/rf-app/locales/th-TH.json
-index dc831229..35b2e2d6 100644
+index dc831229..1acf7147 100644
 --- a/crates/rf-app/locales/th-TH.json
 +++ b/crates/rf-app/locales/th-TH.json
 @@ -189,8 +189,8 @@
@@ -104214,7 +104387,7 @@ index dc831229..35b2e2d6 100644
   "2c2609ce": "ยังไม่ใช่ตอนนี้",
   "6bc5ae9f": "ซ่อนลูกศรของทางลัด",
   "b0aaa508": "ไม่แสดงลูกศรเล็กที่มุมของไอคอนทางลัด ทั้งในโฟลเดอร์และบนเดสก์ท็อป",
-@@ -3547,26 +3547,26 @@
+@@ -3547,26 +3547,28 @@
   "6b268bb7": "ใส่แผ่นดิสก์หรือการ์ดหน่วยความจำ",
   "628f8dae": "ถ่ายภาพหน้าจอบางส่วน",
   "4085750d": "hypersnip จัดการการถ่ายภาพหน้าจอบางส่วน",
@@ -104246,11 +104419,15 @@ index dc831229..35b2e2d6 100644
 - "ee713f98": "rustyfiles จะกลายเป็นเชลล์ของ Windows เมื่อคุณลงชื่อออกและลงชื่อเข้าใช้อีกครั้ง บันทึกงานที่เปิดอยู่ก่อน",
 + "ee713f98": "Qomra จะกลายเป็นเชลล์ของ Windows เมื่อคุณลงชื่อออกและลงชื่อเข้าใช้อีกครั้ง บันทึกงานที่เปิดอยู่ก่อน",
   "bbecf93b": "เปลี่ยนชื่อรายการใหม่ทันที",
-  "11bab896": "หลังสร้างไฟล์หรือโฟลเดอร์ใหม่ จะเปิดช่องชื่อให้แก้ไขทันทีโดยเลือกชื่อไว้ ปิด: รายการใหม่จะถูกเลือกเท่านั้น"
- }
+- "11bab896": "หลังสร้างไฟล์หรือโฟลเดอร์ใหม่ จะเปิดช่องชื่อให้แก้ไขทันทีโดยเลือกชื่อไว้ ปิด: รายการใหม่จะถูกเลือกเท่านั้น"
+-}
 \ No newline at end of file
++ "11bab896": "หลังสร้างไฟล์หรือโฟลเดอร์ใหม่ จะเปิดช่องชื่อให้แก้ไขทันทีโดยเลือกชื่อไว้ ปิด: รายการใหม่จะถูกเลือกเท่านั้น",
++ "f5721e94": "ปิดโปรแกรม",
++ "36eb814a": "บังคับปิด"
++}
 diff --git a/crates/rf-app/locales/uk-UA.json b/crates/rf-app/locales/uk-UA.json
-index 7ab5c143..47570696 100644
+index 7ab5c143..69a1e03b 100644
 --- a/crates/rf-app/locales/uk-UA.json
 +++ b/crates/rf-app/locales/uk-UA.json
 @@ -189,8 +189,8 @@
@@ -105053,7 +105230,7 @@ index 7ab5c143..47570696 100644
   "2c2609ce": "Не зараз",
   "6bc5ae9f": "Приховувати стрілки ярликів",
   "b0aaa508": "Маленька стрілка в кутку значка ярлика не малюється в папках і на робочому столі",
-@@ -3547,26 +3547,26 @@
+@@ -3547,26 +3547,28 @@
   "6b268bb7": "Вставте диск або карту пам’яті",
   "628f8dae": "Зробити фрагмент екрана",
   "4085750d": "hypersnip робить фрагменти екрана",
@@ -105085,11 +105262,15 @@ index 7ab5c143..47570696 100644
 - "ee713f98": "rustyfiles стане оболонкою Windows після виходу з системи та повторного входу. Спершу збережіть відкриту роботу.",
 + "ee713f98": "Qomra стане оболонкою Windows після виходу з системи та повторного входу. Спершу збережіть відкриту роботу.",
   "bbecf93b": "Одразу перейменовувати новий елемент",
-  "11bab896": "Після створення нового файлу або папки її назва одразу відкривається для редагування з вибраним текстом. Вимкнено: новий елемент лише вибирається."
- }
+- "11bab896": "Після створення нового файлу або папки її назва одразу відкривається для редагування з вибраним текстом. Вимкнено: новий елемент лише вибирається."
+-}
 \ No newline at end of file
++ "11bab896": "Після створення нового файлу або папки її назва одразу відкривається для редагування з вибраним текстом. Вимкнено: новий елемент лише вибирається.",
++ "f5721e94": "Закрити програми",
++ "36eb814a": "Примусово закрити"
++}
 diff --git a/crates/rf-app/locales/vi.json b/crates/rf-app/locales/vi.json
-index 7909cb58..6697e059 100644
+index 7909cb58..85fef665 100644
 --- a/crates/rf-app/locales/vi.json
 +++ b/crates/rf-app/locales/vi.json
 @@ -189,8 +189,8 @@
@@ -105883,7 +106064,7 @@ index 7909cb58..6697e059 100644
   "2c2609ce": "Để sau",
   "6bc5ae9f": "Ẩn mũi tên lối tắt",
   "b0aaa508": "Mũi tên nhỏ ở góc biểu tượng lối tắt không được vẽ, trong thư mục và trên màn hình",
-@@ -3547,26 +3547,26 @@
+@@ -3547,26 +3547,28 @@
   "6b268bb7": "Hãy đưa một đĩa hoặc thẻ nhớ vào",
   "628f8dae": "Chụp vùng màn hình",
   "4085750d": "hypersnip chụp các vùng màn hình",
@@ -105915,11 +106096,15 @@ index 7909cb58..6697e059 100644
 - "ee713f98": "rustyfiles sẽ trở thành shell của Windows khi bạn đăng xuất rồi đăng nhập lại. Hãy lưu công việc đang mở trước.",
 + "ee713f98": "Qomra sẽ trở thành shell của Windows khi bạn đăng xuất rồi đăng nhập lại. Hãy lưu công việc đang mở trước.",
   "bbecf93b": "Đổi tên mục mới ngay",
-  "11bab896": "Sau khi tạo tệp hoặc thư mục mới, tên của nó được mở để sửa ngay với tên đã được chọn sẵn. Tắt: mục mới chỉ được chọn."
- }
+- "11bab896": "Sau khi tạo tệp hoặc thư mục mới, tên của nó được mở để sửa ngay với tên đã được chọn sẵn. Tắt: mục mới chỉ được chọn."
+-}
 \ No newline at end of file
++ "11bab896": "Sau khi tạo tệp hoặc thư mục mới, tên của nó được mở để sửa ngay với tên đã được chọn sẵn. Tắt: mục mới chỉ được chọn.",
++ "f5721e94": "Đóng các chương trình",
++ "36eb814a": "Buộc đóng"
++}
 diff --git a/crates/rf-app/locales/zh-Hans.json b/crates/rf-app/locales/zh-Hans.json
-index 79ef903b..e10eff0e 100644
+index 79ef903b..0dabcce5 100644
 --- a/crates/rf-app/locales/zh-Hans.json
 +++ b/crates/rf-app/locales/zh-Hans.json
 @@ -189,8 +189,8 @@
@@ -106728,7 +106913,7 @@ index 79ef903b..e10eff0e 100644
   "2c2609ce": "暂不",
   "6bc5ae9f": "隐藏快捷方式箭头",
   "b0aaa508": "在文件夹和桌面上，快捷方式图标角落的小箭头不再绘制",
-@@ -3547,26 +3547,26 @@
+@@ -3547,26 +3547,28 @@
   "6b268bb7": "插入光盘或存储卡",
   "628f8dae": "截图",
   "4085750d": "hypersnip 负责屏幕截图",
@@ -106760,11 +106945,15 @@ index 79ef903b..e10eff0e 100644
 - "ee713f98": "注销后重新登录，rustyfiles 将成为 Windows 外壳程序。请先保存您正在进行的工作。",
 + "ee713f98": "注销后重新登录，Qomra 将成为 Windows 外壳程序。请先保存您正在进行的工作。",
   "bbecf93b": "立即重命名新项目",
-  "11bab896": "创建新文件或文件夹后，立即进入名称编辑状态，并选中名称。关闭时，新项目仅被选中。"
- }
+- "11bab896": "创建新文件或文件夹后，立即进入名称编辑状态，并选中名称。关闭时，新项目仅被选中。"
+-}
 \ No newline at end of file
++ "11bab896": "创建新文件或文件夹后，立即进入名称编辑状态，并选中名称。关闭时，新项目仅被选中。",
++ "f5721e94": "关闭程序",
++ "36eb814a": "强制关闭"
++}
 diff --git a/crates/rf-app/locales/zh-Hant.json b/crates/rf-app/locales/zh-Hant.json
-index 0c88aac6..2080b2b1 100644
+index 0c88aac6..6ce12406 100644
 --- a/crates/rf-app/locales/zh-Hant.json
 +++ b/crates/rf-app/locales/zh-Hant.json
 @@ -189,8 +189,8 @@
@@ -107573,7 +107762,7 @@ index 0c88aac6..2080b2b1 100644
   "2c2609ce": "暫不",
   "6bc5ae9f": "隱藏捷徑箭頭",
   "b0aaa508": "在資料夾和桌面上，捷徑圖示角落的小箭頭不再顯示",
-@@ -3547,26 +3547,26 @@
+@@ -3547,26 +3547,28 @@
   "6b268bb7": "請插入光碟或記憶卡",
   "628f8dae": "截取畫面",
   "4085750d": "hypersnip 接管螢幕截圖",
@@ -107605,9 +107794,13 @@ index 0c88aac6..2080b2b1 100644
 - "ee713f98": "重新登入後，rustyfiles 將成為 Windows 殼層。請先儲存您開啟中的工作。",
 + "ee713f98": "重新登入後，Qomra 將成為 Windows 殼層。請先儲存您開啟中的工作。",
   "bbecf93b": "立即重新命名新項目",
-  "11bab896": "建立新檔案或資料夾後，立即開啟其名稱供編輯，並選取名稱。關閉時，新項目只會被選取。"
- }
+- "11bab896": "建立新檔案或資料夾後，立即開啟其名稱供編輯，並選取名稱。關閉時，新項目只會被選取。"
+-}
 \ No newline at end of file
++ "11bab896": "建立新檔案或資料夾後，立即開啟其名稱供編輯，並選取名稱。關閉時，新項目只會被選取。",
++ "f5721e94": "關閉程式",
++ "36eb814a": "強制關閉"
++}
 diff --git a/crates/rf-app/rustyfiles.rc b/crates/rf-app/rustyfiles.rc
 index 68056313..afeec461 100644
 --- a/crates/rf-app/rustyfiles.rc
@@ -108463,7 +108656,7 @@ index d0632c2b..af80da59 100644
              if let Some(path) = picked
                  && let Err(e) = std::fs::write(&path, html)
 diff --git a/crates/rf-app/src/ctx_menu.rs b/crates/rf-app/src/ctx_menu.rs
-index 78f2a733..4fd74b3a 100644
+index 78f2a733..50a52922 100644
 --- a/crates/rf-app/src/ctx_menu.rs
 +++ b/crates/rf-app/src/ctx_menu.rs
 @@ -333,6 +333,7 @@ impl FolderView {
@@ -108488,22 +108681,25 @@ index 78f2a733..4fd74b3a 100644
                  // (inalterm as the terminal: Windows Terminal's packaged "Open in Terminal" goes; our row, named inalterm, stays)
                  let mut packaged = packaged;
                  if rf_win::shell::is_inalterm_selected() {
-@@ -622,6 +630,14 @@ impl FolderView {
-             // which programs hold these open (the reason a delete or a move says another program uses a file)
-             let held = items.to_vec();
-             v.push(Item::action(t!("Kullanan programlar"), icon(L::Lock), act(me, move |v, w, cx| v.show_lockers(held.clone(), w, cx))));
-+            // the page that frees one: it asks the program to close, and more
-+            if let [one] = items
-+                && !rf_win::ftp::is_remote(one)
-+                && qamra_clean::paths::WinPath::of(one).is_ok()
-+            {
-+                let one = one.clone();
-+                v.push(Item::action(rf_core::qamra::tr("فك القفل", "Unlock"), icon(L::LockOpen), act(me, move |_, _, cx| crate::qamra::unlock_for(one.clone(), cx))));
-+            }
-             // past the Recycle Bin, as Shift+Delete (issue 458: it was only the shortcut)
-             v.push(Item::action(t!("Kalıcı olarak sil"), icon(L::TrashOff), act(me, |v, w, cx| v.delete_selected(true, w, cx))).hint(crate::keymap_editor::menu_keys("Shift+Del", cx)));
+@@ -614,6 +622,17 @@ impl FolderView {
+             }
+             v.push(row);
          }
-@@ -947,13 +963,22 @@ impl FolderView {
++        // the page that frees a file or a folder: it asks the program that holds it to close, and more. Always shown (owner): it is
++        // looked for at the moment something is stuck, not known to be behind Shift
++        if !in_archive
++            && let [one] = items
++            && one.parent().is_some()
++            && !rf_win::ftp::is_remote(one)
++            && qamra_clean::paths::WinPath::of(one).is_ok()
++        {
++            let one = one.clone();
++            v.push(Item::action(rf_core::qamra::tr("فك القفل", "Unlock"), icon(L::LockOpen), act(me, move |_, _, cx| crate::qamra::unlock_for(one.clone(), cx))));
++        }
+         // The commands seldom needed come with Shift held (Shift+right-click, Shift+F10), as Explorer's extended commands do, or always
+         // with Settings › General › "Always show every command" (the full menus are long).
+         let full = shift_down() || cx.global::<crate::settings::Settings>().menu_show_all;
+@@ -947,13 +966,22 @@ impl FolderView {
              items: Sub::Pending { key: "more", fallback: None },
              click: None,
          });
@@ -108527,7 +108723,7 @@ index 78f2a733..4fd74b3a 100644
          if in_archive {
              // (Windows' share sheet needs real files)
              quick.retain(|q| q.icon != L::Share2);
-@@ -2902,6 +2927,13 @@ mod send_to_tests {
+@@ -2902,6 +2930,13 @@ mod send_to_tests {
      }
  }
  
@@ -109152,6 +109348,20 @@ index 43d7daa2..323b3691 100644
      // Arabic, Hebrew and Persian read from the right: every window is laid out mirrored (rf-gpui's `set_layout_rtl`), but for the
      // Dock's islands, which keep theirs (`Window::keep_left_to_right`). The windows are drawn again by the settings change.
      gpui_kit::set_layout_rtl(lang.resolve().is_rtl());
+diff --git a/crates/rf-app/src/i18n_en.rs b/crates/rf-app/src/i18n_en.rs
+index 8f73c2c9..e53336d5 100644
+--- a/crates/rf-app/src/i18n_en.rs
++++ b/crates/rf-app/src/i18n_en.rs
+@@ -2289,6 +2289,9 @@ pub const EN: &[(&str, &str)] = &[
+     ("Programları kapat", "Close the programs"),
+     ("Zorla kapat", "Force close"),
+     ("Kullanan programlar", "Programs using it"),
++    // (the "in use" window: closing the programs carries on with the rename, move or delete by itself)
++    ("Programları kapat ve sürdür", "Close the programs and continue"),
++    ("Zorla kapat ve sürdür", "Force close and continue"),
+     ("Kullanımdaki dosyalar", "Files in use"),
+     ("Kullanımdaki dosyalar ve programlar", "Files and programs in use"),
+     ("Windows yalnızca klasörün kullanımda olduğunu bildiriyor; tam olarak hangi öğenin engellediği belirlenemedi.", "Windows only reports that the folder is in use; the exact item could not be identified."),
 diff --git a/crates/rf-app/src/icon_theme.rs b/crates/rf-app/src/icon_theme.rs
 index 805e5a88..8cf5871b 100644
 --- a/crates/rf-app/src/icon_theme.rs
@@ -110740,6 +110950,19 @@ index 3d58a7ee..2035fbe9 100644
      pub static ON: AtomicBool = AtomicBool::new(false);
      pub static WOULD_HELP: AtomicBool = AtomicBool::new(false);
      pub static OUTDATED: AtomicBool = AtomicBool::new(false);
+diff --git a/crates/rf-app/src/ops.rs b/crates/rf-app/src/ops.rs
+index 268395e1..31d8bd10 100644
+--- a/crates/rf-app/src/ops.rs
++++ b/crates/rf-app/src/ops.rs
+@@ -103,7 +103,7 @@ pub(crate) async fn settle_in_use(paths: Vec<PathBuf>, why: &'static str, skip:
+         let msg = in_use_message(why, &holdings, single_file_target(&paths, &holdings));
+         let mut labels: Vec<(SharedString, Kind)> = vec![(t!("Yeniden dene").into(), Kind::Primary)];
+         let close_ix = (!closable.is_empty()).then(|| {
+-            labels.push(if force { (t!("Zorla kapat").into(), Kind::Danger) } else { (t!("Programları kapat").into(), Kind::Normal) });
++            labels.push(if force { (t!("Zorla kapat ve sürdür").into(), Kind::Danger) } else { (t!("Programları kapat ve sürdür").into(), Kind::Normal) });
+             labels.len() - 1
+         });
+         // A delete or a move has done everything else before it asks: leaving these is a skip, not a cancel (a Discord report). A
 diff --git a/crates/rf-app/src/picker.rs b/crates/rf-app/src/picker.rs
 index 2ddedf77..d9a748e3 100644
 --- a/crates/rf-app/src/picker.rs
