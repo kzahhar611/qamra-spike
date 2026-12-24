@@ -107889,7 +107889,7 @@ index e7d39b87..df1e9ebd 100644
  /// Whether the helper's task is there for this user.
  pub static ON: AtomicBool = AtomicBool::new(false);
 diff --git a/crates/rf-app/src/app_icon.rs b/crates/rf-app/src/app_icon.rs
-index 48185286..a43f1796 100644
+index 48185286..fdc7432d 100644
 --- a/crates/rf-app/src/app_icon.rs
 +++ b/crates/rf-app/src/app_icon.rs
 @@ -1,7 +1,12 @@
@@ -107906,7 +107906,7 @@ index 48185286..a43f1796 100644
  use crate::t;
  
  /// The Choose… button: a file dialog for an icon, then [`set`].
-@@ -20,29 +25,163 @@ pub fn pick(window: &mut Window, cx: &mut App) {
+@@ -20,29 +25,164 @@ pub fn pick(window: &mut Window, cx: &mut App) {
      .detach();
  }
  
@@ -108053,7 +108053,8 @@ index 48185286..a43f1796 100644
 +
 +#[cfg(test)]
 +mod tests {
-+    use super::*;
++    // (not `super::*`: it brings in the interface library's own `test`)
++    use super::{IconThemePref, Settings, folder_of, from, ico};
 +
 +    #[test]
 +    fn the_icon_file_holds_every_size_where_it_says() {
