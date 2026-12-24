@@ -5527,6 +5527,8 @@ impl Workspace {
         self.editing_address = true;
         self.address_edit_loc = Some(loc);
         self.address.update(cx, |s, cx| {
+            // (the box was made with the window: the interface may speak another language since)
+            s.set_placeholder(t!("Yol girin"), window, cx);
             s.set_value(text, window, cx);
             s.focus(window, cx);
             s.select_all(window, cx);

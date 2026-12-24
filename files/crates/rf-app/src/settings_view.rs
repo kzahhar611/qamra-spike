@@ -3314,7 +3314,7 @@ fn slider_key(value: u8, key: &str, shift: bool) -> Option<u8> {
 }
 
 /// [`slider_key`] for a slider over the positions 0..=`max` whose big step (Shift, Page Up / Down) is `big`.
-fn slider_key_in(value: u8, key: &str, shift: bool, max: u8, big: u8) -> Option<u8> {
+pub(crate) fn slider_key_in(value: u8, key: &str, shift: bool, max: u8, big: u8) -> Option<u8> {
     let step = if shift { big } else { 1 };
     let v = value.min(max);
     Some(match key {

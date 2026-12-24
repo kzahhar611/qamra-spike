@@ -101,10 +101,29 @@ fn render(v: &Entity<FolderView>, owner: AnyWindowHandle, dual: Rc<Cell<bool>>, 
                 }),
         );
     }
+    // (the slider has the keyboard after a click on it, as the ones in Settings: the arrows, Home, End and Page Up / Down)
+    let focus = crate::settings_view::hg_focus(cx, SIZE_SLIDER_ID);
+    let (f_down, w_key) = (focus.clone(), weak.clone());
     let slider = div()
+        .id("lt-size")
+        .key_context(crate::actions::SLIDER_CTX)
         .relative()
         .mx_4()
         .h(px(24.))
+        .rounded(px(12.))
+        .when(enabled, |d| {
+            d.track_focus(&focus)
+                .focus(|s| s.shadow(vec![BoxShadow { color: p.accent, offset: point(px(0.), px(0.)), blur_radius: px(0.), spread_radius: px(1.), inset: false }]))
+                .on_mouse_down(MouseButton::Left, move |_, window, cx| window.focus(&f_down, cx))
+                .capture_key_down(move |ev: &KeyDownEvent, window, cx| {
+                    let k = &ev.keystroke;
+                    if let Some(n) = crate::settings_view::slider_key_in(cur as u8, crate::liquid::slider_arrow(k.key.as_str()), k.modifiers.shift, stop_value(max_stop), 2) {
+                        let _ = w_key.update(cx, |v, cx| v.set_layout_size(n, cx));
+                        window.refresh();
+                        cx.stop_propagation();
+                    }
+                })
+        })
         .child(
             // track, filled up to the knob
             div()
@@ -281,6 +300,8 @@ fn render(v: &Entity<FolderView>, owner: AnyWindowHandle, dual: Rc<Cell<bool>>, 
 
 const SLIDER_TRACK_W: f32 = WIDTH - 32.;
 const KNOB_D: f32 = 18.;
+/// Its place among the sliders' focus handles (`settings_view::hg_focus`; the others are 0..=7).
+const SIZE_SLIDER_ID: usize = 8;
 const KNOB_R: f32 = KNOB_D / 2.;
 const MIN_ICON_SIZE: f32 = 12.;
 const MAX_ICON_SIZE: f32 = 20.;

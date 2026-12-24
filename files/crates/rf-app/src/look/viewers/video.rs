@@ -875,8 +875,15 @@ impl MediaView {
         let playing = playing || self.scrub_resume;
         let fg: Hsla = if light_text { white().into() } else { rgb(0x1a1a1a).into() };
         let track: Hsla = if light_text { hsla(0., 0., 1., 0.3) } else { hsla(0., 0., 0., 0.2) };
-        // (the app's accent, as in the music view: DirectLook's own theme colour is a neutral grey, near black on this strip)
-        let accent = crate::theme::Palette::for_window(window).accent;
+        // (the app's accent, as in the music view: DirectLook's own theme colour is a neutral grey, near black on this strip. On the
+        // dark strip over a picture it is the dark theme's accent, also while the app is light: the light one is made for paper)
+        let accent = if light_text {
+            let mut dark = crate::theme::Palette::dark();
+            crate::themes::apply(&mut dark);
+            dark.accent
+        } else {
+            crate::theme::Palette::for_window(window).accent
+        };
         let bar = self.bar.clone();
         let btn = |id: &'static str, icon: L, active: bool| {
             div()

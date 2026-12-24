@@ -6147,6 +6147,12 @@ impl FolderView {
         if self.list_rows > 0 { self.list_rows as isize } else { 1 }
     }
 
+    /// The step of the Right arrow in the grid (Left is the other way): right to left the next item stands to the left. The List
+    /// filled column by column places its columns from the left in either direction, so it keeps the arrows as they are.
+    fn right_step(&self) -> isize {
+        step_to_the_right(self.side_step(), self.list_rows > 0, gpui_kit::layout_rtl())
+    }
+
     /// Whether the folder shows the List layout filled column by column (Settings: `list_columns_first`; issue 170: "an optional
     /// Explorer-style List view that fills each column from top to bottom before starting the next column to the right").
     fn column_list(&self, cx: &App) -> bool {
@@ -12443,6 +12449,26 @@ enum HomeMove {
     PageDown,
 }
 
+/// How far the Right arrow goes in the grid: `side` items on, or back when the tiles run right to left. `by_column`: the List filled
+/// column by column, whose columns always start at the left.
+fn step_to_the_right(side: isize, by_column: bool, rtl: bool) -> isize {
+    if rtl && !by_column { -side } else { side }
+}
+
+#[cfg(test)]
+mod right_arrow_tests {
+    use core::prelude::v1::test;
+
+    #[test]
+    fn the_right_arrow_goes_to_the_item_on_the_right() {
+        assert_eq!(super::step_to_the_right(1, false, false), 1);
+        assert_eq!(super::step_to_the_right(1, false, true), -1);
+        // (a column of 12 rows)
+        assert_eq!(super::step_to_the_right(12, true, false), 12);
+        assert_eq!(super::step_to_the_right(12, true, true), 12);
+    }
+}
+
 /// Where Home, End, Page Up and Page Down go on Home, and the arrows (`home_step`): the first tile; the last; a page of `rows` rows up
 /// or down, by the same rule as the arrow key (the column kept where the row has it), stopping on the last or first row.
 fn home_jump(groups: &[(usize, usize)], at: Option<(usize, usize)>, step: HomeMove, rows: usize) -> Option<(usize, usize)> {
@@ -13822,9 +13848,9 @@ impl Render for FolderView {
                 match this.view_mode {
                 _ if this.renaming.is_some() => {}
                 _ if matches!(this.location(), Location::Home) => {
-                    this.home_arrow(HomeMove::Left, cx);
+                    this.home_arrow(if gpui_kit::layout_rtl() { HomeMove::Right } else { HomeMove::Left }, cx);
                 }
-                ViewMode::Grid => this.key_move(-this.side_step(), cx),
+                ViewMode::Grid => this.key_move(-this.right_step(), cx),
                 ViewMode::Columns => this.up(cx),
                 ViewMode::Details => {}
             }
@@ -13837,9 +13863,9 @@ impl Render for FolderView {
                 match this.view_mode {
                 _ if this.renaming.is_some() => {}
                 _ if matches!(this.location(), Location::Home) => {
-                    this.home_arrow(HomeMove::Right, cx);
+                    this.home_arrow(if gpui_kit::layout_rtl() { HomeMove::Left } else { HomeMove::Right }, cx);
                 }
-                ViewMode::Grid => this.key_move(this.side_step(), cx),
+                ViewMode::Grid => this.key_move(this.right_step(), cx),
                 ViewMode::Columns => {
                     if let Some(ei) = this.cursor_entry().filter(|&ei| this.entries[ei as usize].is_dir()) {
                         this.open_entry(ei, cx);
@@ -13851,13 +13877,13 @@ impl Render for FolderView {
             .on_action(cx.listener(|this, _: &ExtendLeft, _, cx| {
                 if this.bin_key_move(-1, true, cx) {
                 } else if this.renaming.is_none() && this.view_mode == ViewMode::Grid {
-                    this.move_cursor(-this.side_step(), true, cx);
+                    this.move_cursor(-this.right_step(), true, cx);
                 }
             }))
             .on_action(cx.listener(|this, _: &ExtendRight, _, cx| {
                 if this.bin_key_move(1, true, cx) {
                 } else if this.renaming.is_none() && this.view_mode == ViewMode::Grid {
-                    this.move_cursor(this.side_step(), true, cx);
+                    this.move_cursor(this.right_step(), true, cx);
                 }
             }))
             .on_action(cx.listener(|this, _: &PageDown, _, cx| {

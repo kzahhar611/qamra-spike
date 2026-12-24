@@ -2,3 +2,4 @@ language = "ar"
 theme = "light"
 theme_folder = "qamra"
 backdrop = "solid"
+tab_focus_cycle = true
