@@ -10,12 +10,15 @@ use crate::theme::Brand;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Pack {
+    Qomra,
     Pharaonic,
     Business,
     Kids,
+    Simple,
+    Solid,
 }
 
-pub const ALL: [Pack; 3] = [Pack::Pharaonic, Pack::Business, Pack::Kids];
+pub const ALL: [Pack; 6] = [Pack::Qomra, Pack::Pharaonic, Pack::Business, Pack::Kids, Pack::Simple, Pack::Solid];
 
 /// A picture: its place in the pack and its SVG.
 type Art = (&'static str, &'static str);
@@ -39,6 +42,9 @@ macro_rules! pack {
 const PHARAONIC: &[Art] = pack!("pharaoh");
 const BUSINESS: &[Art] = pack!("business");
 const KIDS: &[Art] = pack!("kids");
+const QOMRA: &[Art] = pack!("qomra");
+const SIMPLE: &[Art] = pack!("simple");
+const SOLID: &[Art] = pack!("solid");
 const INDEX: &str = include_str!("../assets/icons/business/index.theme");
 
 /// The files window asks for an archive by its own kind and knows no wider name for it: each gets the pack's box.
@@ -54,6 +60,9 @@ impl Pack {
             Pack::Pharaonic => "Qomra Pharaonic",
             Pack::Business => "Qomra Business",
             Pack::Kids => "Qomra Kids",
+            Pack::Qomra => "Qomra",
+            Pack::Simple => "Qomra Simple",
+            Pack::Solid => "Qomra 3D",
         }
     }
 
@@ -66,6 +75,9 @@ impl Pack {
             Pack::Pharaonic => PHARAONIC,
             Pack::Business => BUSINESS,
             Pack::Kids => KIDS,
+            Pack::Qomra => QOMRA,
+            Pack::Simple => SIMPLE,
+            Pack::Solid => SOLID,
         }
     }
 

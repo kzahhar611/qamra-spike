@@ -234,6 +234,9 @@ fn pack_name(p: Pack) -> &'static str {
         Pack::Pharaonic => tr("فرعونية", "Pharaonic"),
         Pack::Business => tr("أعمال", "Business"),
         Pack::Kids => tr("أطفال", "Kids"),
+        Pack::Qomra => tr("قمرة", "Qomra"),
+        Pack::Simple => tr("بسيطة", "Simple"),
+        Pack::Solid => tr("ملونة 3D", "Colour 3D"),
     }
 }
 
@@ -242,6 +245,9 @@ fn pack_about(p: Pack) -> &'static str {
         Pack::Pharaonic => tr("لازورد ودهب", "Lapis and gold"),
         Pack::Business => tr("هادية ومنظمة", "Calm and tidy"),
         Pack::Kids => tr("كل ملف شخصية", "Every file is a character"),
+        Pack::Qomra => tr("كهرماني وحبر", "Amber and ink"),
+        Pack::Simple => tr("خطوط بلون واحد", "Lines in one colour"),
+        Pack::Solid => tr("مجسمة وألوانها زاهية", "Solid shapes, bright colours"),
     }
 }
 
@@ -250,6 +256,9 @@ fn pack_preview(p: Pack) -> &'static str {
         Pack::Pharaonic => tr("معاينة الحزمة الفرعونية", "Pharaonic pack preview"),
         Pack::Business => tr("معاينة حزمة الأعمال", "Business pack preview"),
         Pack::Kids => tr("معاينة حزمة الأطفال", "Kids pack preview"),
+        Pack::Qomra => tr("معاينة حزمة قمرة", "Qomra pack preview"),
+        Pack::Simple => tr("معاينة الحزمة البسيطة", "Simple pack preview"),
+        Pack::Solid => tr("معاينة الحزمة الملونة", "Colour 3D pack preview"),
     }
 }
 
@@ -258,6 +267,9 @@ fn pack_applied(p: Pack) -> &'static str {
         Pack::Pharaonic => tr("الحزمة الفرعونية اتطبقت", "Pharaonic pack applied"),
         Pack::Business => tr("حزمة الأعمال اتطبقت", "Business pack applied"),
         Pack::Kids => tr("حزمة الأطفال اتطبقت", "Kids pack applied"),
+        Pack::Qomra => tr("حزمة قمرة اتطبقت", "Qomra pack applied"),
+        Pack::Simple => tr("الحزمة البسيطة اتطبقت", "Simple pack applied"),
+        Pack::Solid => tr("الحزمة الملونة اتطبقت", "Colour 3D pack applied"),
     }
 }
 
@@ -628,10 +640,10 @@ impl LookView {
 
     // -------------------------------------------------------- the gallery
 
-    /// A card of the gallery. `soon`: not in this version, and it says so.
+    /// A card of the gallery.
     #[allow(clippy::too_many_arguments)]
-    fn choice_card(&self, id: &'static str, name: &'static str, about: &'static str, art: Option<AnyElement>, on: bool, soon: bool, p: &Palette, cx: &mut Context<Self>, run: impl Fn(&mut Self, &mut Window, &mut Context<Self>) + 'static) -> AnyElement {
-        let free = !soon && !self.busy;
+    fn choice_card(&self, id: &'static str, name: &'static str, about: &'static str, art: Option<AnyElement>, on: bool, p: &Palette, cx: &mut Context<Self>, run: impl Fn(&mut Self, &mut Window, &mut Context<Self>) + 'static) -> AnyElement {
+        let free = !self.busy;
         let radio = div()
             .size(px(18.))
             .flex_shrink_0()
@@ -654,7 +666,6 @@ impl LookView {
             .bg(if on { p.selection } else { p.card_bg })
             .border_1()
             .border_color(if on { p.accent } else { p.border })
-            .when(soon, |d| d.opacity(0.6))
             .when(free, |d| d.cursor_pointer().tab_index(0).hover(|s| s.border_color(p.accent)).on_click(cx.listener(move |v, _, w, cx| run(v, w, cx))))
             .children(art)
             .child(words(name, about, p))
@@ -664,7 +675,6 @@ impl LookView {
 
     fn gallery(&self, p: &Palette, cx: &mut Context<Self>) -> Div {
         let now = self.in_use(cx);
-        let soon = tr("قريب، لسه بنرسمها", "Coming soon, still being drawn");
         let mut cards = h_flex().w_full().flex_wrap().gap_3();
         cards = cards.child(self.choice_card(
             "lk-original",
@@ -672,7 +682,6 @@ impl LookView {
             if self.bare { tr("أيقونات Windows الأصلية", "Original Windows icons") } else { tr("أيقونات Windows وشكل قمرة العادي", "Windows icons and the normal look") },
             None,
             now == InUse::Original,
-            false,
             p,
             cx,
             move |v, w, cx| {
@@ -681,16 +690,17 @@ impl LookView {
                 }
             },
         ));
-        let later = [("lk-qamra", tr("قمرة", "Qomra")), ("lk-simple", tr("بسيطة", "Simple")), ("lk-3d", tr("ملونة 3D", "Colour 3D"))]
-            .map(|(id, name)| self.choice_card(id, name, soon, None, false, true, p, cx, |_, _, _| {}));
         for which in pack::ALL {
             let art = self.small.get(which.folder()).map(|i| img_of(i, 36.));
             let id = match which {
                 Pack::Pharaonic => "lk-pharaonic",
                 Pack::Business => "lk-business",
                 Pack::Kids => "lk-kids",
+                Pack::Qomra => "lk-qamra",
+                Pack::Simple => "lk-simple",
+                Pack::Solid => "lk-3d",
             };
-            cards = cards.child(self.choice_card(id, pack_name(which), pack_about(which), art, now == InUse::Pack(which), false, p, cx, move |v, w, cx| v.preview(which, w, cx)));
+            cards = cards.child(self.choice_card(id, pack_name(which), pack_about(which), art, now == InUse::Pack(which), p, cx, move |v, w, cx| v.preview(which, w, cx)));
         }
         let has = self.choice.company.is_some();
         cards = cards.child(self.choice_card(
@@ -699,13 +709,10 @@ impl LookView {
             tr("لوجو أو ألوان أو مستند", "Logo, colours or document"),
             Some(Icon::new(L::Building2).size(px(28.)).text_color(p.text_secondary).into_any_element()),
             now == InUse::Company,
-            false,
             p,
             cx,
             move |v, _, cx| v.go(if has { Part::Saved } else { Part::Give }, cx),
         ));
-        // (what can be chosen now comes first)
-        cards = cards.children(later);
         let link = button("lk-more", tr("اللغة والألوان والحركة", "Language, mode and motion"), Look::Link, true, p).on_click(|_, _, cx| {
             crate::settings_view::open_page(crate::settings_view::Page::Appearance, cx);
             crate::workspace::show_settings(cx);
