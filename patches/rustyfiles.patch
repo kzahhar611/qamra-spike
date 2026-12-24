@@ -109199,7 +109199,7 @@ index ef3880e3..a65dfcd3 100644
                      }
                      x = x.max(ax + EDGE);
 diff --git a/crates/rf-app/src/folder_view.rs b/crates/rf-app/src/folder_view.rs
-index 21d08b8e..896556ee 100644
+index 21d08b8e..de0e54d8 100644
 --- a/crates/rf-app/src/folder_view.rs
 +++ b/crates/rf-app/src/folder_view.rs
 @@ -1470,6 +1470,8 @@ enum Msg {
@@ -109270,15 +109270,6 @@ index 21d08b8e..896556ee 100644
              Location::Path(p) if rf_win::network::server_root(p).is_some() => L::Server,
              // the archive itself or a folder inside it (name check only: no disk access here, not even for a `.001` name)
              Location::Path(p) if crate::archive_view::is_browsable_path_by_name(p) => L::FileArchive,
-@@ -3012,7 +3024,7 @@ impl FolderView {
-                     ), self.part_frac(ei))).when_some(self.path_of(ei).and_then(|p| crate::tags::first_color(&p, cx)), |d, c| d.child(crate::tags::corner_dot(c, p.card_bg))))
-                     .child(name_el)
-                     .children(compare_marks.as_ref().and_then(|m| self.compare_mark_of(m, ei)).map(|m| compare::badge(m, vi)))
--                    .when(is_dir, |d| d.child(Icon::new(L::ChevronRight).size(px(12.)).text_color(p.text_tertiary)))
-+                    .when(is_dir, |d| d.child(Icon::new(crate::qamra::onward_chevron()).size(px(12.)).text_color(p.text_tertiary)))
-                     .on_mouse_down(
-                         MouseButton::Left,
-                         cx.listener(move |this, ev: &MouseDownEvent, window, cx| this.on_row_mouse_down(vi, ev, window, cx)),
 @@ -3840,6 +3852,7 @@ impl FolderView {
              self.shell_title = None;
              self.shell_trail.clear();
@@ -109405,39 +109396,7 @@ index 21d08b8e..896556ee 100644
                  // A server that does not answer has not become an empty folder: the hard load says what is wrong, or asks for the
                  // password, as it did when a paste read the folder again itself (issue 3412).
                  Msg::Done(Err(_)) if self.location().path().is_some_and(|p| rf_win::ftp::is_remote(p)) => {
-@@ -4969,7 +5027,7 @@ impl FolderView {
-                 cx.stop_propagation();
-                 this.toggle_group(key.as_ref(), cx);
-             }))
--            .child(Icon::new(if folded { L::ChevronRight } else { L::ChevronDown }).size(px(12.)))
-+            .child(Icon::new(if folded { crate::qamra::onward_chevron() } else { L::ChevronDown }).size(px(12.)))
-     }
- 
-     /// Only the arrow folds the group (issue 2353).
-@@ -6089,6 +6147,12 @@ impl FolderView {
-         if self.list_rows > 0 { self.list_rows as isize } else { 1 }
-     }
- 
-+    /// The step of the Right arrow in the grid (Left is the other way): right to left the next item stands to the left. The List
-+    /// filled column by column places its columns from the left in either direction, so it keeps the arrows as they are.
-+    fn right_step(&self) -> isize {
-+        step_to_the_right(self.side_step(), self.list_rows > 0, gpui_kit::layout_rtl())
-+    }
-+
-     /// Whether the folder shows the List layout filled column by column (Settings: `list_columns_first`; issue 170: "an optional
-     /// Explorer-style List view that fills each column from top to bottom before starting the next column to the right").
-     fn column_list(&self, cx: &App) -> bool {
-@@ -6933,6 +6997,9 @@ impl FolderView {
-                     h_flex()
-                         .flex_1()
-                         .min_w_0()
-+                        // (a name that is split reads from the left, also in a right-to-left window, which would put the extension before
-+                        // it: turned back, and kept at the icon's side)
-+                        .when(!ext.is_empty() && gpui_kit::layout_rtl(), |d| d.flex_row_reverse().justify_end())
-                         .text_size(list_text)
-                         .whitespace_nowrap()
-                         .when(dim, |d| d.opacity(0.6))
-@@ -8018,7 +8085,7 @@ impl FolderView {
+@@ -8018,7 +8076,7 @@ impl FolderView {
          // Settings → "tc_keys", Total Commander's keys: Space marks or unmarks the item under the cursor (it stays), * marks all or
          // none, F3 is the preview (Space's, upstream). The list has the keyboard here, so a text box never gets these; a name being
          // typed ahead keeps its Space.
@@ -109446,7 +109405,7 @@ index 21d08b8e..896556ee 100644
          if tc_list && self.renaming.is_none() && !m.control && !m.alt && !m.platform {
              let typing = !self.typeahead.0.is_empty() && now.duration_since(self.typeahead.1) <= std::time::Duration::from_millis(900);
              let star = ev.keystroke.key_char.as_deref() == Some("*");
-@@ -8181,6 +8248,25 @@ impl FolderView {
+@@ -8181,6 +8239,25 @@ impl FolderView {
          self.visible.iter().filter(|ei| self.selected.contains(ei)).filter_map(|&ei| self.path_of(ei).map(|p| (p, self.entries[ei as usize].is_dir()))).collect()
      }
  
@@ -109472,7 +109431,7 @@ index 21d08b8e..896556ee 100644
      pub fn item_count(&self) -> usize {
          self.visible.len()
      }
-@@ -8769,7 +8855,7 @@ impl FolderView {
+@@ -8769,7 +8846,7 @@ impl FolderView {
          let handle = match self.location() {
              // (the What's new page scrolls with the same handle: only the shown page's tab draws it)
              Location::Settings | Location::WhatsNew => self.settings_scroll.clone(),
@@ -109481,7 +109440,7 @@ index 21d08b8e..896556ee 100644
              _ if self.view_mode == ViewMode::Columns => return,
              _ => self.scroll.0.borrow().base_handle.clone(),
          };
-@@ -10439,6 +10525,9 @@ impl FolderView {
+@@ -10439,6 +10516,9 @@ impl FolderView {
                              Self::name_target(d, vi, ei, true, hover_select, hand, cx)
                          } else { d.into_any_element() }))
                          .child(name_el)
@@ -109491,7 +109450,7 @@ index 21d08b8e..896556ee 100644
                          // encrypted: an archive member that needs a password, or an EFS file
                          .children((e.attrs & rf_core::attrs::ENCRYPTED != 0).then(|| Icon::new(L::Lock).size(px(12.)).flex_shrink_0().text_color(p.text_secondary)))
                          .children(tag_dots)
-@@ -10533,7 +10622,11 @@ impl FolderView {
+@@ -10533,7 +10613,11 @@ impl FolderView {
                          .overflow_hidden()
                          .text_ellipsis()
                          .child(Self::held_text(
@@ -109504,7 +109463,7 @@ index 21d08b8e..896556ee 100644
                              cx,
                          ))
                          .into_any_element(),
-@@ -10631,8 +10724,13 @@ impl FolderView {
+@@ -10631,8 +10715,13 @@ impl FolderView {
              empty_state(p, L::LoaderCircle, text, "").into_any_element()
          } else if shown == 0 && !self.loading {
              // (a search that found nothing is no empty folder)
@@ -109518,43 +109477,7 @@ index 21d08b8e..896556ee 100644
          } else if self.view_mode == ViewMode::Columns {
              self.render_columns(p, cx)
          } else if self.column_list(cx) {
-@@ -12354,6 +12452,26 @@ enum HomeMove {
-     PageDown,
- }
- 
-+/// How far the Right arrow goes in the grid: `side` items on, or back when the tiles run right to left. `by_column`: the List filled
-+/// column by column, whose columns always start at the left.
-+fn step_to_the_right(side: isize, by_column: bool, rtl: bool) -> isize {
-+    if rtl && !by_column { -side } else { side }
-+}
-+
-+#[cfg(test)]
-+mod right_arrow_tests {
-+    use core::prelude::v1::test;
-+
-+    #[test]
-+    fn the_right_arrow_goes_to_the_item_on_the_right() {
-+        assert_eq!(super::step_to_the_right(1, false, false), 1);
-+        assert_eq!(super::step_to_the_right(1, false, true), -1);
-+        // (a column of 12 rows)
-+        assert_eq!(super::step_to_the_right(12, true, false), 12);
-+        assert_eq!(super::step_to_the_right(12, true, true), 12);
-+    }
-+}
-+
- /// Where Home, End, Page Up and Page Down go on Home, and the arrows (`home_step`): the first tile; the last; a page of `rows` rows up
- /// or down, by the same rule as the arrow key (the column kept where the row has it), stopping on the last or first row.
- fn home_jump(groups: &[(usize, usize)], at: Option<(usize, usize)>, step: HomeMove, rows: usize) -> Option<(usize, usize)> {
-@@ -13214,7 +13332,7 @@ fn static_column(
-                                 None => crate::settings::loading_icon(icons::icon_for(cat), px(16.), theme::kind_color(cat, pal.dark), is_dir),
-                             })
-                             .child(div().flex_1().min_w_0().overflow_hidden().text_ellipsis().whitespace_nowrap().child(crate::rtl::display_text(&shown_name(e, ext))))
--                            .when(is_dir, |d| d.child(Icon::new(L::ChevronRight).size(px(12.)).text_color(pal.text_tertiary)))
-+                            .when(is_dir, |d| d.child(Icon::new(crate::qamra::onward_chevron()).size(px(12.)).text_color(pal.text_tertiary)))
-                             // the press is the row's: the list's background under the columns took it as a click on nothing and
-                             // cleared the selection, which took this column away before the button came up, and the click was lost
-                             // (issue 57: "If I click on one of the folders in the second column, it disappears")
-@@ -13435,8 +13553,8 @@ fn empty_state(p: &Palette, icon: L, title: String, sub: &'static str) -> impl I
+@@ -13435,8 +13524,8 @@ fn empty_state(p: &Palette, icon: L, title: String, sub: &'static str) -> impl I
          .justify_center()
          .gap_2()
          .child(Icon::new(icon).size(px(40.)).text_color(p.text_tertiary))
@@ -109565,7 +109488,16 @@ index 21d08b8e..896556ee 100644
  }
  
  /// Inline rename: how far the edit box reaches left and right of the name (its border plus
-@@ -13655,6 +13773,25 @@ impl Render for FolderView {
+@@ -13614,7 +13703,7 @@ impl Render for FolderView {
+         let content = match self.location() {
+             Location::Home => {
+                 let page = self.render_home(&p, window, cx);
+-                self.wrap_nav_anim(page, true)
++                crate::rtl::left_to_right(self.wrap_nav_anim(page, true)).into_any_element()
+             }
+             Location::Settings => {
+                 let page = crate::settings_view::render(&p, window, cx, self.lens_owner, &self.settings_scroll);
+@@ -13655,6 +13744,25 @@ impl Render for FolderView {
                  };
                  self.wrap_nav_anim(div().size_full().child(dv).into_any_element(), true)
              }
@@ -109591,47 +109523,17 @@ index 21d08b8e..896556ee 100644
              Location::WhatsNew => {
                  // (no slide of the tab's content on top: the page enters by itself, a stagger of its parts)
                  crate::whats_new::render(&p, cx, &self.settings_scroll)
-@@ -13714,9 +13851,9 @@ impl Render for FolderView {
-                 match this.view_mode {
-                 _ if this.renaming.is_some() => {}
-                 _ if matches!(this.location(), Location::Home) => {
--                    this.home_arrow(HomeMove::Left, cx);
-+                    this.home_arrow(if gpui_kit::layout_rtl() { HomeMove::Right } else { HomeMove::Left }, cx);
-                 }
--                ViewMode::Grid => this.key_move(-this.side_step(), cx),
-+                ViewMode::Grid => this.key_move(-this.right_step(), cx),
-                 ViewMode::Columns => this.up(cx),
-                 ViewMode::Details => {}
+@@ -13663,7 +13771,8 @@ impl Render for FolderView {
+                 let rv = self.bin_view(cx);
+                 self.wrap_nav_anim(div().size_full().child(rv).into_any_element(), true)
              }
-@@ -13729,9 +13866,9 @@ impl Render for FolderView {
-                 match this.view_mode {
-                 _ if this.renaming.is_some() => {}
-                 _ if matches!(this.location(), Location::Home) => {
--                    this.home_arrow(HomeMove::Right, cx);
-+                    this.home_arrow(if gpui_kit::layout_rtl() { HomeMove::Left } else { HomeMove::Right }, cx);
-                 }
--                ViewMode::Grid => this.key_move(this.side_step(), cx),
-+                ViewMode::Grid => this.key_move(this.right_step(), cx),
-                 ViewMode::Columns => {
-                     if let Some(ei) = this.cursor_entry().filter(|&ei| this.entries[ei as usize].is_dir()) {
-                         this.open_entry(ei, cx);
-@@ -13743,13 +13880,13 @@ impl Render for FolderView {
-             .on_action(cx.listener(|this, _: &ExtendLeft, _, cx| {
-                 if this.bin_key_move(-1, true, cx) {
-                 } else if this.renaming.is_none() && this.view_mode == ViewMode::Grid {
--                    this.move_cursor(-this.side_step(), true, cx);
-+                    this.move_cursor(-this.right_step(), true, cx);
-                 }
-             }))
-             .on_action(cx.listener(|this, _: &ExtendRight, _, cx| {
-                 if this.bin_key_move(1, true, cx) {
-                 } else if this.renaming.is_none() && this.view_mode == ViewMode::Grid {
--                    this.move_cursor(this.side_step(), true, cx);
-+                    this.move_cursor(this.right_step(), true, cx);
-                 }
-             }))
-             .on_action(cx.listener(|this, _: &PageDown, _, cx| {
-@@ -15012,7 +15149,7 @@ mod tagged_hit_tests {
+-            _ => self.render_details(&p, window, cx),
++            // (the files and Home's tiles stay left to right in every language: `rtl::left_to_right`)
++            _ => crate::rtl::left_to_right(self.render_details(&p, window, cx)).into_any_element(),
+         };
+         div()
+             .id("folder-view")
+@@ -15012,7 +15121,7 @@ mod tagged_hit_tests {
  /// Name-index hits to rows: each path is looked up (size, dates, attributes) on 8 threads, 2 000
  /// at a time, and sent in order; paths gone since they were indexed are left out. Returns how
  /// many were sent.
@@ -109640,7 +109542,7 @@ index 21d08b8e..896556ee 100644
      #[cfg(windows)]
      use std::os::windows::fs::MetadataExt;
      let ms = |t: std::io::Result<std::time::SystemTime>| t.ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map_or(0, |d| d.as_millis() as i64);
-@@ -15037,7 +15174,7 @@ fn send_index_hits(paths: &[PathBuf], tx: &mpsc::UnboundedSender<Msg>, cancel: &
+@@ -15037,7 +15146,7 @@ fn send_index_hits(paths: &[PathBuf], tx: &mpsc::UnboundedSender<Msg>, cancel: &
              let handles: Vec<_> = batch.chunks(per).map(|c| s.spawn(move || c.iter().filter_map(row).collect::<Vec<_>>())).collect();
              handles.into_iter().map(|h| h.join().unwrap_or_default()).collect()
          });
@@ -127216,13 +127118,107 @@ index 7a4a7914..26a2950f 100644
              .child(gpui_kit::img(img).size(px(20.)).object_fit(ObjectFit::Contain))
              .into_any_element(),
      )
+diff --git a/crates/rf-app/src/recycle_view.rs b/crates/rf-app/src/recycle_view.rs
+index 1de4ea96..b6bdb797 100644
+--- a/crates/rf-app/src/recycle_view.rs
++++ b/crates/rf-app/src/recycle_view.rs
+@@ -1447,7 +1447,8 @@ impl Render for RecycleView {
+                 // that scrolls only sideways)
+                 let width = self.name_width.unwrap_or(MIN_NAME_WIDTH) + self.location_width + self.deleted_width + self.size_width;
+                 let padding = 2. * (6. + 12.) + 4. * 8. + ROW_PICTURE + if checkboxes { 16. + 8. } else { 0. };
+-                div()
++                // (left to right in every language, as the files list)
++                crate::rtl::left_to_right(div()
+                     .relative()
+                     .flex_1()
+                     .min_h_0()
+@@ -1462,7 +1463,7 @@ impl Render for RecycleView {
+                     .when(cx.global::<crate::settings::Settings>().show_scrollbar, |d| {
+                         let rows = VisibleRows { rows: self.scroll.clone(), visible: self.column_scroll.clone() };
+                         d.child(Scrollbar::vertical(&rows).id("recycle-scrollbar").mode(crate::folder_view::scrollbar_mode()))
+-                    })
++                    }))
+                     .into_any_element()
+             })
+             .children(self.settings.clone())
 diff --git a/crates/rf-app/src/rtl.rs b/crates/rf-app/src/rtl.rs
-index 444ed392..40a7bd00 100644
+index 444ed392..37e8edfc 100644
 --- a/crates/rf-app/src/rtl.rs
 +++ b/crates/rf-app/src/rtl.rs
-@@ -10,6 +10,11 @@ use unicode_bidi::{BidiClass, BidiInfo, Level, bidi_class};
+@@ -9,7 +9,82 @@ use gpui_kit::{
+ use unicode_bidi::{BidiClass, BidiInfo, Level, bidi_class};
  use unicode_segmentation::UnicodeSegmentation;
  
++/// A part of a window that stays left to right while the window is laid out right to left: the files list. In an Arabic interface only
++/// the menus, the bars and the pages turn; an item keeps its icon at the left with the name after it, and the items run from the left.
++///
++/// WHY an element: the toolkit knows one direction for all windows and one for a whole window, and reads it when it places an element
++/// (its prepaint). So the direction is turned off while this part is laid out, placed and drawn, and put back after it. The part's own
++/// box is placed before that, with the window's direction. What it opens on the window's top layer (a menu) is placed after it, and
++/// follows the window.
++pub(crate) fn left_to_right(part: impl IntoElement) -> LeftToRight {
++    LeftToRight(part.into_any_element())
++}
++
++pub(crate) struct LeftToRight(AnyElement);
++
++/// Lays out left to right until it is dropped, also when a panic ends the drawing.
++struct NoMirror(bool);
++
++impl NoMirror {
++    fn new() -> Self {
++        let was = gpui_kit::layout_rtl();
++        if was {
++            gpui_kit::set_layout_rtl(false);
++        }
++        NoMirror(was)
++    }
++}
++
++impl Drop for NoMirror {
++    fn drop(&mut self) {
++        if self.0 {
++            gpui_kit::set_layout_rtl(true);
++        }
++    }
++}
++
++impl IntoElement for LeftToRight {
++    type Element = Self;
++
++    fn into_element(self) -> Self {
++        self
++    }
++}
++
++impl Element for LeftToRight {
++    type RequestLayoutState = ();
++    type PrepaintState = ();
++
++    fn id(&self) -> Option<ElementId> {
++        None
++    }
++
++    fn source_location(&self) -> Option<&'static std::panic::Location<'static>> {
++        None
++    }
++
++    fn request_layout(&mut self, _: Option<&GlobalElementId>, _: Option<&InspectorElementId>, window: &mut Window, cx: &mut App) -> (LayoutId, ()) {
++        let _off = NoMirror::new();
++        (self.0.request_layout(window, cx), ())
++    }
++
++    fn prepaint(&mut self, _: Option<&GlobalElementId>, _: Option<&InspectorElementId>, _: Bounds<Pixels>, _: &mut (), window: &mut Window, cx: &mut App) {
++        let _off = NoMirror::new();
++        self.0.prepaint(window, cx);
++    }
++
++    fn paint(&mut self, _: Option<&GlobalElementId>, _: Option<&InspectorElementId>, _: Bounds<Pixels>, _: &mut (), _: &mut (), window: &mut Window, cx: &mut App) {
++        let _off = NoMirror::new();
++        self.0.paint(window, cx);
++    }
++}
++
  pub fn display_text(text: &str) -> String {
 +    // DirectWrite does not honour the isolate marks: it took the line as left to right and put a Latin extension on the wrong side of
 +    // an Arabic name. Without them the line's own first letter sets its direction (gpui_platform_windows, `direct_write.rs`).
@@ -127232,7 +127228,7 @@ index 444ed392..40a7bd00 100644
      if text.starts_with('\u{2067}') && text.ends_with('\u{2069}') {
          return text.to_owned();
      }
-@@ -112,7 +117,10 @@ pub fn keep_edit_isolate<M: InputModeKind>(state: &Entity<InputBaseState<M>>, wi
+@@ -112,7 +187,10 @@ pub fn keep_edit_isolate<M: InputModeKind>(state: &Entity<InputBaseState<M>>, wi
  
  /// The drive card capacity line with its free word between the two sizes. The line opens with the free size and its Latin unit is the first strong character. A plain line is then laid out left to right and the Arabic free word pulls the number and unit pairs apart. Each pair keeps its own left to right isolate here. The whole line takes a right to left isolate when the free word needs one so it reads in Arabic order. (issue 2588)
  pub fn capacity_line(free: &str, free_word: &str, total: &str) -> String {
