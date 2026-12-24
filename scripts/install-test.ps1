@@ -13,7 +13,8 @@ public static class T {
   [DllImport("shell32.dll")] static extern UIntPtr SHAppBarMessage(uint m, ref D d);
   public static string Bar() { IntPtr h = IntPtr.Zero;
     while ((h = FindWindowEx(IntPtr.Zero, h, "Shell_TrayWnd", null)) != IntPtr.Zero) { uint p; GetWindowThreadProcessId(h, out p);
-      if (System.Diagnostics.Process.GetProcessById((int)p).ProcessName == "explorer") return IsWindowVisible(h) ? "visible" : "hidden"; }
+      // (a window of a process that is just ending is passed over)
+      try { if (System.Diagnostics.Process.GetProcessById((int)p).ProcessName == "explorer") return IsWindowVisible(h) ? "visible" : "hidden"; } catch (System.Exception) { } }
     return "none"; }
   public static bool AutoHide() { var d = new D(); d.cb = Marshal.SizeOf(d); return ((ulong)SHAppBarMessage(4, ref d) & 1) != 0; }
 }
