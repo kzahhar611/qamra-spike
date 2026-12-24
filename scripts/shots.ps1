@@ -100,7 +100,7 @@ foreach ($mode in 'light', 'dark') {
 # every tool, opened from the files window the way a person does, in light and dark: a tab of it (the recorder has its own window)
 function Titles { Get-Process rustyfiles, argus -ErrorAction SilentlyContinue | Out-Null
   $root = [System.Windows.Automation.AutomationElement]::RootElement
-  @($root.FindAll('Children', [System.Windows.Automation.Condition]::TrueCondition) | ForEach-Object { $_.Current.Name } | Where-Object { $_ -match 'قمرة|Qamra' }) -join ' | ' }
+  @($root.FindAll('Children', [System.Windows.Automation.Condition]::TrueCondition) | ForEach-Object { $_.Current.Name } | Where-Object { $_ -match 'قمرة|Qomra' }) -join ' | ' }
 $pages = [ordered]@{ apps = 'البرامج'; cleaning = 'تنظيف المساحة'; unlock = 'فك ملف مقفول'; editor = 'محرر اللقطات'; steps = 'تسجيل الخطوات'; typing = 'تصحيح لغة الكتابة'; look = 'الأيقونات والثيمات' }
 $rows = @{ cleaning = 484; apps = 516; unlock = 580; editor = 644; steps = 677; typing = 708; look = 740 }
 foreach ($mode in 'light', 'dark') {
