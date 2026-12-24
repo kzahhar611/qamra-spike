@@ -108764,7 +108764,7 @@ index 78f2a733..50a52922 100644
      let is_hidden = |it: &ShellItem| !it.verb.is_empty() && HIDDEN_VERBS.contains(&it.verb.to_ascii_lowercase().as_str());
      let has_child_verb = |it: &ShellItem, verb: &str| it.children.iter().any(|c| c.verb.eq_ignore_ascii_case(verb));
 diff --git a/crates/rf-app/src/desktop_page.rs b/crates/rf-app/src/desktop_page.rs
-index 4bea7cf3..c592cdc0 100644
+index 4bea7cf3..319c80db 100644
 --- a/crates/rf-app/src/desktop_page.rs
 +++ b/crates/rf-app/src/desktop_page.rs
 @@ -231,7 +231,7 @@ pub(crate) fn grouped(all: &[Entry]) -> Vec<(Section, Vec<Entry>)> {
@@ -108776,6 +108776,15 @@ index 4bea7cf3..c592cdc0 100644
      let mut out: Vec<AnyElement> = vec![text(intro()), text(parts::desktop_comes_with_the_dock()), text(whose_line()), text(layout_line())];
      for (sec, rows) in grouped(&entries()) {
          out.push(section(p, sec.title()));
+@@ -428,7 +428,7 @@ mod tests {
+     #[test]
+     fn every_text_has_its_english_pair() {
+         while_turkish(|| {
+-            let en: HashSet<&str> = crate::i18n_en::EN.iter().map(|(k, _)| *k).collect();
++            let en: HashSet<&str> = crate::i18n_en::EN.iter().map(|(k, _)| crate::i18n::t(k)).collect();
+             let has = |text: &str| en.contains(text);
+             for e in entries() {
+                 assert!(has(e.title), "no English for the title of {}", e.field);
 diff --git a/crates/rf-app/src/disk_usage.rs b/crates/rf-app/src/disk_usage.rs
 index 0f14370e..2f69215c 100644
 --- a/crates/rf-app/src/disk_usage.rs
@@ -108870,8 +108879,30 @@ index 27ad5630..68e1bfbe 100644
  mod jump_source;
  // the input language shown at the caret when it was switched (a setting, off by default)
  mod lang_hint;
+diff --git a/crates/rf-app/src/dock/parts.rs b/crates/rf-app/src/dock/parts.rs
+index 2b46c65f..e3473afd 100644
+--- a/crates/rf-app/src/dock/parts.rs
++++ b/crates/rf-app/src/dock/parts.rs
+@@ -439,7 +439,7 @@ mod tests {
+     fn the_warnings_of_the_risky_parts_are_kept() {
+         while_turkish(|| {
+             assert!(keyboard_warning().contains("başka hiçbir tuşu saklamaz, kaydetmez ya da başka yere göndermez"));
+-            assert!(keyboard_warning().contains("rustyfiles durursa ya da takılırsa Windows eski davranışına döner"));
++            assert!(keyboard_warning().contains("Qomra durursa ya da takılırsa Windows eski davranışına döner"));
+             assert!(taskbar_warning().contains("Dock durunca geri gelir"));
+             assert!(taskbar_warning().contains("rustyfiles-shellguard.exe"));
+             assert!(taskbar_warning().contains("yardımcı çalışmıyorsa görev çubuğu hiç gizlenmez"));
+@@ -449,7 +449,7 @@ mod tests {
+     #[test]
+     fn every_text_has_its_english_pair() {
+         while_turkish(|| {
+-            let en: std::collections::HashSet<&str> = crate::i18n_en::EN.iter().map(|(k, _)| *k).collect();
++            let en: std::collections::HashSet<&str> = crate::i18n_en::EN.iter().map(|(k, _)| crate::i18n::t(k)).collect();
+             for text in [switch_title(), switch_description(), keyboard_warning(), taskbar_warning(), desktop_comes_with_the_dock(), clear_button()] {
+                 assert!(en.contains(text), "no English for {text}");
+             }
 diff --git a/crates/rf-app/src/dock_page.rs b/crates/rf-app/src/dock_page.rs
-index 53983c91..3bb82f36 100644
+index 53983c91..afef69b3 100644
 --- a/crates/rf-app/src/dock_page.rs
 +++ b/crates/rf-app/src/dock_page.rs
 @@ -1197,7 +1197,7 @@ pub(crate) fn page(p: &Palette, s: &Settings, size_slider: Option<AnyElement>, s
@@ -108910,6 +108941,15 @@ index 53983c91..3bb82f36 100644
  #[cfg(test)]
  mod tests {
      use std::collections::HashSet;
+@@ -1948,7 +1937,7 @@ mod tests {
+     #[test]
+     fn the_dock_switch_has_its_texts_and_every_text_has_its_english_pair() {
+         while_turkish(|| {
+-            let en: HashSet<&str> = crate::i18n_en::EN.iter().map(|(k, _)| *k).collect();
++            let en: HashSet<&str> = crate::i18n_en::EN.iter().map(|(k, _)| crate::i18n::t(k)).collect();
+             let has = |text: &str| en.contains(text);
+             for e in entries() {
+                 if e.field == "dock_enabled" {
 diff --git a/crates/rf-app/src/downloads_view.rs b/crates/rf-app/src/downloads_view.rs
 index 5b213df4..7579e857 100644
 --- a/crates/rf-app/src/downloads_view.rs
