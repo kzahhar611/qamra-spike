@@ -187,8 +187,9 @@ Start-Sleep 9; [U]::SetCursorPos(690, 243) | Out-Null
 [System.Windows.Forms.SendKeys]::SendWait('^a'); Start-Sleep 1
 [System.Windows.Forms.SendKeys]::SendWait('+{F10}'); Start-Sleep 3; Shot 'held-menu'; [System.Windows.Forms.SendKeys]::SendWait('{ESC}'); Start-Sleep 1
 [System.Windows.Forms.SendKeys]::SendWait('{DEL}'); Start-Sleep 8; Shot 'held-1'
-Click-Named $p 'إغلاق البرامج وتنفيذ'; Start-Sleep 8; Shot 'held-2'
-if (-not $holder.HasExited) { Click-Named $p 'فرض الإغلاق وتنفيذ'; Start-Sleep 4 }; Shot 'held-3'
+# (its buttons have no accessible names: clicked where they are drawn on this machine's 1024x768 screen)
+[U]::Click(458, 485); Start-Sleep 8; Shot 'held-2'
+if (-not $holder.HasExited) { [U]::Click(458, 485); Start-Sleep 5 }; Shot 'held-3'
 "held file: holder ended $($holder.HasExited), file deleted $(-not (Test-Path "$held\locked.txt"))"
 if (-not $holder.HasExited) { Stop-Process -Id $holder.Id -Force }; if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
 # the Dock's settings, in English and in Arabic
