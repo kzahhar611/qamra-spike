@@ -136,6 +136,22 @@ for ($i = 2; $i -le 6; $i++) {
   if ($i -eq 2) { [U]::SetCursorPos(500, 400) | Out-Null; [U]::mouse_event(0x800, 0, 0, [uint32]4294961296, [UIntPtr]::Zero); Start-Sleep 2; Shot 'setup-2-down' }
 }
 if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
+# send an idea or a problem, and support: every state, with a made-up server
+$env:QAMRA_SETUP = '0'
+function Down { [U]::SetCursorPos(330, 450) | Out-Null; [U]::mouse_event(0x800, 0, 0, [uint32]4294961296, [UIntPtr]::Zero); Start-Sleep 2 }
+foreach ($case in @(@('light', 'sent'), @('dark', 'offline'))) {
+  $mode = $case[0]; $env:QAMRA_FAKE_REQUESTS = $case[1]; Set-Mode $mode
+  $p = Start-Process "$here\rustyfiles.exe" -ArgumentList 'rustyfiles:qamra-support' -PassThru -RedirectStandardError "$Shots\support-$mode.log"
+  Start-Sleep 9; Shot "page-support-$mode"; Down; Shot "page-support-down-$mode"; "support ${mode}: $(Titles)"
+  Stop-Process -Id $p.Id -Force; Start-Sleep 1
+  $p = Start-Process "$here\rustyfiles.exe" -ArgumentList 'rustyfiles:qamra-feedback' -PassThru -RedirectStandardError "$Shots\feedback-$mode.log"
+  Start-Sleep 9; Shot "page-feedback-$mode"; Click-Named $p 'ابعت'; Start-Sleep 1; Shot "page-feedback-empty-$mode"
+  Click-Named $p 'مشكلة'; Start-Sleep 2; Shot "page-feedback-problem-$mode"
+  Click-Named $p 'إيه اللي حصل؟'; [System.Windows.Forms.SendKeys]::SendWait('The preview stays empty for this file.'); Start-Sleep 1
+  Click-Named $p 'ابعت'; Start-Sleep 4; Shot "page-feedback-$($case[1])-$mode"; Down; Shot "page-feedback-down-$mode"
+  Stop-Process -Id $p.Id -Force; Start-Sleep 1
+}
+$env:QAMRA_FAKE_REQUESTS = $null
 # advanced search, the update notice and About
 $env:QAMRA_SETUP = '0'
 'budget 2026: total 1250' | Set-Content "$files\Projects\budget.txt"
