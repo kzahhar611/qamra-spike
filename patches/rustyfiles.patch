@@ -111422,10 +111422,10 @@ index a13347cf..7ca032e9 100644
      fn the_slider_track_is_a_wash_that_follows_the_theme() {
          assert_eq!(slider_track_fill(true), white(0.16));
 diff --git a/crates/rf-app/src/look/app.rs b/crates/rf-app/src/look/app.rs
-index 923e84be..dfc31f4a 100644
+index 923e84be..6fd792f9 100644
 --- a/crates/rf-app/src/look/app.rs
 +++ b/crates/rf-app/src/look/app.rs
-@@ -152,9 +152,10 @@ fn handle(msg: Msg, cx: &mut App) {
+@@ -152,9 +152,13 @@ fn handle(msg: Msg, cx: &mut App) {
              cx.set_global(LookSettings::load());
              // rustyfiles' settings too: language, theme, and whether it has a tray icon
              let settings = crate::settings::Settings::load();
@@ -111435,6 +111435,9 @@ index 923e84be..dfc31f4a 100644
              cx.set_global(settings);
 -            if explorer_theme_changed {
 +            if look_changed {
++                // (the toolkit's own colours too: the title bar's name and symbols are drawn in them, and kept the theme this process
++                // had started with, dark on dark)
++                crate::settings::apply_component_theme(cx);
                  cx.refresh_windows();
              }
              sync_tray(cx);
@@ -127241,6 +127244,37 @@ index 444ed392..40a7bd00 100644
          format!("\u{2067}\u{2066}{free}\u{2069} {free_word} / \u{2066}{total}\u{2069}\u{2069}")
      } else {
          format!("{free} {free_word} / {total}")
+diff --git a/crates/rf-app/src/select_box.rs b/crates/rf-app/src/select_box.rs
+index ca46f897..9c0c2027 100644
+--- a/crates/rf-app/src/select_box.rs
++++ b/crates/rf-app/src/select_box.rs
+@@ -337,7 +337,13 @@ fn close_open(cx: &mut App) {
+     let w = p.window;
+     gpui_platform_windows::KEEP_ACTIVE_LOOK.store(false, std::sync::atomic::Ordering::Relaxed);
+     cx.defer(move |cx| {
+-        let _ = w.update(cx, |_, window, _| window.remove_window());
++        // A preview shown over the window without taking the keyboard went behind it as the list closed: Windows brings the window that
++        // gets the keyboard back to the top. Given back by us first, it stays where it was.
++        let owner = p.owner.update(cx, |_, window, _| crate::look::window::hwnd_of(window)).unwrap_or(0);
++        let _ = w.update(cx, |_, window, _| {
++            rf_win::window::hand_keyboard_back(crate::look::window::hwnd_of(window), owner);
++            window.remove_window();
++        });
+     });
+ }
+ 
+@@ -468,7 +474,10 @@ impl SelectView {
+         self.dismiss(cx);
+         cx.defer(move |cx| {
+             let _ = main.update(cx, |_, window, cx| {
+-                window.activate_window();
++                // (already given the keyboard as the list closed, without coming over a preview: see `close_open`)
++                if !rf_win::window::is_foreground(crate::look::window::hwnd_of(window)) {
++                    window.activate_window();
++                }
+                 run(window, cx);
+                 window.refresh();
+             });
 diff --git a/crates/rf-app/src/settings.rs b/crates/rf-app/src/settings.rs
 index d24c724b..c22e35bf 100644
 --- a/crates/rf-app/src/settings.rs
@@ -128386,7 +128420,7 @@ index 137d99aa..7e43ca48 100644
  
  /// Whether the running version has a page (the About page lists a row that opens it again).
 diff --git a/crates/rf-app/src/workspace.rs b/crates/rf-app/src/workspace.rs
-index 7d219384..7c569456 100644
+index 7d219384..ef579c5b 100644
 --- a/crates/rf-app/src/workspace.rs
 +++ b/crates/rf-app/src/workspace.rs
 @@ -870,6 +870,8 @@ pub struct Workspace {
@@ -128456,7 +128490,17 @@ index 7d219384..7c569456 100644
              frame_dark: None,
              applied_backdrop: None,
              backdrop_pref_seen: None,
-@@ -3439,7 +3469,7 @@ impl Workspace {
+@@ -3351,7 +3381,8 @@ impl Workspace {
+                 self.focus_active(window, cx);
+                 cx.notify();
+             }
+-            _ => match tabbar_step(self.tabbar_cursor, self.tabs.len(), key).filter(|_| !m.shift) {
++            // (right to left the first tab is at the right: the two side arrows change places)
++            _ => match tabbar_step(self.tabbar_cursor, self.tabs.len(), crate::liquid::slider_arrow(key)).filter(|_| !m.shift) {
+                 Some(to) => {
+                     self.tabbar_cursor = to;
+                     cx.notify();
+@@ -3439,7 +3470,7 @@ impl Workspace {
              }
              FolderEvent::OpenInNewTab(loc) => {
                  // a view asked for by name (disk usage) is what the user wants to see now
@@ -128465,7 +128509,7 @@ index 7d219384..7c569456 100644
                  let front = wanted || cx.global::<crate::settings::Settings>().focus_new_tab;
                  this.open_tab_beside(loc.clone(), None, front, window, cx);
              }
-@@ -3518,6 +3548,11 @@ impl Workspace {
+@@ -3518,6 +3549,11 @@ impl Workspace {
  
      /// `open_tab`, then selects `select` (a name in that folder) once it is listed.
      pub fn open_tab_selecting(&mut self, loc: Location, select: Option<String>, window: &mut Window, cx: &mut Context<Self>) {
@@ -128477,7 +128521,7 @@ index 7d219384..7c569456 100644
          // a file to be shown selected, asked for by another program: one pane, if so set (discussion 1244: "the same folder open on
          // both sides makes it harder to spot the selection")
          self.single_pane_once = select.is_some() && cx.global::<crate::settings::Settings>().reveal_single_pane;
-@@ -3573,6 +3608,13 @@ impl Workspace {
+@@ -3573,6 +3609,13 @@ impl Workspace {
      /// A tab the user opens in this window, shown at once (`front`) or left behind, with `select` selected in it. "New tabs open
      /// beside the current one" puts it right after the tab in front instead of at the end (#1783).
      fn open_tab_beside(&mut self, loc: Location, select: Option<String>, front: bool, window: &mut Window, cx: &mut Context<Self>) {
@@ -128491,7 +128535,7 @@ index 7d219384..7c569456 100644
          let (from, count) = (self.active, self.tabs.len());
          let me = self.tabs.get(from).map(|t| t.left.entity_id());
          let openers: Vec<Option<EntityId>> = self.tabs.iter().map(|t| t.opener).collect();
-@@ -5286,22 +5328,106 @@ impl Workspace {
+@@ -5286,22 +5329,106 @@ impl Workspace {
              return;
          }
          crate::settings::update(cx, |s| remember_search(&mut s.search_history, &q));
@@ -128599,7 +128643,7 @@ index 7d219384..7c569456 100644
          for (i, q) in history.into_iter().enumerate() {
              let query = q.clone();
              list = list.child(
-@@ -5320,7 +5446,7 @@ impl Workspace {
+@@ -5320,7 +5447,7 @@ impl Workspace {
                      ),
              );
          }
@@ -128608,7 +128652,7 @@ index 7d219384..7c569456 100644
              row("search-hist-clear".into())
                  .when(clear_sel, |d| d.bg(p.selection))
                  .text_color(p.text_secondary)
-@@ -5335,7 +5461,7 @@ impl Workspace {
+@@ -5335,7 +5462,7 @@ impl Workspace {
                          cx.notify();
                      }),
                  ),
@@ -128617,7 +128661,7 @@ index 7d219384..7c569456 100644
          Some(deferred(list).with_priority(2).into_any_element())
      }
  
-@@ -5401,6 +5527,8 @@ impl Workspace {
+@@ -5401,6 +5528,8 @@ impl Workspace {
          self.editing_address = true;
          self.address_edit_loc = Some(loc);
          self.address.update(cx, |s, cx| {
@@ -128626,7 +128670,7 @@ index 7d219384..7c569456 100644
              s.set_value(text, window, cx);
              s.focus(window, cx);
              s.select_all(window, cx);
-@@ -7297,7 +7425,7 @@ impl Workspace {
+@@ -7297,7 +7426,7 @@ impl Workspace {
          let searching = self.search_mode;
          let live_query = self.search.read(cx).value().to_string();
          let active_query: Option<String> = match &loc {
@@ -128635,7 +128679,7 @@ index 7d219384..7c569456 100644
              _ => (!live_query.is_empty()).then_some(live_query),
          };
  
-@@ -7467,13 +7595,13 @@ impl Workspace {
+@@ -7467,13 +7596,13 @@ impl Workspace {
                  div()
                      .flex_shrink_0()
                      .on_mouse_down(MouseButton::Right, cx.listener(|this, _, window, cx| this.show_history_menu(true, window, cx)))
@@ -128651,7 +128695,7 @@ index 7d219384..7c569456 100644
              )
              .child(self.nav_button("up", L::ArrowUp, nav_px, can_up, p, cx, |this, window, cx| this.nav_history(window, cx, |v, cx| v.up(cx))))
              .child(self.nav_button("refresh", L::RotateCw, nav_px, true, p, cx, |this, _, cx| this.with_tab(cx, |v, cx| v.refresh(cx))))
-@@ -7499,6 +7627,7 @@ impl Workspace {
+@@ -7499,6 +7628,7 @@ impl Workspace {
      fn enter_search(&mut self, window: &mut Window, cx: &mut Context<Self>) {
          self.search_mode = true;
          self.search_hist_sel = None;
@@ -128659,7 +128703,7 @@ index 7d219384..7c569456 100644
          self.finish_address_edit();
          // an active search keeps its scope: a search that runs everywhere searches everywhere until it says otherwise
          self.search_everywhere = matches!(self.active_tab().read(cx).location(), Location::Search { root, .. } if root.as_os_str().is_empty())
-@@ -8220,7 +8349,7 @@ impl Workspace {
+@@ -8220,7 +8350,7 @@ impl Workspace {
                  .px_0p5()
                  .rounded(theme::RADIUS_SM)
                  .hover(|s| s.bg(p.hover))
@@ -128668,7 +128712,7 @@ index 7d219384..7c569456 100644
                  .on_hover({
                      let dir = dir.clone();
                      cx.listener(move |this, hovered: &bool, window, cx| {
-@@ -8450,6 +8579,83 @@ impl Workspace {
+@@ -8450,6 +8580,83 @@ impl Workspace {
          .detach();
      }
  
@@ -128752,7 +128796,7 @@ index 7d219384..7c569456 100644
      fn sidebar_item(
          &self,
          id: ElementId,
-@@ -9276,6 +9482,33 @@ impl Workspace {
+@@ -9276,6 +9483,33 @@ impl Workspace {
                  col = col.child(row);
              }
          }
@@ -128786,7 +128830,7 @@ index 7d219384..7c569456 100644
          col = self.append_tree(col, &cur, shown_elsewhere, rail, p, cx);
          // the user's own places of the Drives section, after the drives (issue 408)
          let drive_places: Vec<PathBuf> = if shown("drives") { cx.global::<crate::settings::Settings>().drive_places.clone() } else { Vec::new() };
-@@ -9446,32 +9679,6 @@ impl Workspace {
+@@ -9446,32 +9680,6 @@ impl Workspace {
                  col = col.child(self.sidebar_item(("sb-dev", i).into(), L::Usb, p.text_secondary, d.name.clone(), loc, active, false, None, p, cx, &["drive-removable-media"]));
              }
          }
@@ -128819,7 +128863,7 @@ index 7d219384..7c569456 100644
          let libraries = self.places.read(cx).libraries.clone();
          // Libraries duplicate the pinned folders: off unless turned on in Settings
          if !libraries.is_empty() && cx.global::<crate::settings::Settings>().show_libraries {
-@@ -9493,7 +9700,7 @@ impl Workspace {
+@@ -9493,7 +9701,7 @@ impl Workspace {
                          .justify_center()
                          .rounded(px(4.))
                          .hover(|d| d.bg(p.hover))
@@ -128828,7 +128872,7 @@ index 7d219384..7c569456 100644
                          .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                          .on_click(cx.listener(move |this, _, _, cx| {
                              if !this.open_libraries.remove(&file) {
-@@ -9607,13 +9814,16 @@ impl Workspace {
+@@ -9607,13 +9815,16 @@ impl Workspace {
                  bottom.push(row.into_any_element());
              }
          }
@@ -128846,7 +128890,7 @@ index 7d219384..7c569456 100644
              false,
              None,
              p,
-@@ -9760,7 +9970,7 @@ impl Workspace {
+@@ -9760,7 +9971,7 @@ impl Workspace {
                      .justify_between()
                      .gap_1()
                      .group_hover(group, move |s| s.text_color(hover_text))
@@ -128855,7 +128899,7 @@ index 7d219384..7c569456 100644
              )
              .on_click(cx.listener(move |this, _, window, cx| {
                  // the folder tree folded while the keyboard is in it: the keyboard goes to the file list, a tree off the screen would
-@@ -9943,10 +10153,10 @@ impl Workspace {
+@@ -9943,10 +10154,10 @@ impl Workspace {
                              .text_color(p.accent)
                              .hover(|s| s.bg(p.hover))
                              .child(Icon::new(L::RefreshCw).size(px(12.)))
@@ -128869,7 +128913,7 @@ index 7d219384..7c569456 100644
                              })
                      }))
                      // an add-on's new version: one click installs it (Settings › Add-ons can do it by itself)
-@@ -11458,7 +11668,7 @@ impl Render for Workspace {
+@@ -11458,7 +11669,7 @@ impl Render for Workspace {
          let surface = crate::transfer_view::surface(cx.global::<crate::settings::Settings>().transfer_progress, show_statusbar, self.picker.is_some());
          let handle = window.window_handle();
          let strip_due = surface == crate::transfer_view::Surface::Strip && crate::transfer_view::strip_due(&self.ops, handle, cx);
@@ -128878,7 +128922,7 @@ index 7d219384..7c569456 100644
          use crate::settings::BackdropPref;
          // RUSTYFILES_GLASS=1 forces Glass for this run (nothing is saved); a window whose glass failed is on Mica until the setting changes
          if self.backdrop_pref_seen != Some(backdrop) {
-@@ -11601,6 +11811,7 @@ impl Render for Workspace {
+@@ -11601,6 +11812,7 @@ impl Render for Workspace {
          let over_list = cx.global::<crate::settings::Settings>().commandbar_over_list;
          let (top_commandbar, content_commandbar) = if windows_theme && !over_list { (commandbar, None) } else { (None, commandbar) };
          let filter_strip = self.render_filter_bar(&p, window, cx);
@@ -128886,7 +128930,7 @@ index 7d219384..7c569456 100644
          // Adaptive layout (as Files does): a narrow window gives the list its room first by
          // hiding the preview, then the sidebar. The settings themselves are not changed.
          let side_w = if self.sidebar_rail { RAIL_W } else { self.sidebar_w };
-@@ -11817,7 +12028,7 @@ impl Render for Workspace {
+@@ -11817,7 +12029,7 @@ impl Render for Workspace {
          });
          // Taskbar title follows the active folder. With a plain hyphen, as Windows' own titles have ("Downloads - File Explorer");
          // the em dash was the odd one out on the taskbar and in Alt+Tab (discussion 861).
@@ -128895,7 +128939,7 @@ index 7d219384..7c569456 100644
          if title != self.last_title {
              window.set_window_title(&title);
              self.last_title = title;
-@@ -11909,7 +12120,7 @@ impl Render for Workspace {
+@@ -11909,7 +12121,7 @@ impl Render for Workspace {
                                  .flex_none()
                                  .gap_0p5()
                                  .mr_1()
@@ -128904,7 +128948,7 @@ index 7d219384..7c569456 100644
                                  .child(nav_button("pane-up", L::ArrowUp, can_up, t!("Yukarı"), |v, cx| v.up(cx), cx))
                          });
                          div()
-@@ -12515,6 +12726,7 @@ impl Render for Workspace {
+@@ -12515,6 +12727,7 @@ impl Render for Workspace {
                              .when(!windows_theme && compact, |d| d.rounded_tl(theme::RADIUS).border_l_1().border_t_1().border_color(p.border))
                              .children(content_commandbar)
                              .children(filter_strip)
@@ -128912,7 +128956,7 @@ index 7d219384..7c569456 100644
                              // (in the Open / Save dialog, a click in the list is the user's own pick: PickSession::touched)
                              .child(div().flex_1().min_h_0().flex().flex_col().when(self.picker.is_some(), |d| {
                                  d.capture_any_mouse_down(cx.listener(|this, _: &MouseDownEvent, _, _| {
-@@ -12646,7 +12858,7 @@ impl Render for Workspace {
+@@ -12646,7 +12859,7 @@ impl Render for Workspace {
                  theme::titlebar_h() + px(if windows_theme { 60. } else { theme::address_row_h(false) - 4. }),
                  cx,
              ))
@@ -131593,6 +131637,42 @@ index 11ab322a..04bc8886 100644
                  let mut nid = base(hwnd);
                  nid.uFlags = NIF_INFO;
                  nid.dwInfoFlags = NIIF_INFO | NIIF_RESPECT_QUIET_TIME;
+diff --git a/crates/rf-win/src/window.rs b/crates/rf-win/src/window.rs
+index aa44db39..83ff0f6c 100644
+--- a/crates/rf-win/src/window.rs
++++ b/crates/rf-win/src/window.rs
+@@ -681,6 +681,31 @@ pub fn answer_no_activate(hwnd: isize) {
+     NOACTIVATE_PREVIOUS.lock().unwrap_or_else(|p| p.into_inner()).push((hwnd, old));
+ }
+ 
++/// Gives the keyboard from the popup `from` back to `to`, leaving `to` under the windows it was already under. Nothing happens when
++/// `from` does not have the keyboard (another program was clicked) or nothing lies over `to`: Windows does the rest as the popup goes.
++pub fn hand_keyboard_back(from: isize, to: isize) {
++    use windows::Win32::UI::WindowsAndMessaging::{GW_HWNDPREV, GetWindow, IsIconic, IsWindowVisible, SetForegroundWindow};
++    if from == 0 || to == 0 || !is_foreground(from) {
++        return;
++    }
++    let over = |w: HWND| unsafe { GetWindow(w, GW_HWNDPREV) }.ok();
++    let mut above = over(HWND(to as *mut _));
++    while let Some(w) = above {
++        let id = w.0 as isize;
++        // (the topmost band starts here: nothing ordinary lies over the window)
++        if is_topmost(id) {
++            return;
++        }
++        if id != from && unsafe { IsWindowVisible(w).as_bool() && !IsIconic(w).as_bool() } {
++            if unsafe { SetForegroundWindow(HWND(to as *mut _)) }.as_bool() {
++                place_behind(to, id);
++            }
++            return;
++        }
++        above = over(w);
++    }
++}
++
+ /// Raises `hwnd` to the top of the Z-order without activating it or stealing keyboard/mouse capture.
+ pub fn raise_no_activate(hwnd: isize) {
+     use windows::Win32::UI::WindowsAndMessaging::{HWND_TOP, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SetWindowPos};
 diff --git a/scripts/qamra_notices.py b/scripts/qamra_notices.py
 new file mode 100644
 index 00000000..b9e9bd27
