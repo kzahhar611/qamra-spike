@@ -40,6 +40,8 @@ function Configure($lang, $mode) {
   $t = (Get-Content $rusty -Raw) -replace '(?m)^language = .*$', "language = `"$lang`"" -replace '(?m)^theme = .*$', "theme = `"$mode`""
   [System.IO.File]::WriteAllText($rusty, $t)
   $t = (Get-Content $argus -Raw) -replace '"theme"\s*:\s*"\w+"', "`"theme`": `"$mode`"" -replace '"language"\s*:\s*"[\w-]+"', "`"language`": `"$l`""
+  # (the pictures show the task manager's pages, not its welcome)
+  if ($t -notmatch '"onboarding"') { $t = $t -replace '^\s*\{', '{ "onboarding": 2,' }
   [System.IO.File]::WriteAllText($argus, $t)
 }
 function Snap($process, $name, $w, $h) {

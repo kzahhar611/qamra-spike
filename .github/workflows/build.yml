@@ -100,7 +100,8 @@ jobs:
           }
           $argus = 'out/data/argus/APPDATA/dev.argus.taskmanager.test.qamra'
           New-Item -ItemType Directory -Force $argus | Out-Null
-          Copy-Item theme/argus-settings.json $argus/settings.json
+          # (the pictures show the pages, not the welcome; an installed copy shows it: its first settings say nothing about it)
+          (Get-Content theme/argus-settings.json -Raw).Replace('"updateCheck": false', '"updateCheck": false, "onboarding": 2') | Set-Content -NoNewline $argus/settings.json
           Copy-Item theme/theme.toml out/data/rusty/themes/qamra
           Copy-Item theme/fonts/* out/data/rusty/themes/qamra/fonts
           Copy-Item licenses/* out/licenses
