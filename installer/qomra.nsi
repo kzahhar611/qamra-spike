@@ -118,6 +118,19 @@ FunctionEnd
 !insertmacro PICTURES_FUNCTION ""
 !insertmacro PICTURES_FUNCTION "un."
 
+; Counts in $5 a program file that is there and cannot be written yet (a check of the error flag also clears it)
+!macro IN_USE FILE
+  ${If} ${FileExists} "$INSTDIR\${FILE}"
+    ClearErrors
+    FileOpen $4 "$INSTDIR\${FILE}" a
+    ${If} ${Errors}
+      IntOp $5 $5 + 1
+    ${Else}
+      FileClose $4
+    ${EndIf}
+  ${EndIf}
+!macroend
+
 Function .onInit
   ${IfNot} ${RunningX64}
   ${OrIfNot} ${AtLeastWin10}
@@ -149,6 +162,25 @@ Section
   ${If} ${FileExists} "$INSTDIR\rustyfiles.exe"
     ExecWait '"$INSTDIR\rustyfiles.exe" --veloapp-obsolete ${VERSION}'
   ${EndIf}
+  ; Windows lets go of an ended program's file a moment later, and an antivirus may be reading it: up to 20 seconds are given, and
+  ; no file is replaced before all three can be, so a Qomra of two versions is never left behind
+  StrCpy $3 0
+  ${Do}
+    StrCpy $5 0
+    !insertmacro IN_USE "rustyfiles.exe"
+    !insertmacro IN_USE "rustyfiles-shellguard.exe"
+    !insertmacro IN_USE "argus.exe"
+    ${If} $5 = 0
+      ${ExitDo}
+    ${EndIf}
+    IntOp $3 $3 + 1
+    ${If} $3 > 80
+      MessageBox MB_OK|MB_ICONSTOP "$(busy)" /SD IDOK
+      SetErrorLevel 2
+      Abort
+    ${EndIf}
+    Sleep 250
+  ${Loop}
   ClearErrors
   SetOverwrite try
   File "${SOURCE}\rustyfiles.exe"

@@ -212,7 +212,12 @@ pub fn rustyfiles_app() -> App {
 
 const EXTS: [&str; 10] = ["txt", "pdf", "docx", "zip", "mp3", "rs", "md", "json", "csv", "log"];
 
-fn make_files(dir: &Path, n: usize, report: &dyn Fn(f32)) -> std::io::Result<()> {
+/// The error of a preparation that was told to stop.
+fn go_on(cancel: &AtomicBool) -> std::io::Result<()> {
+    if cancel.load(Ordering::Relaxed) { Err(std::io::Error::other("cancelled")) } else { Ok(()) }
+}
+
+fn make_files(dir: &Path, n: usize, report: &dyn Fn(f32), cancel: &AtomicBool) -> std::io::Result<()> {
     let done = dir.join(".rf-bench-done");
     if done.exists() {
         return Ok(());
@@ -224,6 +229,7 @@ fn make_files(dir: &Path, n: usize, report: &dyn Fn(f32)) -> std::io::Result<()>
         // small enough to stay inside the file record: no clusters used
         let len = (i * 37) % 600;
         std::fs::write(dir.join(format!("file {i:06}.{}", EXTS[i % EXTS.len()])), &body[..len])?;
+        go_on(cancel)?;
         if i % 2000 == 0 {
             report(i as f32 / n as f32);
         }
@@ -249,7 +255,7 @@ fn hide(p: &Path) -> std::io::Result<()> {
     Ok(())
 }
 
-fn make_images(dir: &Path, n: usize, report: &dyn Fn(f32)) -> anyhow::Result<()> {
+fn make_images(dir: &Path, n: usize, report: &dyn Fn(f32), cancel: &AtomicBool) -> anyhow::Result<()> {
     let done = dir.join(".rf-bench-done");
     if done.exists() {
         return Ok(());
@@ -265,6 +271,7 @@ fn make_images(dir: &Path, n: usize, report: &dyn Fn(f32)) -> anyhow::Result<()>
             image::Rgb([c(0.0) as u8, c(120.0) as u8, c(240.0) as u8])
         });
         img.save(dir.join(format!("picture {i:04}.png")))?;
+        go_on(cancel)?;
         if i % 50 == 0 {
             report(i as f32 / n as f32);
         }
@@ -274,7 +281,7 @@ fn make_images(dir: &Path, n: usize, report: &dyn Fn(f32)) -> anyhow::Result<()>
 }
 
 /// 10 000 files of 4 KB in 100 folders, and one 1 GB file.
-fn make_copy_sources(root: &Path, report: &dyn Fn(f32)) -> std::io::Result<(PathBuf, PathBuf)> {
+fn make_copy_sources(root: &Path, report: &dyn Fn(f32), cancel: &AtomicBool) -> std::io::Result<(PathBuf, PathBuf)> {
     let small = root.join("copy small");
     let big = root.join("copy big.bin");
     let done = root.join(".rf-bench-copy-done");
@@ -283,6 +290,7 @@ fn make_copy_sources(root: &Path, report: &dyn Fn(f32)) -> std::io::Result<(Path
     }
     let _ = std::fs::remove_dir_all(&small);
     for d in 0..100 {
+        go_on(cancel)?;
         let dir = small.join(format!("folder {d:03}"));
         std::fs::create_dir_all(&dir)?;
         for f in 0..100u32 {
@@ -295,6 +303,7 @@ fn make_copy_sources(root: &Path, report: &dyn Fn(f32)) -> std::io::Result<(Path
     let chunk: Vec<u8> = (0..(4u32 << 20)).map(|i| (i.wrapping_mul(2654435761) >> 24) as u8).collect();
     let mut f = std::io::BufWriter::new(std::fs::File::create(&big)?);
     for k in 0..256 {
+        go_on(cancel)?;
         f.write_all(&chunk)?;
         if k % 16 == 0 {
             report(0.5 + k as f32 / 512.0);
@@ -307,13 +316,13 @@ fn make_copy_sources(root: &Path, report: &dyn Fn(f32)) -> std::io::Result<(Path
 
 /// Writes the benchmark instance's settings: nothing that would stay running or reach out.
 /// The folder an open test lists (empty, files, pictures), made afresh.
-fn make_open_folder(dir: &Path, t: OpenTest, report: &dyn Fn(f32)) -> anyhow::Result<()> {
+fn make_open_folder(dir: &Path, t: OpenTest, report: &dyn Fn(f32), cancel: &AtomicBool) -> anyhow::Result<()> {
     match t {
         OpenTest::Start => std::fs::create_dir_all(dir)?,
-        OpenTest::Files1k => make_files(dir, 1_000, report)?,
-        OpenTest::Files10k => make_files(dir, 10_000, report)?,
-        OpenTest::Files100k => make_files(dir, 100_000, report)?,
-        OpenTest::Images => make_images(dir, 2_000, report)?,
+        OpenTest::Files1k => make_files(dir, 1_000, report, cancel)?,
+        OpenTest::Files10k => make_files(dir, 10_000, report, cancel)?,
+        OpenTest::Files100k => make_files(dir, 100_000, report, cancel)?,
+        OpenTest::Images => make_images(dir, 2_000, report, cancel)?,
     }
     Ok(())
 }
@@ -337,6 +346,12 @@ fn prepare_rustyfiles_settings() -> std::io::Result<()> {
 /// Removes the test folders.
 pub fn delete_test_files() -> std::io::Result<()> {
     let d = bench_dir();
+    // (over 100 000 files: the app's own parallel delete first, and only this folder; what it leaves is removed the plain way)
+    #[cfg(windows)]
+    if d.exists() {
+        let items = [d.clone()];
+        let _ = rf_win::fastdelete::delete_without_shell(&items, quiet_tracker(), rf_win::fastdelete::threads_for(&items));
+    }
     if d.exists() { std::fs::remove_dir_all(d) } else { Ok(()) }
 }
 
@@ -439,6 +454,9 @@ fn versus_prepared(
             break;
         }
         for (which, f) in in_turn(thorough && r % 2 == 1, [(0, ours), (1, windows)]) {
+            if cancel.load(Ordering::Relaxed) {
+                break;
+            }
             let dir = scratch.join(format!("run {r} {which}"));
             let _ = std::fs::remove_dir_all(&dir);
             let items = match std::fs::create_dir_all(&dir).map_err(anyhow::Error::from).and_then(|_| prepare(&dir)) {
@@ -476,6 +494,9 @@ fn versus((runs, thorough): (usize, bool), scratch: &Path, ours: &dyn Fn(&Path) 
             break;
         }
         for (which, f) in in_turn(thorough && r % 2 == 1, [(0, ours), (1, windows)]) {
+            if cancel.load(Ordering::Relaxed) {
+                break;
+            }
             let dest = scratch.join(format!("run {r} {which}"));
             let _ = std::fs::remove_dir_all(&dest);
             if std::fs::create_dir_all(&dest).is_err() {
@@ -600,14 +621,14 @@ pub fn run(plan: &Plan, progress: &dyn Fn(Progress), cancel: &AtomicBool) -> any
         let dir = root.join(t.folder());
         let label = t.folder().to_string();
         let report = |f: f32| progress(Progress::Preparing(label.clone(), f));
-        make_open_folder(&dir, *t, &report)?;
+        make_open_folder(&dir, *t, &report, cancel)?;
         if cancel.load(Ordering::Relaxed) {
             anyhow::bail!("cancelled");
         }
     }
     let copy_ok = plan.copy && free_space(&root) > 4 << 30;
     let copy_src = if copy_ok || plan.engines {
-        Some(make_copy_sources(&root, &|f| progress(Progress::Preparing("copy".into(), f)))?)
+        Some(make_copy_sources(&root, &|f| progress(Progress::Preparing("copy".into(), f)), cancel)?)
     } else {
         None
     };
@@ -993,7 +1014,7 @@ directlook_enabled = false
             let dir = super::bench_dir().join(t.folder());
             // (Settings › Speed test removes its folders when it is done: they are made again here)
             if !dir.is_dir() {
-                super::make_open_folder(&dir, t, &|_| {}).unwrap();
+                super::make_open_folder(&dir, t, &|_| {}, &std::sync::atomic::AtomicBool::new(false)).unwrap();
             }
             let mut runs: Vec<Vec<rf_win::bench::OpenResult>> = vec![Vec::new(); names.len()];
             for round in 0..=super::RUNS {
@@ -1122,7 +1143,7 @@ mod live_all {
             let dir = super::bench_dir().join(t.folder());
             // (Settings › Speed test removes its folders when it is done: they are made again here)
             if !dir.is_dir() {
-                super::make_open_folder(&dir, t, &|_| {}).unwrap();
+                super::make_open_folder(&dir, t, &|_| {}, &std::sync::atomic::AtomicBool::new(false)).unwrap();
             }
             let mut runs: Vec<Vec<OpenResult>> = vec![Vec::new(); entries.len()];
             let mut errors: Vec<Option<String>> = vec![None; entries.len()];
