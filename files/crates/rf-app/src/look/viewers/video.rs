@@ -856,7 +856,7 @@ impl MediaView {
         cx.notify();
     }
 
-    fn render_controls(&self, light_text: bool, cx: &mut Context<Self>) -> AnyElement {
+    fn render_controls(&self, light_text: bool, window: &Window, cx: &mut Context<Self>) -> AnyElement {
         let (playing, pos, dur) = if self.rd_mode {
             self.rd_state.as_ref().map_or((false, 0.0, 0.0), |s| (s.playing, s.position, s.duration))
         } else if self.mf {
@@ -875,7 +875,8 @@ impl MediaView {
         let playing = playing || self.scrub_resume;
         let fg: Hsla = if light_text { white().into() } else { rgb(0x1a1a1a).into() };
         let track: Hsla = if light_text { hsla(0., 0., 1., 0.3) } else { hsla(0., 0., 0., 0.2) };
-        let accent = cx.global::<gpui_kit::component::Theme>().primary;
+        // (the app's accent, as in the music view: DirectLook's own theme colour is a neutral grey, near black on this strip)
+        let accent = crate::theme::Palette::for_window(window).accent;
         let bar = self.bar.clone();
         let btn = |id: &'static str, icon: L, active: bool| {
             div()
@@ -925,7 +926,9 @@ impl MediaView {
                             .h(px(4.))
                             .rounded(px(2.))
                             .bg(track)
-                            .child(div().h_full().w(relative(frac)).rounded(px(2.)).bg(accent))
+                            // (placed by `left`, so the played part starts at the left in a right-to-left layout too, where the handle and the
+                            // pointer count from)
+                            .child(div().absolute().left_0().top_0().h_full().w(relative(frac)).rounded(px(2.)).bg(accent))
                             // the handle: there while the pointer is on the timeline or drags it
                             .child(
                                 div()
@@ -1139,7 +1142,7 @@ impl Render for MediaView {
                     .bottom_0()
                     .bg(linear_gradient(0., linear_color_stop(hsla(0., 0., 0., 0.7), 0.), linear_color_stop(hsla(0., 0., 0., 0.0), 1.)))
                     .pt_6()
-                    .child(self.render_controls(true, cx)),
+                    .child(self.render_controls(true, window, cx)),
             );
         }
         root.into_any_element()

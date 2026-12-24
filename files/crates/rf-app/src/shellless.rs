@@ -94,7 +94,18 @@ pub fn op_failure_text(err: &anyhow::Error) -> String {
 
 /// The card's sentence after "Skip" in the "in use" window: what was left, and that the rest was done.
 fn held_skipped_text(s: &rf_win::fileops::HeldSkipped) -> String {
+    use rf_core::qamra::tr;
     let delete = s.held == rf_win::fileops::Held::Delete;
+    // (nothing else was asked for: no "the rest was deleted")
+    if s.alone {
+        return match s.left.as_slice() {
+            [one] => {
+                let name = one.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| one.display().to_string());
+                tr("{name} اتساب زي ما هو، لأنه مفتوح في برنامج تاني.", "{name} was left as it is: another program has it open.").replace("{name}", &name)
+            }
+            many => tr("{n} عناصر اتسابت زي ما هي، لأنها مفتوحة في برنامج تاني.", "{n} items were left as they are: another program has them open.").replace("{n}", &many.len().to_string()),
+        };
+    }
     match s.left.as_slice() {
         [one] => {
             let name = one.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| one.display().to_string());
@@ -124,10 +135,10 @@ mod tests {
     #[test]
     fn skipping_held_items_says_what_was_left_and_that_the_rest_was_done() {
         use rf_win::fileops::{Held, HeldSkipped};
-        let one: anyhow::Error = HeldSkipped { held: Held::Delete, left: vec![std::path::PathBuf::from("a.log")] }.into();
+        let one: anyhow::Error = HeldSkipped { held: Held::Delete, left: vec![std::path::PathBuf::from("a.log")], alone: false }.into();
         let text = op_failure_text(&one);
         assert!(text.contains("a.log") && text.contains(crate::t!("{name} başka bir programda açık olduğu için atlandı; geri kalanı silindi.").split("{name}").nth(1).unwrap()), "{text}");
-        let two: anyhow::Error = HeldSkipped { held: Held::Move, left: vec!["a".into(), "b".into()] }.into();
+        let two: anyhow::Error = HeldSkipped { held: Held::Move, left: vec!["a".into(), "b".into()], alone: false }.into();
         assert_eq!(op_failure_text(&two), crate::t!("{n} öğe başka bir programda açık olduğu için atlandı; geri kalanı taşındı.").replace("{n}", "2"));
     }
 

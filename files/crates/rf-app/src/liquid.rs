@@ -300,6 +300,31 @@ pub fn slider_layout(inner_w: f32, frac: f32) -> SliderLayout {
     SliderLayout { track_x: SL_REST_W / 2.0, track_w, fill_w, thumb_x: fill_w }
 }
 
+/// The share of a slider's run, counted from the LEFT, at which its value `frac` stands, and the other way round: a right-to-left
+/// layout fills a track from the right by itself, but a thumb placed with `left` and the pointer keep their physical side (the
+/// Dock's volume thumb stood at the wrong end in Arabic).
+pub fn from_left(frac: f32) -> f32 {
+    mirrored_share(frac, layout_rtl())
+}
+
+fn mirrored_share(frac: f32, rtl: bool) -> f32 {
+    if rtl { 1.0 - frac } else { frac }
+}
+
+/// The key a slider acts on: the arrow that points to the filled end's far side makes it more, so right to left the two side arrows
+/// change places. Every other key stays.
+pub fn slider_arrow(key: &str) -> &str {
+    arrow_for(key, layout_rtl())
+}
+
+fn arrow_for(key: &str, rtl: bool) -> &str {
+    match key {
+        "left" if rtl => "right",
+        "right" if rtl => "left",
+        _ => key,
+    }
+}
+
 /// The unfilled part of the track: white at 16 % (dark theme) or black at 14 % (light theme).
 pub fn slider_track_fill(dark: bool) -> Hsla {
     if dark { white(0.16) } else { black(0.14) }
@@ -344,7 +369,7 @@ pub fn slider_parts(id: usize, group: SharedString, p: &Palette, inner_w: f32, f
         thumb.style().box_shadow = Some(shadow(1., 2., 0.18));
     }
     // the resting box sits at the value; the thumb in it grows about its centre
-    let lane = div().absolute().left(px(at.thumb_x)).top(px((inner_h - SL_REST_H) / 2.0)).w(px(SL_REST_W)).h(px(SL_REST_H)).child(thumb).into_any_element();
+    let lane = div().absolute().left(px(from_left(frac.clamp(0.0, 1.0)) * at.track_w)).top(px((inner_h - SL_REST_H) / 2.0)).w(px(SL_REST_W)).h(px(SL_REST_H)).child(thumb).into_any_element();
     (track, lane)
 }
 
@@ -518,7 +543,7 @@ pub fn highlight_capsule(top: f32, m: &Metrics, dark: bool) -> AnyElement {
 mod tests {
     // (named imports: `super::*` would bring gpui's own `test` attribute along and shadow the standard one)
     use super::{
-        Glide, LENS_RIM, SL_BOX_H, SL_REST_H, SL_REST_W, SL_TRACK_H, SW_H, SW_STALE, SW_W, SwitchMotion, TickSlot, black, dropdown_fill, glide_pos, has_tick_column, highlight_fill,
+        Glide, LENS_RIM, SL_BOX_H, arrow_for, mirrored_share, SL_REST_H, SL_REST_W, SL_TRACK_H, SW_H, SW_STALE, SW_W, SwitchMotion, TickSlot, black, dropdown_fill, glide_pos, has_tick_column, highlight_fill,
         highlight_top, metrics, row_in_view, scaled, slide_progress, slider_centre, slider_layout, slider_thumb, slider_track_fill, switch_thumb, switch_thumb_fill, switch_track_fill, tick_cell, tick_slot, white,
     };
     use gpui_kit::{Rgba, hsla};
@@ -692,6 +717,17 @@ mod tests {
         assert!(near(slider_thumb(true).x, -6.0));
         // a box narrower than the thumb does not make a negative track
         assert_eq!(slider_layout(10.0, 0.5).track_w, 0.0);
+    }
+
+    #[test]
+    fn right_to_left_the_thumb_and_the_side_arrows_change_ends() {
+        for frac in [0.0, 0.25, 1.0] {
+            assert_eq!(mirrored_share(frac, false), frac);
+            assert_eq!(mirrored_share(mirrored_share(frac, true), true), frac, "the pointer reads back what was drawn");
+        }
+        assert_eq!(mirrored_share(0.25, true), 0.75);
+        assert_eq!((arrow_for("left", true), arrow_for("right", true), arrow_for("up", true)), ("right", "left", "up"));
+        assert_eq!(arrow_for("left", false), "left");
     }
 
     #[test]

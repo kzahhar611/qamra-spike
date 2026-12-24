@@ -231,7 +231,7 @@ pub(crate) fn grouped(all: &[Entry]) -> Vec<(Section, Vec<Entry>)> {
 
 /// The page: the intro, the lines that say whose is whose, then the sections.
 pub(crate) fn page(p: &Palette, s: &Settings) -> Vec<AnyElement> {
-    let text = |t: &'static str| div().pb_1().text_sm().text_color(p.text_secondary).child(t).into_any_element();
+    let text = |t: &'static str| div().pb_1().text_sm().text_color(p.text_secondary).child(crate::qamra::text::prose(t)).into_any_element();
     let mut out: Vec<AnyElement> = vec![text(intro()), text(parts::desktop_comes_with_the_dock()), text(whose_line()), text(layout_line())];
     for (sec, rows) in grouped(&entries()) {
         out.push(section(p, sec.title()));
@@ -428,7 +428,7 @@ mod tests {
     #[test]
     fn every_text_has_its_english_pair() {
         while_turkish(|| {
-            let en: HashSet<&str> = crate::i18n_en::EN.iter().map(|(k, _)| *k).collect();
+            let en: HashSet<&str> = crate::i18n_en::EN.iter().map(|(k, _)| crate::i18n::t(k)).collect();
             let has = |text: &str| en.contains(text);
             for e in entries() {
                 assert!(has(e.title), "no English for the title of {}", e.field);

@@ -107,6 +107,12 @@ fn before_uninstall() {
     let _ = rf_win::dialogs::set_start_with_windows_as("DirectLook", none, &[], false);
     let _ = rf_win::dialogs::set_start_with_windows(none, false);
     stop_all_of_us();
+    // The settings may stay for a later install, which must not hide Windows' taskbar again before it was asked to: the Dock is off
+    let mut kept = crate::settings::Settings::load_raw();
+    if kept.dock_enabled {
+        kept.dock_enabled = false;
+        kept.save();
+    }
     // The add-ons live beside rustyfiles' folder, so the uninstall would leave them (see `addons::root`): HyperDownload's browser
     // and "Open with" entries go first, while its program is there, then the folder (what a running add-on holds stays).
     if crate::addons::program(crate::hyperdownload::ID).is_some() {

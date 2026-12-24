@@ -3568,5 +3568,7 @@
  "6fe48a88": "Voleu tancar la sessió ara?",
  "ee713f98": "Qomra passa a ser l'intèrpret de shell de Windows quan tanqueu la sessió i la torneu a iniciar. Deseu primer el treball obert.",
  "bbecf93b": "Canvia el nom d'un element nou tot seguit",
- "11bab896": "Després de crear un fitxer o una carpeta nova, obre'n el nom per editar-lo de seguida amb el nom seleccionat. Desactivat: el nou element només se selecciona."
+ "11bab896": "Després de crear un fitxer o una carpeta nova, obre'n el nom per editar-lo de seguida amb el nom seleccionat. Desactivat: el nou element només se selecciona.",
+ "f5721e94": "Tanca els programes",
+ "36eb814a": "Força el tancament"
 }

@@ -242,6 +242,7 @@ fn quietly(
     tracker: Arc<Tracker>,
     run: impl Fn(&[PathBuf], u32, Arc<Tracker>) -> anyhow::Result<bool>,
 ) -> anyhow::Result<bool> {
+    let asked = items.len();
     loop {
         tracker.failures.lock().unwrap().clear();
         let r = run(&items, FOF_NOERRORUI.0 as u32, tracker.clone());
@@ -275,7 +276,7 @@ fn quietly(
                 if tracker.cancel.load(Ordering::Relaxed) {
                     return Ok(false);
                 }
-                return Err(HeldSkipped { held, left }.into());
+                return Err(HeldSkipped { held, alone: left.len() == asked, left }.into());
             }
         }
         return run(&left, retry_extra, tracker);
@@ -721,6 +722,8 @@ pub struct HeldSkipped {
     pub held: Held,
     /// The items left where they were.
     pub left: Vec<PathBuf>,
+    /// There was nothing else to do: no "rest" to speak of.
+    pub alone: bool,
 }
 
 impl std::fmt::Display for HeldSkipped {
@@ -1559,6 +1562,52 @@ mod tests {
             }
         }
         let _ = std::fs::remove_dir_all(&local);
+    }
+
+    /// A file another program holds, moved on one drive: the app is asked (never Windows' own window), the rest is moved, and the move
+    /// goes on by itself once the file is free.
+    #[test]
+    fn a_held_file_that_is_moved_asks_the_app_and_goes_on() {
+        use std::os::windows::fs::OpenOptionsExt;
+        let root = std::env::temp_dir().join(format!("rf-held-move-{}", std::process::id()));
+        let (from, to) = (root.join("from"), root.join("to"));
+        std::fs::create_dir_all(&from).unwrap();
+        std::fs::create_dir_all(&to).unwrap();
+        for free in [true, false] {
+            let (held, other) = (from.join(format!("held-{free}.txt")), from.join(format!("other-{free}.txt")));
+            std::fs::write(&held, "x").unwrap();
+            std::fs::write(&other, "y").unwrap();
+            let lock = std::sync::Mutex::new(Some(std::fs::OpenOptions::new().read(true).share_mode(0).open(&held).unwrap()));
+            let times = Arc::new(std::sync::atomic::AtomicU32::new(0));
+            let mut t = Tracker::new(Box::new(|_, _, _| {}), Arc::new(AtomicBool::new(false)));
+            let n = times.clone();
+            t.in_use = Some(Box::new(move |items, kind| {
+                assert_eq!((items.len(), kind), (1, Held::Move));
+                n.fetch_add(1, Ordering::SeqCst);
+                if free {
+                    lock.lock().unwrap().take();
+                }
+                free
+            }));
+            // (Windows' own window would wait for ever: a limit instead)
+            let (tx, rx) = std::sync::mpsc::channel();
+            let (list, dest) = (vec![held.clone(), other.clone()], to.clone());
+            std::thread::spawn(move || {
+                crate::shell::ensure_com();
+                let _ = tx.send(crate::fastcopy::transfer(Transfer::Move, &list, &dest, Arc::new(t)));
+            });
+            let r = rx.recv_timeout(std::time::Duration::from_secs(60)).expect("a window of Windows' own is waiting");
+            assert_eq!(times.load(Ordering::SeqCst), 1, "asked once: {r:?}");
+            assert!(!other.exists() && to.join(other.file_name().unwrap()).exists(), "the rest was moved");
+            assert_eq!((held.exists(), to.join(held.file_name().unwrap()).exists()), (!free, free), "{r:?}");
+            if free {
+                assert!(r.unwrap());
+            } else {
+                let s = r.unwrap_err().downcast::<HeldSkipped>().unwrap();
+                assert!(!s.alone && s.left == [held]);
+            }
+        }
+        let _ = std::fs::remove_dir_all(&root);
     }
 
     /// Issue 187: what the shell's engine shows when a copy into a protected folder needs administrator rights, and whether that

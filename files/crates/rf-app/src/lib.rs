@@ -1624,7 +1624,7 @@ pub fn main() {
             if !background_start && !no_window {
                 crate::i18n::set(settings::Settings::load().language);
                 rf_win::single_instance::notice(
-                    "rustyfiles",
+                    "Qomra",
                     t!("rustyfiles zaten yönetici olarak çalışıyor ve normal açılan bir rustyfiles ona ulaşamıyor. O pencereyi kullanın ya da onu kapatıp rustyfiles'ı yeniden açın."),
                 );
             }
@@ -1738,10 +1738,6 @@ pub fn main() {
             s
         });
         start_mark("settings loaded");
-        // (an update may have written the shortcuts again: the chosen icon goes back on them)
-        if !dock {
-            app_icon::reapply(cx.global::<settings::Settings>().app_icon.clone());
-        }
         rf_core::sort::set_turkish_collation(rf_win::encoding::user_locale_is_turkish());
         // (names the way Explorer orders them: pinyin on a Chinese Windows, accents beside their
         // base letter, issue 1071)

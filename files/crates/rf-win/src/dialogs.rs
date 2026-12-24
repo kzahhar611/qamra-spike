@@ -7,20 +7,51 @@ use windows::Win32::Foundation::HWND;
 use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, CoCreateInstance, CoTaskMemFree};
 use windows::Win32::UI::Shell::Common::COMDLG_FILTERSPEC;
 use windows::Win32::UI::Shell::{
-    FOS_FORCEFILESYSTEM, FOS_OVERWRITEPROMPT, FOS_PICKFOLDERS, FileOpenDialog, FileSaveDialog, IFileDialog, IFileOpenDialog,
-    IFileSaveDialog, SIGDN_FILESYSPATH,
+    FDE_OVERWRITE_RESPONSE, FDE_SHAREVIOLATION_RESPONSE, FDEOR_DEFAULT, FDESVR_ACCEPT, FOS_FORCEFILESYSTEM, FOS_OVERWRITEPROMPT, FOS_PICKFOLDERS,
+    FOS_SHAREAWARE, FileOpenDialog, FileSaveDialog, IFileDialog, IFileDialogEvents, IFileDialogEvents_Impl, IFileOpenDialog, IFileSaveDialog, IShellItem,
+    SIGDN_FILESYSPATH,
 };
-use windows::core::{Interface, PCWSTR};
+use windows::core::{Interface, PCWSTR, Ref, implement};
 
 use crate::wide::wide;
 
 pub enum Pick<'a> {
     /// Open an existing file; filters are (label, pattern) pairs like ("Ayar dosyası", "*.toml").
     File { filters: &'a [(&'a str, &'a str)] },
+    /// Open an existing file, also one another program holds (to free it): Windows' own dialog refuses such a file.
+    FileInUse,
     /// Choose a folder.
     Folder,
     /// Save as `default_name`.
     Save { filters: &'a [(&'a str, &'a str)], default_name: &'a str },
+}
+
+/// Says yes when the dialog finds the chosen file open in another program (it asks because of `FOS_SHAREAWARE`).
+#[implement(IFileDialogEvents)]
+struct TakeInUse;
+
+impl IFileDialogEvents_Impl for TakeInUse_Impl {
+    fn OnFileOk(&self, _: Ref<IFileDialog>) -> windows::core::Result<()> {
+        Ok(())
+    }
+    fn OnFolderChanging(&self, _: Ref<IFileDialog>, _: Ref<IShellItem>) -> windows::core::Result<()> {
+        Ok(())
+    }
+    fn OnFolderChange(&self, _: Ref<IFileDialog>) -> windows::core::Result<()> {
+        Ok(())
+    }
+    fn OnSelectionChange(&self, _: Ref<IFileDialog>) -> windows::core::Result<()> {
+        Ok(())
+    }
+    fn OnShareViolation(&self, _: Ref<IFileDialog>, _: Ref<IShellItem>) -> windows::core::Result<FDE_SHAREVIOLATION_RESPONSE> {
+        Ok(FDESVR_ACCEPT)
+    }
+    fn OnTypeChange(&self, _: Ref<IFileDialog>) -> windows::core::Result<()> {
+        Ok(())
+    }
+    fn OnOverwrite(&self, _: Ref<IFileDialog>, _: Ref<IShellItem>) -> windows::core::Result<FDE_OVERWRITE_RESPONSE> {
+        Ok(FDEOR_DEFAULT)
+    }
 }
 
 /// Shows the dialog; `None` when cancelled.
@@ -36,7 +67,7 @@ pub fn pick(owner: HWND, title: &str, kind: Pick<'_>) -> Option<PathBuf> {
         let mut specs: Vec<COMDLG_FILTERSPEC> = Vec::new();
         let filters: &[(&str, &str)] = match &kind {
             Pick::File { filters } | Pick::Save { filters, .. } => filters,
-            Pick::Folder => &[],
+            Pick::Folder | Pick::FileInUse => &[],
         };
         for (label, pattern) in filters {
             keep.push(wide(label));
@@ -56,6 +87,10 @@ pub fn pick(owner: HWND, title: &str, kind: Pick<'_>) -> Option<PathBuf> {
                 let _ = dialog.SetFileName(PCWSTR(n.as_ptr()));
             }
             Pick::File { .. } => {}
+            Pick::FileInUse => {
+                opts |= FOS_SHAREAWARE;
+                let _ = dialog.Advise(&IFileDialogEvents::from(TakeInUse));
+            }
         }
         let _ = dialog.SetOptions(opts);
         let t = wide(title);

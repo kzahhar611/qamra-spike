@@ -226,6 +226,8 @@ fn put(icons: IconThemePref, pack: String, theme_folder: String, cx: &mut App) {
     crate::icon_theme::refresh_packs();
     crate::icon_theme::clear_caches();
     crate::image_cache::clear_for_pack_change(cx);
+    // (also when the pack's name is the same: it may have been saved again)
+    crate::app_icon::refresh(cx.global::<Settings>());
     cx.refresh_windows();
 }
 

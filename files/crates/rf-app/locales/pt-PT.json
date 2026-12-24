@@ -3568,5 +3568,7 @@
  "6fe48a88": "Terminar a sessão agora?",
  "ee713f98": "O Qomra passa a ser o shell do Windows quando terminar a sessão e a iniciar de novo. Guarde primeiro o trabalho que tem aberto.",
  "bbecf93b": "Mudar o nome de um item novo logo",
- "11bab896": "Depois de criar um novo ficheiro ou pasta, o nome fica logo em edição, com o nome selecionado. Desativado: o novo item fica apenas selecionado."
+ "11bab896": "Depois de criar um novo ficheiro ou pasta, o nome fica logo em edição, com o nome selecionado. Desativado: o novo item fica apenas selecionado.",
+ "f5721e94": "Fechar os programas",
+ "36eb814a": "Forçar encerramento"
 }

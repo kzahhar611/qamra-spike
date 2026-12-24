@@ -274,10 +274,29 @@ fn desc_view(p: &Palette, title: &str, desc: SharedString) -> AnyElement {
     .absolute()
     .size_full();
     let found = FIND.with(|f| f.borrow().as_ref().is_some_and(|t| t.title == title));
+    let arabic = rf_core::qamra::text::has_rtl(&desc);
     if found || DESC_FITS.with(|f| f.borrow().get(&fits_key).copied()).unwrap_or(false) {
+        if arabic {
+            return text.relative().child(probe).child(crate::qamra::text::para(desc)).into_any_element();
+        }
         return text.relative().child(probe).child(selectable(format!("desc-text-{title}"), &desc)).into_any_element();
     }
     let open = DESC_OPEN.with(|o| o.borrow().contains(title));
+    // Qomra: Arabic wraps in reading order, with "More" under it (the text view above drew the rows of a line upside down)
+    if arabic {
+        let words = if open { desc.to_string() } else { desc_short(&desc, at).to_string() };
+        let key = title.to_string();
+        return div()
+            .id(SharedString::from(format!("desc-{title}")))
+            .cursor_pointer()
+            .on_click(move |_, window, cx| {
+                cx.stop_propagation();
+                desc_toggle(&key);
+                window.refresh();
+            })
+            .child(text.relative().child(probe).child(crate::qamra::text::para(words)).child(div().text_color(p.accent).child(if open { t!("Daha az") } else { t!("Devamı") })))
+            .into_any_element();
+    }
     let shown = if open {
         format!("{} [{}](less)", md_literal(&desc), md_literal(t!("Daha az")))
     } else {
@@ -1285,7 +1304,15 @@ pub fn render(p: &Palette, window: &mut Window, cx: &mut App, lens_owner: bool, 
     }
     let s = cx.global::<Settings>().clone();
     let search = match ui(cx).search.clone() {
-        Some(e) => e,
+        Some(e) => {
+            // (the interface's language may have changed since the box was made)
+            static SAID: std::sync::Mutex<&str> = std::sync::Mutex::new("");
+            let say = t!("Ayarlarda ara");
+            if std::mem::replace(&mut *SAID.lock().unwrap_or_else(|e| e.into_inner()), say) != say {
+                e.update(cx, |s, cx| s.set_placeholder(say, window, cx));
+            }
+            e
+        }
         None => {
             let e = cx.new(|cx| InputState::new(window, cx).placeholder(t!("Ayarlarda ara")));
             // typing redraws the page (the box is not part of a view of its own)
@@ -2095,9 +2122,9 @@ fn run_mode_card(p: &Palette, s: &Settings) -> AnyElement {
                             .gap_2()
                             .items_start()
                             .child(Icon::new(icon).size(px(15.)).mt(px(2.)).flex_shrink_0().text_color(if selected { pp.accent } else { pp.text }))
-                            .child(div().flex_1().min_w_0().text_sm().child(name)),
+                            .child(div().flex_1().min_w_0().text_sm().child(crate::qamra::text::prose(name))),
                     )
-                    .child(div().text_xs().text_color(pp.text_secondary).child(line)),
+                    .child(div().text_xs().text_color(pp.text_secondary).child(crate::qamra::text::prose(line))),
             )
     };
     let mut tiles: Vec<AnyElement> = Vec::new();
@@ -3266,6 +3293,11 @@ fn slider_position_at(x: f32, left: f32, width: f32, thumb: f32, max: u8) -> u8 
     (((x - left - thumb / 2.0) / run).clamp(0.0, 1.0) * f32::from(max)).round() as u8
 }
 
+/// The position the pointer is on, counted from the end the track is filled from (the right one in a right-to-left layout).
+fn pointed(from_left: u8, max: u8) -> u8 {
+    if layout_rtl() { max.saturating_sub(from_left) } else { from_left }
+}
+
 /// The slider being dragged right now (its id), `usize::MAX` for none. Together with `cx.has_active_drag()` it says whether to draw
 /// the thumb as the held glass lens: the press state of the element is cleared by GPUI when a drag starts.
 static HG_DRAG: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(usize::MAX);
@@ -3363,6 +3395,7 @@ pub(crate) fn slider_for(spec: SliderSpec, p: &Palette, value: u8, focus: FocusH
     let (b_drag, b_probe) = (bounds.clone(), bounds.clone());
     let root = div()
         .id(("hg-slider", id))
+        .key_context(crate::actions::SLIDER_CTX)
         .when_some(group.clone(), |d, g| d.group(g))
         .relative()
         .w(px(SLIDER_W))
@@ -3401,7 +3434,7 @@ pub(crate) fn slider_for(spec: SliderSpec, p: &Palette, value: u8, focus: FocusH
                 div()
                     .absolute()
                     .top_0()
-                    .left(relative(frac))
+                    .left(relative(crate::liquid::from_left(frac)))
                     .size(px(THUMB))
                     .rounded_full()
                     .bg(p.card_bg)
@@ -3416,7 +3449,7 @@ pub(crate) fn slider_for(spec: SliderSpec, p: &Palette, value: u8, focus: FocusH
             window.focus(&f_down, cx);
             SLIDER_HELD.store(id, std::sync::atomic::Ordering::Relaxed);
             let b = b_down.get();
-            apply_down(slider_position_at(f32::from(e.position.x), f32::from(b.left()), f32::from(b.size.width), thumb_w, max), cx);
+            apply_down(pointed(slider_position_at(f32::from(e.position.x), f32::from(b.left()), f32::from(b.size.width), thumb_w, max), max), cx);
             cx.stop_propagation();
         })
         .on_drag(SliderDrag(id), |_, _, _, cx| cx.new(|_| SliderGhost))
@@ -3428,7 +3461,7 @@ pub(crate) fn slider_for(spec: SliderSpec, p: &Palette, value: u8, focus: FocusH
                 }
                 // the same box as a click uses (the probe's), so a click and a drag agree on the value under the pointer
                 let b = b_drag.get();
-                apply_drag(slider_position_at(f32::from(e.event.position.x), f32::from(b.left()), f32::from(b.size.width), thumb_w, max), cx);
+                apply_drag(pointed(slider_position_at(f32::from(e.event.position.x), f32::from(b.left()), f32::from(b.size.width), thumb_w, max), max), cx);
             }
         })
         // (captured, so the arrows reach the slider before the file list's own shortcuts do)
@@ -3437,7 +3470,7 @@ pub(crate) fn slider_for(spec: SliderSpec, p: &Palette, value: u8, focus: FocusH
             let big = spec.big;
             move |ev: &KeyDownEvent, _, cx| {
                 let now = get(cx);
-                if let Some(v) = slider_key_in(now, ev.keystroke.key.as_str(), ev.keystroke.modifiers.shift, max, big) {
+                if let Some(v) = slider_key_in(now, crate::liquid::slider_arrow(ev.keystroke.key.as_str()), ev.keystroke.modifiers.shift, max, big) {
                     apply_key(v, cx);
                     // (no release here: a held key is a run of key presses, and a slider whose end does costly work (the dock's band
                     // and icons) would do it for each one. Whoever listens settles by itself once the steps stop.)
@@ -3498,7 +3531,7 @@ pub(crate) fn slider_frozen(p: &Palette, value: u8, max: u8) -> AnyElement {
                 div()
                     .absolute()
                     .top_0()
-                    .left(relative(frac))
+                    .left(relative(crate::liquid::from_left(frac)))
                     .size(px(THUMB))
                     .rounded_full()
                     .bg(p.card_bg)
@@ -7226,7 +7259,7 @@ fn pick_into(window: &mut Window, cx: &mut App, title: &str, target: PickTarget)
             0 => pick(owner, &title, Pick::File { filters: &f(&images) }),
             1 | 4 | 5 | 6 => pick(owner, &title, Pick::File { filters: &f(&exe) }),
             7 => pick(owner, &title, Pick::File { filters: &[("QuickLook", "QuickLook.exe")] }),
-            2 => pick(owner, &title, Pick::Save { filters: &f(&toml), default_name: "rustyfiles-ayarlar.toml" }),
+            2 => pick(owner, &title, Pick::Save { filters: &f(&toml), default_name: "qomra-settings.toml" }),
             _ => pick(owner, &title, Pick::File { filters: &f(&toml) }),
         };
         let _ = tx.send(r);
@@ -7460,7 +7493,7 @@ fn index_drives_card(p: &Palette, s: &Settings, cx: &mut App) -> AnyElement {
                             .flex_1()
                             .min_w_0()
                             .child(div().text_sm().child(t!("Bulut klasörleri")))
-                            .child(div().text_xs().text_color(p.text_secondary).child(t!("OneDrive ve benzeri bulut klasörleri buradan seçilir: seçilen klasörün kendi dizini tutulur, seçilmeyen disk taranırken atlanır."))),
+                            .child(div().text_xs().text_color(p.text_secondary).child(crate::qamra::text::prose(t!("OneDrive ve benzeri bulut klasörleri buradan seçilir: seçilen klasörün kendi dizini tutulur, seçilmeyen disk taranırken atlanır.")))),
                     ),
             );
         for r in clouds {

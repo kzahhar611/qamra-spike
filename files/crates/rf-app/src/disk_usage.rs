@@ -11,6 +11,7 @@ use gpui_kit::assets::IconName as L;
 use gpui_kit::component::{Icon, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
+use rf_core::qamra::text::ordered;
 use rf_core::format;
 use rf_core::treemap::{Rect, squarify};
 use rf_win::diskusage::{DiskScan, DiskTree, Metric};
@@ -514,6 +515,7 @@ impl Render for DiskUsageView {
             format::size(t.weight(cur, metric)),
             format!("{} {}", count(t.files(cur) as u64), t!("dosya"))
         );
+        let summary = ordered(&summary).into_owned();
         let header = h_flex()
             .px_3()
             .py_2()
@@ -593,7 +595,7 @@ impl Render for DiskUsageView {
                             .child(div().h(px(4.)).flex_1().rounded_full().bg(p.pressed).child(div().h_full().rounded_full().bg(p.accent).w(relative(frac.clamp(0.0, 1.0)))))
                             .child(div().w(px(34.)).text_xs().text_right().text_color(p.text_tertiary).child(crate::i18n::pct(frac * 100.))),
                     )
-                    .child(div().w(px(54.)).flex_shrink_0().text_xs().text_right().text_color(p.text_tertiary).when(is_dir, |d| d.child(count(t.files(id) as u64)))),
+                    .child(div().w(px(64.)).flex_shrink_0().text_xs().whitespace_nowrap().text_right().text_color(p.text_tertiary).when(is_dir, |d| d.child(count(t.files(id) as u64)))),
             );
         }
         let hidden = self.kids.len().saturating_sub(LIST_MAX);
@@ -734,14 +736,15 @@ impl Render for DiskUsageView {
         let focus = hover.or(selected).unwrap_or(cur);
         let foot = {
             let path = t.path(focus);
-            let mut s = format!("{}  ·  {}", path.to_string_lossy(), format::size(t.weight(focus, metric)));
+            // (the mark keeps the end of the path, "C:\\", with its letter among Arabic words)
+            let mut s = format!("{}\u{200E}  ·  {}", path.to_string_lossy(), format::size(t.weight(focus, metric)));
             if t.is_dir(focus) {
                 s.push_str(&format!("  ·  {}", format!("{} {}", count(t.files(focus) as u64), t!("dosya"))));
             }
             if t.skipped() > 0 && focus == 0 {
                 s.push_str(&format!("  ·  {} {}", t.skipped(), t!("klasör okunamadı")));
             }
-            s
+            ordered(&s).into_owned()
         };
 
         v_flex()
@@ -784,7 +787,7 @@ impl DiskUsageView {
             .gap_2()
             .child(Icon::new(L::ChartPie).size(px(40.)).text_color(p.accent))
             .child(div().text_color(p.text).child(t!("Disk kullanımı hesaplanıyor…")))
-            .child(div().text_sm().text_color(p.text_secondary).child(format!("{} {} · {} · {} s", count(entries), t!("öğe"), format::size(bytes), secs)))
+            .child(div().text_sm().text_color(p.text_secondary).child(ordered(&format!("{} {} · {} · {} s", count(entries), t!("öğe"), format::size(bytes), secs)).into_owned()))
             .child(div().text_xs().text_color(p.text_tertiary).child(t!("Sekmeyi kapatmak taramayı durdurur")))
     }
 }

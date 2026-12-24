@@ -117,7 +117,7 @@ fn undo_everything(local: &Path) {
     undo_dialogs(dialog_reg::CLASSES, &me);
     // Start with Windows: the app's Run values and its sign-in task when they name us, and the check that started this
     undo_run(RUN_KEY, &me);
-    let task = format!("rustyfiles start ({})", std::env::var("USERNAME").unwrap_or_default());
+    let task = format!("Qomra start ({})", std::env::var("USERNAME").unwrap_or_default());
     let schtasks = windows_dir().join(r"System32\schtasks.exe");
     let named_us = Command::new(&schtasks)
         .args(["/Query", "/TN", &task, "/XML"])
@@ -184,7 +184,7 @@ fn undo_dialogs(classes: &str, me: &Path) {
 /// The Run values that name us, and the uninstall check.
 fn undo_run(run_key: &str, me: &Path) {
     let Ok(run) = windows_registry::CURRENT_USER.options().read().write().open(run_key) else { return };
-    for name in ["rustyfiles", "DirectLook"] {
+    for name in ["Qomra", "rustyfiles", "DirectLook"] {
         if run.get_string(name).is_ok_and(|v| ours(&v, me)) {
             let _ = run.remove_value(name);
         }
@@ -275,8 +275,8 @@ fn tell_the_user() {
     unsafe {
         MessageBoxW(
             None,
-            w!("rustyfiles was uninstalled, so the Windows settings it changed have been put back. Folders open in File Explorer again."),
-            w!("rustyfiles"),
+            w!("Qomra was uninstalled, so the Windows settings it changed have been put back. Folders open in File Explorer again."),
+            w!("Qomra"),
             MB_OK | MB_ICONINFORMATION,
         )
     };

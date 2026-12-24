@@ -140,6 +140,7 @@ impl Render for ToolWindow {
             let h = crate::look::window::hwnd_of(window);
             if h != 0 {
                 rf_win::window::set_dark_mode(h, p.dark);
+                rf_win::app_icon::mark_tool_window(h);
             }
         }
         self.glass.sync(theme::window_glass(), p.dark, theme::cleartype_material(WindowBackgroundAppearance::MicaBackdrop), window, cx, |w: &mut ToolWindow| &mut w.glass);

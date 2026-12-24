@@ -33,6 +33,48 @@ pub fn from_right(line: &str) -> Cow<'_, str> {
     if has_rtl(line) && line.chars().find_map(strong) == Some(false) { Cow::Owned(format!("{RLM}{line}")) } else { Cow::Borrowed(line) }
 }
 
+/// A text whose Latin names and measures keep their order among Arabic words: [`from_right`], and a left-to-right mark before a
+/// number that belongs to a Latin word after it. Without it "(1 KB = 1024 بايت)" read "KB = 1024 1" and a size lost its unit to
+/// the other side of the line.
+pub fn ordered(text: &str) -> Cow<'_, str> {
+    if !has_rtl(text) {
+        return Cow::Borrowed(text);
+    }
+    let mut out = String::with_capacity(text.len() + 8);
+    let mut last = Some(true);
+    let mut in_number = false;
+    for (at, c) in text.char_indices() {
+        if c.is_ascii_digit() && !in_number {
+            let after = text[at..].trim_start_matches(|c: char| c.is_ascii_digit() || matches!(c, '.' | ',')).trim_start_matches([' ', '\u{00A0}']);
+            match (last, after.chars().next().and_then(strong)) {
+                (Some(true), Some(false)) => {
+                    out.push('\u{200E}');
+                    last = Some(false);
+                }
+                // "C:\\ · 764 ج.ب": the number goes with its Arabic unit, not with the path before it
+                (Some(false), Some(true)) if spaced(&text[..at]) => {
+                    out.push(RLM);
+                    last = Some(true);
+                }
+                _ => {}
+            }
+        }
+        in_number = c.is_ascii_digit() || (in_number && matches!(c, '.' | ','));
+        last = strong(c).or(last);
+        out.push(c);
+    }
+    // ("{n}" stands for a number, which has no direction)
+    if out.replace("{n}", "").chars().find_map(strong) == Some(false) {
+        out.insert(0, RLM);
+    }
+    if out == text { Cow::Borrowed(text) } else { Cow::Owned(out) }
+}
+
+/// Whether the number after `before` stands apart from the word before it ("C:\\ · 7", not "x64").
+fn spaced(before: &str) -> bool {
+    before.ends_with([' ', '\u{00A0}'])
+}
+
 /// The line of `text` (between line breaks) that the byte `at` is in.
 pub fn line_at(text: &str, at: usize) -> &str {
     let start = text[..at].rfind('\n').map_or(0, |i| i + 1);
@@ -48,6 +90,19 @@ pub fn row_from_right<'a>(line: &str, row: &'a str) -> Cow<'a, str> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_number_stays_with_its_latin_unit() {
+        assert_eq!(ordered("ثنائي (1 KB = 1024 بايت)"), "ثنائي (\u{200E}1 KB = \u{200F}1024 بايت)");
+        assert_eq!(ordered("C:\\\u{200E} · 764 ج.ب"), "\u{200F}C:\\\u{200E} · \u{200F}764 ج.ب");
+        assert_eq!(ordered("1.2 GB · 5 ملف"), "\u{200F}\u{200E}1.2 GB · \u{200F}5 ملف");
+        assert_eq!(ordered("Dock وواجهة النظام"), "\u{200F}Dock وواجهة النظام");
+        for same in ["5 ملفات", "1.2 GB", "مجلد جديد", "دقة 1920x1080 بكسل"] {
+            assert_eq!(ordered(same).replace(['\u{200E}', RLM], ""), same);
+        }
+        assert_eq!(ordered("5 ملفات"), "5 ملفات");
+        assert_eq!(ordered("{n} عنصر"), "{n} عنصر");
+    }
 
     #[test]
     fn an_arabic_sentence_that_starts_with_a_latin_name_starts_from_the_right() {

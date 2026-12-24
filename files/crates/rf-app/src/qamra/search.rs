@@ -565,6 +565,8 @@ fn saved_list(memory: &mut Memory, p: &Palette, on: &On) -> Stateful<Div> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    // (the interface library has a `test` of its own, and `super::*` brings it in)
+    use core::prelude::v1::test;
 
     #[test]
     fn numbers_in_threes() {

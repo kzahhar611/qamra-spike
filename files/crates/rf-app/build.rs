@@ -86,6 +86,7 @@ fn main() {
     println!("cargo:rerun-if-changed=directlook.rc");
     println!("cargo:rerun-if-changed=assets/rustyfiles.ico");
     println!("cargo:rerun-if-changed=assets/directlook.ico");
+    println!("cargo:rerun-if-changed=assets/qomra-folder.ico");
     // each exe gets its own name (Windows shows FileDescription in Open with / Task Manager)
     // The .rc files say 0.1.0 as a placeholder: the version resource (Task Manager, Properties →
     // Details, Apps & features) gets the crate's real version, written into a copy in OUT_DIR.
@@ -100,6 +101,7 @@ fn main() {
         let _ = std::fs::create_dir_all(&out_assets);
         let _ = std::fs::copy(dir.join("assets/rustyfiles.ico"), out_assets.join("rustyfiles.ico"));
         let _ = std::fs::copy(dir.join("assets/directlook.ico"), out_assets.join("directlook.ico"));
+        let _ = std::fs::copy(dir.join("assets/qomra-folder.ico"), out_assets.join("qomra-folder.ico"));
         // (DirectLook has no program of its own any more: it runs in rustyfiles.exe; directlook.exe is rf-launcher's small stub)
         for (rc, bin) in [("rustyfiles.rc", "rustyfiles")] {
             let text = std::fs::read_to_string(dir.join(rc)).expect("read .rc")

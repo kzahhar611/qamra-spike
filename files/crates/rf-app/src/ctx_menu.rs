@@ -622,6 +622,17 @@ impl FolderView {
             }
             v.push(row);
         }
+        // the page that frees a file or a folder: it asks the program that holds it to close, and more. Always shown (owner): it is
+        // looked for at the moment something is stuck, not known to be behind Shift
+        if !in_archive
+            && let [one] = items
+            && one.parent().is_some()
+            && !rf_win::ftp::is_remote(one)
+            && qamra_clean::paths::WinPath::of(one).is_ok()
+        {
+            let one = one.clone();
+            v.push(Item::action(rf_core::qamra::tr("فك القفل", "Unlock"), icon(L::LockOpen), act(me, move |_, _, cx| crate::qamra::unlock_for(one.clone(), cx))));
+        }
         // The commands seldom needed come with Shift held (Shift+right-click, Shift+F10), as Explorer's extended commands do, or always
         // with Settings › General › "Always show every command" (the full menus are long).
         let full = shift_down() || cx.global::<crate::settings::Settings>().menu_show_all;
@@ -630,14 +641,6 @@ impl FolderView {
             // which programs hold these open (the reason a delete or a move says another program uses a file)
             let held = items.to_vec();
             v.push(Item::action(t!("Kullanan programlar"), icon(L::Lock), act(me, move |v, w, cx| v.show_lockers(held.clone(), w, cx))));
-            // the page that frees one: it asks the program to close, and more
-            if let [one] = items
-                && !rf_win::ftp::is_remote(one)
-                && qamra_clean::paths::WinPath::of(one).is_ok()
-            {
-                let one = one.clone();
-                v.push(Item::action(rf_core::qamra::tr("فك القفل", "Unlock"), icon(L::LockOpen), act(me, move |_, _, cx| crate::qamra::unlock_for(one.clone(), cx))));
-            }
             // past the Recycle Bin, as Shift+Delete (issue 458: it was only the shortcut)
             v.push(Item::action(t!("Kalıcı olarak sil"), icon(L::TrashOff), act(me, |v, w, cx| v.delete_selected(true, w, cx))).hint(crate::keymap_editor::menu_keys("Shift+Del", cx)));
         }

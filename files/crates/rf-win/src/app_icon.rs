@@ -100,6 +100,28 @@ pub(crate) fn load_window_icon(wanted: Option<&str>, size: i32) -> Option<window
     }
 }
 
+/// The windows that keep Qomra's own mark: its tools, which are not the file manager.
+static MARKED: parking_lot::Mutex<Vec<isize>> = parking_lot::Mutex::new(Vec::new());
+
+/// Gives a tool's window Qomra's mark (resource 3 of the program) and keeps [`apply_to_windows`] off it.
+pub fn mark_tool_window(hwnd: isize) {
+    use windows::Win32::Foundation::{HWND, LPARAM, WPARAM};
+    use windows::Win32::System::LibraryLoader::GetModuleHandleW;
+    use windows::Win32::UI::WindowsAndMessaging::{ICON_BIG, ICON_SMALL, IMAGE_ICON, IsWindow, LR_DEFAULTCOLOR, LR_SHARED, LoadImageW, PostMessageW, WM_SETICON};
+    use windows::core::PCWSTR;
+    let mut marked = MARKED.lock();
+    unsafe {
+        marked.retain(|h| *h != hwnd && IsWindow(Some(HWND(*h as _))).as_bool());
+        marked.push(hwnd);
+        let Ok(module) = GetModuleHandleW(None) else { return };
+        for (kind, size) in [(ICON_BIG, 32), (ICON_SMALL, 16)] {
+            if let Ok(icon) = LoadImageW(Some(module.into()), PCWSTR(3 as *const u16), IMAGE_ICON, size, size, LR_DEFAULTCOLOR | LR_SHARED) {
+                let _ = PostMessageW(Some(HWND(hwnd as _)), WM_SETICON, WPARAM(kind as usize), LPARAM(icon.0 as isize));
+            }
+        }
+    }
+}
+
 /// Puts the chosen icon on rustyfiles' own windows: the window class (so every window opened later has it) and each window now open
 /// (so the taskbar button changes at once). The shortcuts alone are not enough: with "Combine taskbar buttons" on "When the taskbar
 /// is full" or "Never" the running window's button shows the window's own icon, the program's default, not the pinned shortcut's
@@ -122,7 +144,7 @@ pub fn apply_to_windows(wanted: Option<&str>) -> usize {
         // "GPUI::Window"; the old fork's "Zed::Window" stayed here, so no window was found and the setting changed only the shortcuts
         // (Discord, 2026-12-20: "App icon fails to change")
         let class = String::from_utf16_lossy(&name[..n.max(0) as usize]);
-        if pid == unsafe { GetCurrentProcessId() } && (class == "GPUI::Window" || class == "Zed::Window") {
+        if pid == unsafe { GetCurrentProcessId() } && (class == "GPUI::Window" || class == "Zed::Window") && !MARKED.lock().contains(&(h.0 as isize)) {
             out.push(h.0 as isize);
         }
         BOOL(1)

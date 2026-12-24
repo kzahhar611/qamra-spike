@@ -873,7 +873,11 @@ impl Render for DialogView {
                             .p_6()
                             .gap_3()
                             .child(div().text_lg().font_weight(FontWeight::SEMIBOLD).child(self.title.clone()))
-                            .children(self.message.clone().map(|m| div().text_sm().text_color(p.text_secondary).child(m)))
+                            .children(self.message.clone().map(|m| {
+                                let d = div().text_sm().text_color(p.text_secondary);
+                                // (Arabic wraps in reading order: `qamra::text`)
+                                if rf_core::qamra::text::has_rtl(&m) { d.child(crate::qamra::text::para(m)) } else { d.child(m) }
+                            }))
                             .children(self.input.as_ref().map(|i| text_box(i, self.masked, None, if self.error.is_some() { p.danger } else { p.accent }, &p)))
                             .children(self.textarea.as_ref().map(|t| textarea_box(t, if self.error.is_some() { p.danger } else { p.accent }, &p)))
                             .children(self.body.as_ref().map(|b| b.view.clone()))

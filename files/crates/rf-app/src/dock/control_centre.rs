@@ -1610,9 +1610,11 @@ impl CcView {
         let (b_down, b_drag) = (bounds.clone(), bounds);
         let (track, lane) = crate::liquid::slider_parts(which + 40, group.clone(), &look.theme, width - 2.0 * crate::liquid::SL_BORDER, frac, dragging);
         let focus = self.stop("cc-slider", which, cx);
+        let f_down = focus.clone();
         let ring = look.accent;
         div()
             .id(("cc-slider", which))
+            .key_context(crate::actions::SLIDER_CTX)
             .group(group)
             .relative()
             .w(px(width))
@@ -1640,7 +1642,7 @@ impl CcView {
             })
             .on_key_down(cx.listener(move |this, ev: &KeyDownEvent, _, cx| {
                 let Some((frac, parts)) = this.slider_state(which, cx) else { return };
-                if let Some(f) = cc_model::slider_key(frac, ev.keystroke.key.as_str(), ev.keystroke.modifiers.shift, parts) {
+                if let Some(f) = cc_model::slider_key(frac, crate::liquid::slider_arrow(ev.keystroke.key.as_str()), ev.keystroke.modifiers.shift, parts) {
                     if this.drag_to(which, f, cx) && which == SL_VOLUME {
                         this.play_volume_chime_step(cx);
                     }
@@ -1653,10 +1655,12 @@ impl CcView {
             .child(lane)
             .on_mouse_down(
                 MouseButton::Left,
-                cx.listener(move |this, e: &MouseDownEvent, _, cx| {
+                cx.listener(move |this, e: &MouseDownEvent, window, cx| {
+                    // (the arrows go on from where the pointer put it, as in Settings)
+                    window.focus(&f_down, cx);
                     let b = b_down.get();
                     this.drag = Some(which);
-                    let f = cc_model::slider_fraction_at(f32::from(e.position.x), f32::from(b.left()), f32::from(b.size.width));
+                    let f = crate::liquid::from_left(cc_model::slider_fraction_at(f32::from(e.position.x), f32::from(b.left()), f32::from(b.size.width)));
                     this.drag_to(which, f, cx);
                     cx.stop_propagation();
                 }),
@@ -1666,7 +1670,7 @@ impl CcView {
                 if e.drag(cx).0 == which {
                     this.drag = Some(which);
                     let b = b_drag.get();
-                    let f = cc_model::slider_fraction_at(f32::from(e.event.position.x), f32::from(b.left()), f32::from(b.size.width));
+                    let f = crate::liquid::from_left(cc_model::slider_fraction_at(f32::from(e.event.position.x), f32::from(b.left()), f32::from(b.size.width)));
                     this.drag_to(which, f, cx);
                 }
             }))

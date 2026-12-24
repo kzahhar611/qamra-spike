@@ -152,6 +152,8 @@ gpui_kit::actions!(
 );
 
 pub const FOLDER_CTX: &str = "FolderView";
+/// A slider with the keyboard focus, inside whatever page it is on.
+pub const SLIDER_CTX: &str = "Slider";
 /// The folder tree's key context. Tab is bound in it (to [`LeaveTree`]) because the component library binds Tab at the window's
 /// root to "focus the next tab stop": a binding is matched before any key listener is asked, so the tree's own key handler never
 /// saw Tab, and the keyboard stayed in the tree (issue 38: "TAB seems to be buggy, mine is not going anywhere"). A binding in a
@@ -242,6 +244,12 @@ pub(crate) fn types_text(keys: &str) -> bool {
 /// replaces the built-in one, as the shortcut editor shows it, so the old keys are free for another command. (With both bound,
 /// the built-in one kept working, and in a nearer context such as the file list's it won over a custom one on the same keys.)
 /// A shortcut set or reset in Settings binds everything anew ([`rebind`]), so this holds at once.
+fn slider_keys() -> Vec<KeyBinding> {
+    ["left", "right", "up", "down", "home", "end", "pageup", "pagedown", "shift-left", "shift-right", "shift-up", "shift-down"]
+        .map(|key| KeyBinding::new(key, NoAction {}, Some(SLIDER_CTX)))
+        .into()
+}
+
 fn bind_defaults(cx: &mut App, bindings: impl IntoIterator<Item = KeyBinding>) {
     let custom: std::collections::HashSet<String> =
         cx.global::<crate::settings::Settings>().keybindings.values().map(|a| short_name(a).to_string()).collect();
@@ -346,6 +354,9 @@ fn bind(cx: &mut App) {
         KeyBinding::new("shift-insert", gpui_kit::base::input::Paste, Some("Input")),
     ]);
     bind_defaults(cx, nav_bindings());
+    // The keys a slider moves by are its own while it has the focus. A page of Settings is a tab, so the file list's shortcuts for the
+    // same keys (Left, Home, Page Up...) took them first and the slider never heard one: a key bound to nothing here goes on to it.
+    bind_defaults(cx, slider_keys());
     bind_defaults(cx, [
         KeyBinding::new("alt-up", GoUp, None),
         KeyBinding::new("alt-home", GoHome, None),
@@ -537,6 +548,20 @@ mod tests {
         assert_eq!(state.press(&backspace, true, true), BackspaceDecision::Consume);
         state.release(&backspace);
         assert_eq!(state.press(&backspace, true, true), BackspaceDecision::Navigate);
+    }
+
+    /// A focused slider hears its own keys, inside a page that has shortcuts on them; the page keeps them everywhere else.
+    #[test]
+    fn a_focused_slider_takes_its_keys_from_the_file_list() {
+        use gpui_kit::{KeyContext, Keymap};
+        let mut bindings = vec![KeyBinding::new("left", super::SelectLeft, Some(super::FOLDER_CTX)), KeyBinding::new("shift-right", super::ExtendRight, Some(super::FOLDER_CTX))];
+        bindings.extend(super::slider_keys());
+        let map = Keymap::new(bindings);
+        let (page, slider) = (KeyContext::parse(super::FOLDER_CTX).unwrap(), KeyContext::parse(super::SLIDER_CTX).unwrap());
+        for k in ["left", "shift-right"] {
+            assert_eq!(map.bindings_for_input(&[key(k)], &[page.clone()]).0.len(), 1, "{k} in the list");
+            assert!(map.bindings_for_input(&[key(k)], &[page.clone(), slider.clone()]).0.is_empty(), "{k} on a slider");
+        }
     }
 
     #[test]

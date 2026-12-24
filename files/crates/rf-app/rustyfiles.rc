@@ -1,5 +1,8 @@
-// App icon: id 1 is what GPUI loads for its windows (platform.rs load_icon).
-1 ICON "assets/rustyfiles.ico"
+// The file manager's icon, a folder: id 1 is what GPUI loads for its windows (platform.rs load_icon). With an icon pack in use the
+// windows and shortcuts get that pack's folder instead (src/app_icon.rs).
+1 ICON "assets/qomra-folder.ico"
+// Qomra's own mark: the tools' windows and the entry in Windows' list of installed apps.
+3 ICON "assets/rustyfiles.ico"
 // DirectLook's icon (a magnifier with the bolt): DirectLook runs in this program (`--directlook`) and its tray icon must tell apart
 // from rustyfiles' at a glance (Discord, 2026-11-23), so it loads this one (rf_win::tray::set_icon_resource).
 2 ICON "assets/directlook.ico"

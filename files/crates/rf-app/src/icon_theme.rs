@@ -576,6 +576,23 @@ pub fn prewarm(pack: &str) {
     }
 }
 
+/// The pack's plain folder at each of `sizes` (straight BGRA, square), for the file manager's own icon. Empty: the pack has none.
+pub(crate) fn folder_pictures(pack: &str, sizes: &[u32]) -> Vec<(u32, Vec<u8>)> {
+    let pack = effective_pack(pack);
+    let Some((root, t)) = theme(&pack) else { return Vec::new() };
+    let one = |px: u32| {
+        let path = find_icon(&root, &t, FOLDER_NAMES, px, &mut vec![pack.clone()])?;
+        let bytes = read_asset(&path)?;
+        if path.extension().is_some_and(|e| e.eq_ignore_ascii_case("svg")) {
+            return raster_svg_bytes(&bytes, px)?.as_bytes(0).map(|b| b.to_vec());
+        }
+        let mut buf = image::load_from_memory(&bytes).ok()?.resize_exact(px, px, image::imageops::FilterType::Lanczos3).to_rgba8();
+        to_bgra(buf.as_mut());
+        Some(buf.into_raw())
+    };
+    sizes.iter().filter_map(|&px| Some((px, one(px)?))).collect()
+}
+
 /// Look up explicit freedesktop icon names, first match wins. Used for locations (drives, WSL,
 /// Downloads) where a file kind is too generic.
 pub fn image_for_names(pack: &str, names: &[&str], px: u32) -> Option<Arc<RenderImage>> {

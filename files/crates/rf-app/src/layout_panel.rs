@@ -121,7 +121,7 @@ fn render(v: &Entity<FolderView>, owner: AnyWindowHandle, dual: Rc<Cell<bool>>, 
             div()
                 .absolute()
                 .top(px(3.))
-                .left(px(knob_left(frac)))
+                .left(px(knob_left(crate::liquid::from_left(frac))))
                 .size(px(KNOB_D))
                 .rounded_full()
                 .bg(p.card_bg)
@@ -144,7 +144,8 @@ fn render(v: &Entity<FolderView>, owner: AnyWindowHandle, dual: Rc<Cell<bool>>, 
             div()
                 .id(("lt-size-icon", i))
                 .absolute()
-                .left(px(center_x - icon_size / 2.))
+                // (under its stop, which a right-to-left layout counts from the right)
+                .left(px(if layout_rtl() { SLIDER_TRACK_W - center_x } else { center_x } - icon_size / 2.))
                 .top(px((MAX_ICON_SIZE - icon_size) / 2.))
                 .text_color(if stop_selected(i, cur, enabled) {
                     p.accent

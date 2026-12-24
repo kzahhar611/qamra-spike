@@ -23,6 +23,13 @@ pub fn para(text: impl Into<Para>) -> Para {
     text.into()
 }
 
+/// A text of the settings that may wrap: Arabic in reading order ([`para`]; drawn plainly its second row stood above the first), any
+/// other as it always was.
+pub fn prose(text: impl Into<SharedString>) -> AnyElement {
+    let text = text.into();
+    if rf_core::qamra::text::has_rtl(&text) { para(text).into_any_element() } else { text.into_any_element() }
+}
+
 /// The name of a file or a program: its own first letter says which side it starts from, as in the files list.
 pub fn own(text: impl Into<SharedString>) -> Para {
     Para { own: true, ..Para::new(text.into()) }
@@ -236,6 +243,8 @@ impl Element for Para {
 #[cfg(test)]
 mod tests {
     use super::*;
+    // (the interface library has a `test` of its own, and `super::*` brings it in)
+    use core::prelude::v1::test;
 
     /// One unit per letter, so that the rows can be counted by hand.
     fn rows(text: &str, max: f32) -> Vec<String> {

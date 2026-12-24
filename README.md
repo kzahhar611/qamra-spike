@@ -18,6 +18,8 @@
 - **المساعد (اختياري):** بحسابك أو بمفتاح API، وما بيغيرش حاجة قبل موافقتك.
 - **الشكل:** حزم أيقونات، وثيم بألوان شركتك، وDock.
 
+> **دي نسخة تجريبية (Beta).** ممكن تلاقي فيها أخطاء. قمرة بتقولك لما ينزل تحديث، وإنت اللي بتختار تنزّله. لقيت مشكلة؟ [ابعتها هنا](https://qomraos.app/feedback).
+
 ### التثبيت
 نزّل `Qomra-<version>-setup.exe` من صفحة الإصدارات، وقارن [بصمة SHA-256](https://qomraos.app/security). الملف لسه من غير توقيع رقمي، فـ Windows ممكن يعرض تحذير SmartScreen.
 
@@ -25,6 +27,8 @@
 
 ## In English
 Qomra is one free and open source app for 64-bit Windows 10 and 11, in Arabic and English: a file manager with tabs, search and bulk rename; a task manager; a tool that shows what holds a file and frees it; disk clean-up with duplicates; full app removal and per-app limits; a screenshot editor and step recorder; keyboard layout correction; an optional assistant that changes nothing without your approval; icon packs, a company theme and a Dock.
+
+> **This is a beta.** You may find errors in it. Qomra tells you when an update is out, and you choose whether to get it. Found a problem? [Send it here](https://qomraos.app/en/feedback).
 
 Download `Qomra-<version>-setup.exe` from the releases page and compare its SHA-256 fingerprint. It is not code signed yet, so Windows SmartScreen may show a warning.
 

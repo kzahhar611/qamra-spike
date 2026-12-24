@@ -166,6 +166,8 @@ pub fn licences(p: &Palette) -> AnyElement {
 #[cfg(test)]
 mod tests {
     use super::*;
+    // (the interface library has a `test` of its own, and `super::*` brings it in)
+    use core::prelude::v1::test;
 
     #[test]
     fn every_text_is_there() {

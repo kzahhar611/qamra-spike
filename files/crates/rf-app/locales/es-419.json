@@ -3568,5 +3568,7 @@
  "6fe48a88": "¿Cerrar sesión ahora?",
  "ee713f98": "Qomra pasa a ser el shell de Windows al cerrar sesión e iniciarla de nuevo. Guarde antes su trabajo abierto.",
  "bbecf93b": "Cambiar el nombre de un elemento nuevo de inmediato",
- "11bab896": "Después de crear un archivo o una carpeta nuevos, abra de inmediato su nombre para editarlo, con el nombre seleccionado. Desactivado: el elemento nuevo solo queda seleccionado."
+ "11bab896": "Después de crear un archivo o una carpeta nuevos, abra de inmediato su nombre para editarlo, con el nombre seleccionado. Desactivado: el elemento nuevo solo queda seleccionado.",
+ "f5721e94": "Cerrar los programas",
+ "36eb814a": "Forzar cierre"
 }

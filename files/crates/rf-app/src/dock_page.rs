@@ -1197,7 +1197,7 @@ pub(crate) fn page(p: &Palette, s: &Settings, size_slider: Option<AnyElement>, s
     } else {
         s
     };
-    let mut out: Vec<AnyElement> = vec![div().pb_1().text_sm().text_color(p.text_secondary).child(intro()).into_any_element()];
+    let mut out: Vec<AnyElement> = vec![div().pb_1().text_sm().text_color(p.text_secondary).child(crate::qamra::text::prose(intro())).into_any_element()];
     let mut size_slider = size_slider;
     let mut side_card = side_card;
     let mut opacity_slider = opacity_slider;
@@ -1357,7 +1357,7 @@ fn held_off_card(p: &Palette, s: &Settings) -> Option<AnyElement> {
 static HOW_OPEN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 fn note_line(p: &Palette, text: impl Into<SharedString>, warning: bool) -> Div {
-    div().pl(px(50.)).pr_4().pb_3().text_xs().text_color(if warning { p.danger } else { p.text_secondary }).child(text.into())
+    div().pl(px(50.)).pr_4().pb_3().text_xs().text_color(if warning { p.danger } else { p.text_secondary }).child(crate::qamra::text::prose(text))
 }
 
 fn apps_where_choices() -> Vec<(DockAppsWhere, String)> {
@@ -1937,7 +1937,7 @@ mod tests {
     #[test]
     fn the_dock_switch_has_its_texts_and_every_text_has_its_english_pair() {
         while_turkish(|| {
-            let en: HashSet<&str> = crate::i18n_en::EN.iter().map(|(k, _)| *k).collect();
+            let en: HashSet<&str> = crate::i18n_en::EN.iter().map(|(k, _)| crate::i18n::t(k)).collect();
             let has = |text: &str| en.contains(text);
             for e in entries() {
                 if e.field == "dock_enabled" {

@@ -1921,7 +1921,7 @@ fn hypersearch_logo() -> Option<AnyElement> {
             .id("qs-brand")
             .flex_shrink_0()
             .opacity(0.85)
-            .tooltip(|w, cx| gpui_kit::component::tooltip::Tooltip::new("rustyfiles HyperSearch").build(w, cx))
+            .tooltip(|w, cx| gpui_kit::component::tooltip::Tooltip::new("Qomra HyperSearch").build(w, cx))
             .child(gpui_kit::img(img).size(px(20.)).object_fit(ObjectFit::Contain))
             .into_any_element(),
     )

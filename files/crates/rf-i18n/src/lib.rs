@@ -321,7 +321,69 @@ pub fn is_tr() -> bool {
 }
 
 static EN: LazyLock<HashMap<&'static str, &'static str>> =
-    LazyLock::new(|| crate::i18n_en::EN.iter().copied().collect());
+    LazyLock::new(|| crate::i18n_en::EN.iter().map(|&(tr, en)| (tr, shown(en, "Qomra"))).collect());
+
+/// The Turkish texts that name the program, with its own name in them (the key itself stays: the tables are found by it).
+static TR: LazyLock<HashMap<&'static str, &'static str>> =
+    LazyLock::new(|| crate::i18n_en::EN.iter().filter_map(|&(tr, _)| named(tr, "Qomra").map(|s| (tr, &*Box::leak(s.into_boxed_str())))).collect());
+
+fn turkish(tr: &'static str) -> &'static str {
+    TR.get(tr).copied().unwrap_or(tr)
+}
+
+/// `text` with this program's name where the texts it came with say "rustyfiles" (`None`: it does not say it). One place for every
+/// language, so a text that arrives with an update has the right name too. What is typed or looked for on the disk keeps its real
+/// name: "rustyfiles.exe", "rustyfiles.log", "rustyfiles-shellguard.exe", "rustyfiles --snip", an address.
+fn named(text: &str, name: &str) -> Option<String> {
+    const OLD: &str = "rustyfiles";
+    // (ASCII only, so every place in it is the same place in `text`)
+    let lower = text.to_ascii_lowercase();
+    let mut out = String::new();
+    let mut done = 0;
+    let mut changed = false;
+    for (at, _) in lower.match_indices(OLD) {
+        let end = at + OLD.len();
+        let mut after = text[end..].chars();
+        let real = match (after.next(), after.next()) {
+            (Some('.' | '-'), Some(c)) => c.is_ascii_alphanumeric(),
+            (Some('_'), _) => true,
+            (Some(' '), Some('-')) => after.next() == Some('-'),
+            _ => false,
+        };
+        if real || text[..at].ends_with(['/', '\\', '_', '@']) {
+            continue;
+        }
+        out.push_str(&text[done..at]);
+        out.push_str(name);
+        done = end;
+        // the ending that goes with the old name goes with the new one: "rustyfiles' menu", Turkish "rustyfiles'ta"
+        if let Some(rest) = text[end..].strip_prefix('\'') {
+            let ending: &str = &rest[..rest.find(|c: char| !c.is_alphabetic()).unwrap_or(rest.len())];
+            let new = match ending {
+                "" if !text[..at].ends_with('\'') => "s",
+                "ı" => "yı",
+                "ın" => "nın",
+                "ta" => "da",
+                "tan" => "dan",
+                "taki" => "daki",
+                "a" => "ya",
+                other => other,
+            };
+            if new != ending {
+                out.push('\'');
+                out.push_str(new);
+                done = end + 1 + ending.len();
+            }
+        }
+        changed = true;
+    }
+    out.push_str(&text[done..]);
+    changed.then_some(out)
+}
+
+fn shown(text: &'static str, name: &str) -> &'static str {
+    named(text, name).map_or(text, |s| Box::leak(s.into_boxed_str()))
+}
 
 /// Parsed locale files, each on first use. Texts are leaked once (a few hundred per language).
 static TABLES: LazyLock<Vec<OnceLock<HashMap<u32, &'static str>>>> = LazyLock::new(|| LOCALES.iter().map(|_| OnceLock::new()).collect());
@@ -344,7 +406,12 @@ fn table(i: u16) -> Option<&'static HashMap<u32, &'static str>> {
             log::warn!("i18n: {} unreadable: {e}", LOCALES[i as usize].0);
             HashMap::new()
         });
+        let rtl = RTL.contains(&LOCALES[i as usize].0);
+        let name = if LOCALES[i as usize].0 == "ar" { "قمرة" } else { "Qomra" };
         raw.into_iter()
+            .map(|(k, v)| (k, named(&v, name).unwrap_or(v)))
+            // (Latin names and measures among right-to-left words keep their order)
+            .map(|(k, v)| if rtl { (k, rf_core::qamra::text::ordered(&v).into_owned()) } else { (k, v) })
             .filter_map(|(k, v)| Some((u32::from_str_radix(&k, 16).ok()?, &*Box::leak(v.into_boxed_str()))))
             .collect()
     }))
@@ -365,7 +432,7 @@ pub fn english_of(shown: &str) -> Option<&'static str> {
         let mut m: HashMap<&'static str, &'static str> = HashMap::with_capacity(EN.len());
         for (&tr, &en) in EN.iter() {
             let local = match i {
-                None => tr,
+                None => turkish(tr),
                 Some(i) => table(i).and_then(|t| t.get(&key_id(tr)).copied()).unwrap_or(en),
             };
             m.entry(local).or_insert(en);
@@ -392,7 +459,7 @@ fn lookup(key: &str) -> Option<&'static str> {
 /// Translates a Turkish literal. Missing entries fall back to English, then to the Turkish text.
 pub fn t(tr: &'static str) -> &'static str {
     if is_tr() {
-        return tr;
+        return turkish(tr);
     }
     match lookup(tr) {
         Some(s) => s,
@@ -408,7 +475,7 @@ pub fn t(tr: &'static str) -> &'static str {
 /// "Geri al" in Polish).
 pub fn t_tip(tr: &'static str) -> String {
     if is_tr() {
-        return tr.to_string();
+        return turkish(tr).to_string();
     }
     if let Some(s) = lookup(tr) {
         return s.to_string();
@@ -440,7 +507,7 @@ fn coded(s: &str) -> Option<(&str, &str)> {
 
 pub fn td(s: &str) -> String {
     if is_tr() {
-        return s.to_string();
+        return TR.get(s).map_or(s, |t| *t).to_string();
     }
     if let Some(t) = lookup(s) {
         return t.to_string();
@@ -519,6 +586,26 @@ macro_rules! t {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_program_is_called_by_its_own_name_in_every_language() {
+        assert_eq!(named("Use the rustyfiles Dock", "Qomra").as_deref(), Some("Use the Qomra Dock"));
+        assert_eq!(named("RustyFiles' theme. Restart rustyfiles.", "Qomra").as_deref(), Some("Qomra's theme. Restart Qomra."));
+        assert_eq!(named("rustyfiles'ta aç, rustyfiles'ın menüsü", "Qomra").as_deref(), Some("Qomra'da aç, Qomra'nın menüsü"));
+        assert_eq!(named("the 'rustyfiles' folder", "Qomra").as_deref(), Some("the 'Qomra' folder"));
+        assert_eq!(named("rustyfiles closes; rustyfiles.log and rustyfiles-shellguard.exe stay", "Qomra").as_deref(), Some("Qomra closes; rustyfiles.log and rustyfiles-shellguard.exe stay"));
+        for real in ["rustyfiles --snip", "rustyfiles.exe --snip", "RUSTYFILES_DESKTOP_DIR", "rustyfiles_dialog.dll", "github.com/gelenmedya/rustyfiles", "Files"] {
+            assert_eq!(named(real, "Qomra"), None, "{real}");
+        }
+        let left = |t: &str| named(t, "Qomra").is_some();
+        for (tr, en) in crate::i18n_en::EN {
+            assert!(!left(EN[tr]), "{en}");
+            assert!(!left(turkish(tr)), "{tr}");
+        }
+        for (i, (code, _)) in LOCALES.iter().enumerate() {
+            assert!(table(i as u16).unwrap().values().all(|t| !left(t)), "{code}");
+        }
+    }
 
     /// Every locale is stored deflated (build.rs) and comes back as a table of its texts: one that failed would fall back to
     /// English silently.
@@ -602,7 +689,7 @@ mod tests {
         // One test mutates the global language; keep everything in it.
         set(Lang::Tr);
         for (tr, _) in crate::i18n_en::EN {
-            assert_eq!(t(tr), *tr);
+            assert_eq!(t(tr), turkish(tr));
         }
         assert_eq!(items(1), "1 öğe");
         assert_eq!(pct(53.), "%53");

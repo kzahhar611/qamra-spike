@@ -989,8 +989,12 @@ fn finish(kind: Transfer, sources: &[PathBuf], dest_dir: &Path, tracker: &Arc<Tr
     // counted and the verification and (for a move) the removal of the verified sources still happen, then the user is told how many
     // items are left (`PartlyDone`), instead of being told nothing changed while the copies sit at the destination.
     let mut left = 0usize;
+    // Items the user skipped because another program holds them: said at the end, after what was copied has been checked and (for a
+    // move) taken away from where it was.
+    let mut skipped: Vec<PathBuf> = Vec::new();
     if !out.whole.is_empty() {
-        ok &= absorb_no_shell(crate::fileops::transfer_tracked(kind, &out.whole, dest_dir, tracker.clone()), out.whole.len(), &mut left)?;
+        let r = keep_skipped(crate::fileops::transfer_tracked(kind, &out.whole, dest_dir, tracker.clone()), &mut skipped);
+        ok &= absorb_no_shell(r, out.whole.len(), &mut left)?;
     }
     // failed single files: one shell call per destination folder
     let mut by_dir: Vec<(PathBuf, Vec<PathBuf>)> = Vec::new();
@@ -1002,7 +1006,8 @@ fn finish(kind: Transfer, sources: &[PathBuf], dest_dir: &Path, tracker: &Arc<Tr
     }
     for (d, fs) in by_dir {
         let t = leftover_tracker(tracker);
-        ok &= absorb_no_shell(crate::fileops::transfer_tracked(kind, &fs, &d, t), fs.len(), &mut left)?;
+        let r = keep_skipped(crate::fileops::transfer_tracked(kind, &fs, &d, t), &mut skipped);
+        ok &= absorb_no_shell(r, fs.len(), &mut left)?;
     }
     // checks: asked for, or a move about to delete its sources
     let mode = match (tracker.verify_mode(), kind) {
@@ -1038,7 +1043,25 @@ fn finish(kind: Transfer, sources: &[PathBuf], dest_dir: &Path, tracker: &Arc<Tr
         let op = if kind == Transfer::Copy { crate::engine_guard::Op::Copy } else { crate::engine_guard::Op::Move };
         return Err(crate::engine_guard::PartlyDone { op, left: Some(left) }.into());
     }
+    if !skipped.is_empty() {
+        let alone = skipped.len() >= sources.len() && sources.iter().all(|s| skipped.contains(s));
+        return Err(crate::fileops::HeldSkipped { held: crate::fileops::Held::Move, left: skipped, alone }.into());
+    }
     Ok(ok)
+}
+
+/// The items skipped in the "in use" window go to `skipped`, and the work goes on.
+fn keep_skipped(r: anyhow::Result<bool>, skipped: &mut Vec<PathBuf>) -> anyhow::Result<bool> {
+    match r {
+        Err(e) => match e.downcast::<crate::fileops::HeldSkipped>() {
+            Ok(s) => {
+                skipped.extend(s.left);
+                Ok(true)
+            }
+            Err(e) => Err(e),
+        },
+        ok => ok,
+    }
 }
 
 /// The tracker for the single files our engine could not write, handed to the shell's engine. Its results stay its own (the shell
@@ -1049,6 +1072,12 @@ fn leftover_tracker(main: &Arc<Tracker>) -> Arc<Tracker> {
     let to = main.clone();
     let mut t = Tracker::new(Box::new(move |total, done, name| (to.on_progress)(total, done, name)), main.cancel.clone());
     t.paused = main.paused.clone();
+    // An item another program holds is asked about in the app's own window here too: without this a held file in a move got
+    // Windows' "File In Use", which cannot close the program, and its Cancel left only an error number.
+    if main.in_use.is_some() {
+        let ask = main.clone();
+        t.in_use = Some(Box::new(move |items, held| ask.in_use.as_ref().is_some_and(|f| f(items, held))));
+    }
     Arc::new(t)
 }
 

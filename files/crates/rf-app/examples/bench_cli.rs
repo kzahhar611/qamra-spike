@@ -15,6 +15,7 @@ fn main() -> anyhow::Result<()> {
         open: if quick { vec![rf_app::bench::OpenTest::Files10k] } else { rf_app::bench::OpenTest::ALL.to_vec() },
         copy: !quick,
         engines: !quick,
+        thorough: false,
     };
     let cancel = AtomicBool::new(false);
     let r = rf_app::bench::run(&plan, &|p| eprintln!("{p:?}"), &cancel)?;

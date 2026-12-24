@@ -103,7 +103,7 @@ pub(crate) async fn settle_in_use(paths: Vec<PathBuf>, why: &'static str, skip: 
         let msg = in_use_message(why, &holdings, single_file_target(&paths, &holdings));
         let mut labels: Vec<(SharedString, Kind)> = vec![(t!("Yeniden dene").into(), Kind::Primary)];
         let close_ix = (!closable.is_empty()).then(|| {
-            labels.push(if force { (t!("Zorla kapat").into(), Kind::Danger) } else { (t!("Programları kapat").into(), Kind::Normal) });
+            labels.push(if force { (t!("Zorla kapat ve sürdür").into(), Kind::Danger) } else { (t!("Programları kapat ve sürdür").into(), Kind::Normal) });
             labels.len() - 1
         });
         // A delete or a move has done everything else before it asks: leaving these is a skip, not a cancel (a Discord report). A
@@ -132,10 +132,18 @@ pub(crate) async fn settle_in_use(paths: Vec<PathBuf>, why: &'static str, skip: 
             return true;
         }
         log::info!("in use: asking {closable:?} to close for {paths:?}");
-        let left = cx
+        // Something is on the screen while the programs close: the window went away for up to five seconds with no word, as if nothing
+        // had been pressed. It comes before they are asked, so a program's own "save?" question is not covered by it.
+        let waiting = vec![(if skip { t!("Atla") } else { t!("İptal") }.into(), Kind::Normal)];
+        let words = rf_core::qamra::tr("لو البرنامج سألك تحفظ شغلك، رد عليه الأول.", "If the program asks to save your work, answer it first.");
+        let title = rf_core::qamra::tr("بنستنى البرنامج يقفل", "Waiting for the program to close");
+        let Ok(stop) = handle.update(cx, |_, window, cx| crate::prompt::pick_rich(title, words.to_string(), None, waiting, window, cx)) else { return false };
+        let closing = cx
             .background_spawn(async move {
-                for &pid in &closable {
-                    lockers::ask_to_close(pid);
+                let asked: usize = closable.iter().map(|&pid| lockers::ask_to_close(pid)).sum();
+                // (none of them has a window to close: nothing to wait for)
+                if asked == 0 {
+                    return closable.iter().any(|&p| lockers::running(p));
                 }
                 // up to 5 s for them to go (one may ask to save first: then the user answers it and presses Retry)
                 for _ in 0..50 {
@@ -145,8 +153,18 @@ pub(crate) async fn settle_in_use(paths: Vec<PathBuf>, why: &'static str, skip: 
                     std::thread::sleep(std::time::Duration::from_millis(100));
                 }
                 closable.iter().any(|&p| lockers::running(p))
-            })
-            .await;
+            });
+        let left = match futures::future::select(Box::pin(closing), stop).await {
+            futures::future::Either::Left((left, mut stop)) => {
+                // (only while it is ours that is open: pressed or put away in the same moment, there is nothing to close)
+                if matches!(stop.try_recv(), Ok(None)) {
+                    let _ = handle.update(cx, |_, window, cx| crate::prompt::close(window, cx));
+                }
+                left
+            }
+            // Skip or Cancel pressed, or Escape
+            futures::future::Either::Right(_) => return false,
+        };
         if !left {
             return true;
         }

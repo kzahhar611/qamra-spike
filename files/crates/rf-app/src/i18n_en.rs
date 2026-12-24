@@ -2289,6 +2289,9 @@ pub const EN: &[(&str, &str)] = &[
     ("Programları kapat", "Close the programs"),
     ("Zorla kapat", "Force close"),
     ("Kullanan programlar", "Programs using it"),
+    // (the "in use" window: closing the programs carries on with the rename, move or delete by itself)
+    ("Programları kapat ve sürdür", "Close the programs and continue"),
+    ("Zorla kapat ve sürdür", "Force close and continue"),
     ("Kullanımdaki dosyalar", "Files in use"),
     ("Kullanımdaki dosyalar ve programlar", "Files and programs in use"),
     ("Windows yalnızca klasörün kullanımda olduğunu bildiriyor; tam olarak hangi öğenin engellediği belirlenemedi.", "Windows only reports that the folder is in use; the exact item could not be identified."),

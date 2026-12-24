@@ -595,15 +595,16 @@ pub fn selection_pill(p: &Palette) -> Div {
 pub fn selection_pill_joined(p: &Palette, above: bool, below: bool) -> Div {
     let (top, bottom) = pill_insets(above, below);
     let r = px(1.5);
-    div()
-        .absolute()
-        .left(px(0.))
-        .top(px(top))
-        .bottom(px(bottom))
+    // (an absolute child with a `left` of its own keeps its physical side; inside a box as wide as the row the bar stands at the
+    // side the row starts from, the right one in Arabic)
+    let bar = div()
+        .h_full()
         .w(px(3.))
+        .flex_shrink_0()
         .when(!above, |d| d.rounded_tl(r).rounded_tr(r))
         .when(!below, |d| d.rounded_bl(r).rounded_br(r))
-        .bg(p.accent)
+        .bg(p.accent);
+    div().absolute().left(px(0.)).right(px(0.)).top(px(top)).bottom(px(bottom)).flex().child(bar)
 }
 
 /// How far the pill stays from the row's top and bottom: 8 px on a side with no selected neighbour, 1 px towards one (a 2 px cut).

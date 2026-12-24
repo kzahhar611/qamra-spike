@@ -3568,5 +3568,7 @@
  "6fe48a88": "Encerrar a sessão agora?",
  "ee713f98": "O Qomra se torna o shell do Windows quando você encerra a sessão e entra novamente. Salve antes o seu trabalho aberto.",
  "bbecf93b": "Renomear um item novo imediatamente",
- "11bab896": "Depois de criar um novo arquivo ou pasta, abrir o nome para edição na hora, com o nome selecionado. Desativado: o item novo só fica selecionado."
+ "11bab896": "Depois de criar um novo arquivo ou pasta, abrir o nome para edição na hora, com o nome selecionado. Desativado: o item novo só fica selecionado.",
+ "f5721e94": "Fechar os programas",
+ "36eb814a": "Forçar fechamento"
 }

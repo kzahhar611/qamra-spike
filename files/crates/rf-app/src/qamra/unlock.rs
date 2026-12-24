@@ -35,6 +35,8 @@ static ASKED: Mutex<Option<PathBuf>> = Mutex::new(None);
 /// Opens the page about `path`, from the files' menu.
 pub fn open_for(path: PathBuf, cx: &mut Context<FolderView>) {
     *ASKED.lock().unwrap() = Some(path);
+    // a page that is open already is the one that comes to the front: it takes the item at its next drawing
+    cx.defer(|cx| cx.refresh_windows());
     cx.emit(FolderEvent::OpenInNewTab(Location::Qomra(Page::Unlock)));
 }
 
@@ -284,7 +286,8 @@ impl UnlockView {
     fn ask_and_end(&mut self, h: &Holder, window: &mut Window, cx: &mut Context<Self>) {
         let (f, app) = (h.facts.clone(), shown(&h.facts.name));
         let q = fill(tr("تقفل {app} بالقوة؟", "Force {app} to close?"), &[("{app}", &app)]);
-        let text = fill(tr("أي شغل مش محفوظ في {app} هيضيع.", "Any unsaved work in {app} will be lost."), &[("{app}", &app)]);
+        // (the process id too: two windows of one program have one name)
+        let text = fill(tr("أي شغل مش محفوظ في {app} (PID {pid}) هيضيع.", "Any unsaved work in {app} (PID {pid}) will be lost."), &[("{app}", &app), ("{pid}", &f.pid.to_string())]);
         let labels = vec![(tr("اقفله بالقوة", "Force close").into(), Kind::Danger), (tr("رجوع", "Back").into(), Kind::Normal)];
         let rx = prompt::pick_rich_with_default(q, text, None, labels, 1, window, cx);
         let turn = self.turn;
@@ -443,7 +446,7 @@ impl UnlockView {
         let (tx, rx) = futures::channel::oneshot::channel::<Option<PathBuf>>();
         let title = if dir { tr("اختار الفولدر", "Choose the folder") } else { tr("اختار الملف", "Choose the file") };
         rf_win::sta::run(move |owner| {
-            let kind = if dir { rf_win::dialogs::Pick::Folder } else { rf_win::dialogs::Pick::File { filters: &[] } };
+            let kind = if dir { rf_win::dialogs::Pick::Folder } else { rf_win::dialogs::Pick::FileInUse };
             let _ = tx.send(rf_win::dialogs::pick(owner, title, kind));
         });
         cx.spawn(async move |this, cx| {
@@ -673,6 +676,12 @@ impl UnlockView {
 
 impl Render for UnlockView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        // (never the buttons of the item before under the item just asked about)
+        if window.is_window_active()
+            && let Some(asked) = { ASKED.lock().unwrap().take() }
+        {
+            self.look(asked, cx);
+        }
         let p = Palette::for_window(window);
         let top = match (&self.state, &self.target) {
             (State::Looking, _) => head(tr("بنشوف مين فاتحه", "Looking for what has it open"), tr("ثواني.", "A few seconds."), &p),

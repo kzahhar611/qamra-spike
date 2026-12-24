@@ -3568,5 +3568,7 @@
  "6fe48a88": "Fermer la session maintenant ?",
  "ee713f98": "Qomra devient le shell Windows à la fermeture puis à la réouverture de votre session. Enregistrez d'abord votre travail en cours.",
  "bbecf93b": "Renommer immédiatement un nouvel élément",
- "11bab896": "Après la création d'un fichier ou d'un dossier, ouvrir aussitôt son nom en modification, avec le nom sélectionné. Désactivé : le nouvel élément est seulement sélectionné."
+ "11bab896": "Après la création d'un fichier ou d'un dossier, ouvrir aussitôt son nom en modification, avec le nom sélectionné. Désactivé : le nouvel élément est seulement sélectionné.",
+ "f5721e94": "Fermer les programmes",
+ "36eb814a": "Forcer la fermeture"
 }
