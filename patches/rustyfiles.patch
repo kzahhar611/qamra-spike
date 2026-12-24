@@ -108764,7 +108764,7 @@ index 78f2a733..50a52922 100644
      let is_hidden = |it: &ShellItem| !it.verb.is_empty() && HIDDEN_VERBS.contains(&it.verb.to_ascii_lowercase().as_str());
      let has_child_verb = |it: &ShellItem, verb: &str| it.children.iter().any(|c| c.verb.eq_ignore_ascii_case(verb));
 diff --git a/crates/rf-app/src/desktop_page.rs b/crates/rf-app/src/desktop_page.rs
-index 4bea7cf3..c592cdc0 100644
+index 4bea7cf3..319c80db 100644
 --- a/crates/rf-app/src/desktop_page.rs
 +++ b/crates/rf-app/src/desktop_page.rs
 @@ -231,7 +231,7 @@ pub(crate) fn grouped(all: &[Entry]) -> Vec<(Section, Vec<Entry>)> {
@@ -108776,6 +108776,15 @@ index 4bea7cf3..c592cdc0 100644
      let mut out: Vec<AnyElement> = vec![text(intro()), text(parts::desktop_comes_with_the_dock()), text(whose_line()), text(layout_line())];
      for (sec, rows) in grouped(&entries()) {
          out.push(section(p, sec.title()));
+@@ -428,7 +428,7 @@ mod tests {
+     #[test]
+     fn every_text_has_its_english_pair() {
+         while_turkish(|| {
+-            let en: HashSet<&str> = crate::i18n_en::EN.iter().map(|(k, _)| *k).collect();
++            let en: HashSet<&str> = crate::i18n_en::EN.iter().map(|(k, _)| crate::i18n::t(k)).collect();
+             let has = |text: &str| en.contains(text);
+             for e in entries() {
+                 assert!(has(e.title), "no English for the title of {}", e.field);
 diff --git a/crates/rf-app/src/disk_usage.rs b/crates/rf-app/src/disk_usage.rs
 index 0f14370e..2f69215c 100644
 --- a/crates/rf-app/src/disk_usage.rs
@@ -108841,6 +108850,37 @@ index 0f14370e..2f69215c 100644
              .child(div().text_xs().text_color(p.text_tertiary).child(t!("Sekmeyi kapatmak taramayı durdurur")))
      }
  }
+diff --git a/crates/rf-app/src/dock/control_centre.rs b/crates/rf-app/src/dock/control_centre.rs
+index 0b80b604..7ac064b5 100644
+--- a/crates/rf-app/src/dock/control_centre.rs
++++ b/crates/rf-app/src/dock/control_centre.rs
+@@ -1640,7 +1640,7 @@ impl CcView {
+             })
+             .on_key_down(cx.listener(move |this, ev: &KeyDownEvent, _, cx| {
+                 let Some((frac, parts)) = this.slider_state(which, cx) else { return };
+-                if let Some(f) = cc_model::slider_key(frac, ev.keystroke.key.as_str(), ev.keystroke.modifiers.shift, parts) {
++                if let Some(f) = cc_model::slider_key(frac, crate::liquid::slider_arrow(ev.keystroke.key.as_str()), ev.keystroke.modifiers.shift, parts) {
+                     if this.drag_to(which, f, cx) && which == SL_VOLUME {
+                         this.play_volume_chime_step(cx);
+                     }
+@@ -1656,7 +1656,7 @@ impl CcView {
+                 cx.listener(move |this, e: &MouseDownEvent, _, cx| {
+                     let b = b_down.get();
+                     this.drag = Some(which);
+-                    let f = cc_model::slider_fraction_at(f32::from(e.position.x), f32::from(b.left()), f32::from(b.size.width));
++                    let f = crate::liquid::from_left(cc_model::slider_fraction_at(f32::from(e.position.x), f32::from(b.left()), f32::from(b.size.width)));
+                     this.drag_to(which, f, cx);
+                     cx.stop_propagation();
+                 }),
+@@ -1666,7 +1666,7 @@ impl CcView {
+                 if e.drag(cx).0 == which {
+                     this.drag = Some(which);
+                     let b = b_drag.get();
+-                    let f = cc_model::slider_fraction_at(f32::from(e.event.position.x), f32::from(b.left()), f32::from(b.size.width));
++                    let f = crate::liquid::from_left(cc_model::slider_fraction_at(f32::from(e.event.position.x), f32::from(b.left()), f32::from(b.size.width)));
+                     this.drag_to(which, f, cx);
+                 }
+             }))
 diff --git a/crates/rf-app/src/dock/icons.rs b/crates/rf-app/src/dock/icons.rs
 index 61a5247f..b6fbaa51 100644
 --- a/crates/rf-app/src/dock/icons.rs
@@ -108870,8 +108910,30 @@ index 27ad5630..68e1bfbe 100644
  mod jump_source;
  // the input language shown at the caret when it was switched (a setting, off by default)
  mod lang_hint;
+diff --git a/crates/rf-app/src/dock/parts.rs b/crates/rf-app/src/dock/parts.rs
+index 2b46c65f..e3473afd 100644
+--- a/crates/rf-app/src/dock/parts.rs
++++ b/crates/rf-app/src/dock/parts.rs
+@@ -439,7 +439,7 @@ mod tests {
+     fn the_warnings_of_the_risky_parts_are_kept() {
+         while_turkish(|| {
+             assert!(keyboard_warning().contains("başka hiçbir tuşu saklamaz, kaydetmez ya da başka yere göndermez"));
+-            assert!(keyboard_warning().contains("rustyfiles durursa ya da takılırsa Windows eski davranışına döner"));
++            assert!(keyboard_warning().contains("Qomra durursa ya da takılırsa Windows eski davranışına döner"));
+             assert!(taskbar_warning().contains("Dock durunca geri gelir"));
+             assert!(taskbar_warning().contains("rustyfiles-shellguard.exe"));
+             assert!(taskbar_warning().contains("yardımcı çalışmıyorsa görev çubuğu hiç gizlenmez"));
+@@ -449,7 +449,7 @@ mod tests {
+     #[test]
+     fn every_text_has_its_english_pair() {
+         while_turkish(|| {
+-            let en: std::collections::HashSet<&str> = crate::i18n_en::EN.iter().map(|(k, _)| *k).collect();
++            let en: std::collections::HashSet<&str> = crate::i18n_en::EN.iter().map(|(k, _)| crate::i18n::t(k)).collect();
+             for text in [switch_title(), switch_description(), keyboard_warning(), taskbar_warning(), desktop_comes_with_the_dock(), clear_button()] {
+                 assert!(en.contains(text), "no English for {text}");
+             }
 diff --git a/crates/rf-app/src/dock_page.rs b/crates/rf-app/src/dock_page.rs
-index 53983c91..3bb82f36 100644
+index 53983c91..afef69b3 100644
 --- a/crates/rf-app/src/dock_page.rs
 +++ b/crates/rf-app/src/dock_page.rs
 @@ -1197,7 +1197,7 @@ pub(crate) fn page(p: &Palette, s: &Settings, size_slider: Option<AnyElement>, s
@@ -108910,6 +108972,15 @@ index 53983c91..3bb82f36 100644
  #[cfg(test)]
  mod tests {
      use std::collections::HashSet;
+@@ -1948,7 +1937,7 @@ mod tests {
+     #[test]
+     fn the_dock_switch_has_its_texts_and_every_text_has_its_english_pair() {
+         while_turkish(|| {
+-            let en: HashSet<&str> = crate::i18n_en::EN.iter().map(|(k, _)| *k).collect();
++            let en: HashSet<&str> = crate::i18n_en::EN.iter().map(|(k, _)| crate::i18n::t(k)).collect();
+             let has = |text: &str| en.contains(text);
+             for e in entries() {
+                 if e.field == "dock_enabled" {
 diff --git a/crates/rf-app/src/downloads_view.rs b/crates/rf-app/src/downloads_view.rs
 index 5b213df4..7579e857 100644
 --- a/crates/rf-app/src/downloads_view.rs
@@ -109457,7 +109528,7 @@ index 805e5a88..8cf5871b 100644
  /// Downloads) where a file kind is too generic.
  pub fn image_for_names(pack: &str, names: &[&str], px: u32) -> Option<Arc<RenderImage>> {
 diff --git a/crates/rf-app/src/installer.rs b/crates/rf-app/src/installer.rs
-index 64921be6..3aa6af84 100644
+index 64921be6..dfa5c6e4 100644
 --- a/crates/rf-app/src/installer.rs
 +++ b/crates/rf-app/src/installer.rs
 @@ -1,73 +1,55 @@
@@ -109564,7 +109635,7 @@ index 64921be6..3aa6af84 100644
          .on_before_uninstall_fast_callback(|_| before_uninstall())
          .run();
  }
-@@ -124,222 +106,136 @@ fn before_uninstall() {
+@@ -124,222 +106,142 @@ fn before_uninstall() {
      let none = Path::new("");
      let _ = rf_win::dialogs::set_start_with_windows_as("DirectLook", none, &[], false);
      let _ = rf_win::dialogs::set_start_with_windows(none, false);
@@ -109572,6 +109643,12 @@ index 64921be6..3aa6af84 100644
 -    if let Some(dir) = crate::settings::path().and_then(|p| p.parent().map(Path::to_path_buf)) {
 -        rf_win::taskbar_autohide::release(&dir);
 +    stop_all_of_us();
++    // The settings may stay for a later install, which must not hide Windows' taskbar again before it was asked to: the Dock is off
++    let mut kept = crate::settings::Settings::load_raw();
++    if kept.dock_enabled {
++        kept.dock_enabled = false;
++        kept.save();
++    }
 +    // The add-ons live beside rustyfiles' folder, so the uninstall would leave them (see `addons::root`): HyperDownload's browser
 +    // and "Open with" entries go first, while its program is there, then the folder (what a running add-on holds stays).
 +    if crate::addons::program(crate::hyperdownload::ID).is_some() {
@@ -109632,9 +109709,9 @@ index 64921be6..3aa6af84 100644
 +    restore_taskbar();
 +    for (pid, _) in running(true) {
 +        taskkill(pid, true);
-+    }
-+}
-+
+     }
+ }
+ 
 +/// Runs the guard's own restore and waits for it, a minute and a half at most (it tries for a minute itself).
 +fn restore_taskbar() {
 +    let Some(dir) = crate::settings::path().and_then(|p| p.parent().map(Path::to_path_buf)) else { return };
@@ -109650,10 +109727,10 @@ index 64921be6..3aa6af84 100644
 +            Ok(None) => std::thread::sleep(Duration::from_millis(100)),
 +            Err(_) => return,
 +        }
-     }
++    }
 +    log::warn!("uninstall: the taskbar's guard did not end in time");
- }
- 
++}
++
  #[derive(Clone, Debug, PartialEq)]
  pub enum State {
 -    /// Not installed by Velopack: no updates.
@@ -109795,9 +109872,8 @@ index 64921be6..3aa6af84 100644
 +/// A check or download is running (the windows redraw while this is true).
  pub fn busy() -> bool {
 -    matches!(state(), State::Checking | State::Downloading(..) | State::Preparing(_))
-+    matches!(state(), State::Checking | State::Downloading(..))
- }
- 
+-}
+-
 -/// `RUSTYFILES_FAKE_UPDATE=1` (test copies): check, download 0→100 % and "ready" without a network,
 -/// to see the About page's states.
 -fn fake_check(download: bool) {
@@ -109809,8 +109885,9 @@ index 64921be6..3aa6af84 100644
 -        return;
 -    }
 -    fake_download();
--}
--
++    matches!(state(), State::Checking | State::Downloading(..))
+ }
+ 
 -fn fake_download() {
 -    use std::thread::sleep;
 -    for pct in (0..=100).step_by(4) {
@@ -109883,7 +109960,7 @@ index 64921be6..3aa6af84 100644
  /// "0.1.0 · b241ace · 2026.11.08 02:40": the version, the commit and when it was built. The year stands first so the day and the
  /// month cannot be swapped when the stamp is read (issue 1943).
  pub fn version_full() -> String {
-@@ -355,285 +251,344 @@ where
+@@ -355,285 +257,344 @@ where
      when.format("%Y.%m.%d %H:%M").to_string()
  }
  
@@ -110051,7 +110128,13 @@ index 64921be6..3aa6af84 100644
 +        Some(how) => {
 +            std::thread::sleep(Duration::from_millis(1200));
 +            Ok(if how == "none" { serde_json::json!([]) } else { serde_json::json!([null]) })
-+        }
+         }
+-        match rf_win::package::store_update_available() {
+-            Ok(true) => set(State::StoreUpdate),
+-            Ok(false) => set(State::Store),
+-            Err(e) => {
+-                log::info!("store edition: the Store could not be asked for an update: {e}");
+-                set(State::Store);
 +        None => ask(),
 +    };
 +    set(match answer {
@@ -110068,22 +110151,16 @@ index 64921be6..3aa6af84 100644
 +                (Some(r), _) => State::Available(Arc::new(r)),
 +                (None, _) if list.as_array().is_none_or(|l| l.is_empty()) => State::NoRelease,
 +                (None, _) => State::UpToDate,
-+            }
+             }
          }
--        match rf_win::package::store_update_available() {
--            Ok(true) => set(State::StoreUpdate),
--            Ok(false) => set(State::Store),
--            Err(e) => {
--                log::info!("store edition: the Store could not be asked for an update: {e}");
--                set(State::Store);
+-        return;
 +        Err(e) => {
 +            log::info!("update: GitHub was not asked: {e}");
 +            match before {
 +                keep @ (State::Ready(_) | State::Available(_)) => keep,
 +                _ => State::Failed(e),
-             }
-         }
--        return;
++            }
++        }
 +    });
 +}
 +
@@ -110448,7 +110525,7 @@ index 64921be6..3aa6af84 100644
  pub async fn redraw_while_busy(cx: &mut gpui_kit::AsyncApp) {
      cx.background_executor().timer(Duration::from_millis(50)).await;
      while busy() {
-@@ -643,58 +598,23 @@ pub async fn redraw_while_busy(cx: &mut gpui_kit::AsyncApp) {
+@@ -643,58 +604,23 @@ pub async fn redraw_while_busy(cx: &mut gpui_kit::AsyncApp) {
      cx.update(|cx| cx.refresh_windows());
  }
  
@@ -110520,7 +110597,7 @@ index 64921be6..3aa6af84 100644
      let now = chrono::Utc::now().timestamp_millis();
      !s.star_asked && s.first_start_ms > 0 && s.starts >= 30 && now - s.first_start_ms >= 7 * 24 * 3600 * 1000
  }
-@@ -707,7 +627,7 @@ const DAY_MS: i64 = 24 * 3600 * 1000;
+@@ -707,7 +633,7 @@ const DAY_MS: i64 = 24 * 3600 * 1000;
  /// The "buy me a coffee" strip: after two weeks and 40 starts, then again some weeks after each
  /// answer, until turned off. Never on the same day as the star strip.
  pub fn donate_due(s: &crate::settings::Settings) -> bool {
@@ -110529,7 +110606,7 @@ index 64921be6..3aa6af84 100644
  }
  
  fn donate_due_at(s: &crate::settings::Settings, now: i64) -> bool {
-@@ -747,16 +667,14 @@ pub fn count_start(cx: &mut gpui_kit::App) {
+@@ -747,16 +673,14 @@ pub fn count_start(cx: &mut gpui_kit::App) {
      }
      START_COUNTED.store(true, std::sync::atomic::Ordering::Relaxed);
      let now = chrono::Utc::now().timestamp_millis();
@@ -110548,7 +110625,7 @@ index 64921be6..3aa6af84 100644
  }
  
  /// The window of a start that [`count_start`] counted is about to open: its opening is not counted a second time.
-@@ -862,21 +780,8 @@ fn first_start_question(dialogs: bool, window: &mut gpui_kit::Window, cx: &mut g
+@@ -862,21 +786,8 @@ fn first_start_question(dialogs: bool, window: &mut gpui_kit::Window, cx: &mut g
  
  #[cfg(test)]
  mod tests {
@@ -110571,7 +110648,7 @@ index 64921be6..3aa6af84 100644
  
      #[test]
      fn the_first_question_ticks_the_open_save_dialogs_unless_the_user_turned_them_off() {
-@@ -949,98 +854,6 @@ mod tests {
+@@ -949,98 +860,6 @@ mod tests {
          assert!(!asks_at_first_start(false, true, false), "another file manager is kept");
          assert!(!asks_at_first_start(false, false, true), "the Store edition: Settings or Quick setup");
      }
@@ -110670,7 +110747,7 @@ index 64921be6..3aa6af84 100644
  
      #[test]
      fn coffee_strip_now_and_then() {
-@@ -1091,101 +904,3 @@ mod tests {
+@@ -1091,101 +910,3 @@ mod tests {
          assert!(!star_due(&s));
      }
  }
@@ -110807,6 +110884,29 @@ index 41fc2591..0f38d141 100644
              let s = cx.global::<crate::settings::Settings>().clone();
              std::thread::spawn(move || s.save());
              // The pages the last window's folder, pictures and image cache filled stay in the working set until Windows is short of
+diff --git a/crates/rf-app/src/layout_panel.rs b/crates/rf-app/src/layout_panel.rs
+index a8a4e7cf..de6ba3a3 100644
+--- a/crates/rf-app/src/layout_panel.rs
++++ b/crates/rf-app/src/layout_panel.rs
+@@ -121,7 +121,7 @@ fn render(v: &Entity<FolderView>, owner: AnyWindowHandle, dual: Rc<Cell<bool>>,
+             div()
+                 .absolute()
+                 .top(px(3.))
+-                .left(px(knob_left(frac)))
++                .left(px(knob_left(crate::liquid::from_left(frac))))
+                 .size(px(KNOB_D))
+                 .rounded_full()
+                 .bg(p.card_bg)
+@@ -144,7 +144,8 @@ fn render(v: &Entity<FolderView>, owner: AnyWindowHandle, dual: Rc<Cell<bool>>,
+             div()
+                 .id(("lt-size-icon", i))
+                 .absolute()
+-                .left(px(center_x - icon_size / 2.))
++                // (under its stop, which a right-to-left layout counts from the right)
++                .left(px(if layout_rtl() { SLIDER_TRACK_W - center_x } else { center_x } - icon_size / 2.))
+                 .top(px((MAX_ICON_SIZE - icon_size) / 2.))
+                 .text_color(if stop_selected(i, cur, enabled) {
+                     p.accent
 diff --git a/crates/rf-app/src/lib.rs b/crates/rf-app/src/lib.rs
 index 5ea7f3a2..717879cb 100644
 --- a/crates/rf-app/src/lib.rs
@@ -111016,8 +111116,95 @@ index 3d58a7ee..2035fbe9 100644
      pub static ON: AtomicBool = AtomicBool::new(false);
      pub static WOULD_HELP: AtomicBool = AtomicBool::new(false);
      pub static OUTDATED: AtomicBool = AtomicBool::new(false);
+diff --git a/crates/rf-app/src/liquid.rs b/crates/rf-app/src/liquid.rs
+index a13347cf..7ca032e9 100644
+--- a/crates/rf-app/src/liquid.rs
++++ b/crates/rf-app/src/liquid.rs
+@@ -300,6 +300,31 @@ pub fn slider_layout(inner_w: f32, frac: f32) -> SliderLayout {
+     SliderLayout { track_x: SL_REST_W / 2.0, track_w, fill_w, thumb_x: fill_w }
+ }
+ 
++/// The share of a slider's run, counted from the LEFT, at which its value `frac` stands, and the other way round: a right-to-left
++/// layout fills a track from the right by itself, but a thumb placed with `left` and the pointer keep their physical side (the
++/// Dock's volume thumb stood at the wrong end in Arabic).
++pub fn from_left(frac: f32) -> f32 {
++    mirrored_share(frac, layout_rtl())
++}
++
++fn mirrored_share(frac: f32, rtl: bool) -> f32 {
++    if rtl { 1.0 - frac } else { frac }
++}
++
++/// The key a slider acts on: the arrow that points to the filled end's far side makes it more, so right to left the two side arrows
++/// change places. Every other key stays.
++pub fn slider_arrow(key: &str) -> &str {
++    arrow_for(key, layout_rtl())
++}
++
++fn arrow_for(key: &str, rtl: bool) -> &str {
++    match key {
++        "left" if rtl => "right",
++        "right" if rtl => "left",
++        _ => key,
++    }
++}
++
+ /// The unfilled part of the track: white at 16 % (dark theme) or black at 14 % (light theme).
+ pub fn slider_track_fill(dark: bool) -> Hsla {
+     if dark { white(0.16) } else { black(0.14) }
+@@ -344,7 +369,7 @@ pub fn slider_parts(id: usize, group: SharedString, p: &Palette, inner_w: f32, f
+         thumb.style().box_shadow = Some(shadow(1., 2., 0.18));
+     }
+     // the resting box sits at the value; the thumb in it grows about its centre
+-    let lane = div().absolute().left(px(at.thumb_x)).top(px((inner_h - SL_REST_H) / 2.0)).w(px(SL_REST_W)).h(px(SL_REST_H)).child(thumb).into_any_element();
++    let lane = div().absolute().left(px(from_left(frac.clamp(0.0, 1.0)) * at.track_w)).top(px((inner_h - SL_REST_H) / 2.0)).w(px(SL_REST_W)).h(px(SL_REST_H)).child(thumb).into_any_element();
+     (track, lane)
+ }
+ 
+@@ -518,7 +543,7 @@ pub fn highlight_capsule(top: f32, m: &Metrics, dark: bool) -> AnyElement {
+ mod tests {
+     // (named imports: `super::*` would bring gpui's own `test` attribute along and shadow the standard one)
+     use super::{
+-        Glide, LENS_RIM, SL_BOX_H, SL_REST_H, SL_REST_W, SL_TRACK_H, SW_H, SW_STALE, SW_W, SwitchMotion, TickSlot, black, dropdown_fill, glide_pos, has_tick_column, highlight_fill,
++        Glide, LENS_RIM, SL_BOX_H, arrow_for, mirrored_share, SL_REST_H, SL_REST_W, SL_TRACK_H, SW_H, SW_STALE, SW_W, SwitchMotion, TickSlot, black, dropdown_fill, glide_pos, has_tick_column, highlight_fill,
+         highlight_top, metrics, row_in_view, scaled, slide_progress, slider_centre, slider_layout, slider_thumb, slider_track_fill, switch_thumb, switch_thumb_fill, switch_track_fill, tick_cell, tick_slot, white,
+     };
+     use gpui_kit::{Rgba, hsla};
+@@ -694,6 +719,17 @@ mod tests {
+         assert_eq!(slider_layout(10.0, 0.5).track_w, 0.0);
+     }
+ 
++    #[test]
++    fn right_to_left_the_thumb_and_the_side_arrows_change_ends() {
++        for frac in [0.0, 0.25, 1.0] {
++            assert_eq!(mirrored_share(frac, false), frac);
++            assert_eq!(mirrored_share(mirrored_share(frac, true), true), frac, "the pointer reads back what was drawn");
++        }
++        assert_eq!(mirrored_share(0.25, true), 0.75);
++        assert_eq!((arrow_for("left", true), arrow_for("right", true), arrow_for("up", true)), ("right", "left", "up"));
++        assert_eq!(arrow_for("left", false), "left");
++    }
++
+     #[test]
+     fn the_slider_track_is_a_wash_that_follows_the_theme() {
+         assert_eq!(slider_track_fill(true), white(0.16));
+diff --git a/crates/rf-app/src/look/viewers/video.rs b/crates/rf-app/src/look/viewers/video.rs
+index 0ec141b8..508d5a6a 100644
+--- a/crates/rf-app/src/look/viewers/video.rs
++++ b/crates/rf-app/src/look/viewers/video.rs
+@@ -925,7 +925,9 @@ impl MediaView {
+                             .h(px(4.))
+                             .rounded(px(2.))
+                             .bg(track)
+-                            .child(div().h_full().w(relative(frac)).rounded(px(2.)).bg(accent))
++                            // (placed by `left`, so the played part starts at the left in a right-to-left layout too, where the handle and the
++                            // pointer count from)
++                            .child(div().absolute().left_0().top_0().h_full().w(relative(frac)).rounded(px(2.)).bg(accent))
+                             // the handle: there while the pointer is on the timeline or drags it
+                             .child(
+                                 div()
 diff --git a/crates/rf-app/src/ops.rs b/crates/rf-app/src/ops.rs
-index 268395e1..7c742a4f 100644
+index 268395e1..fdb9516b 100644
 --- a/crates/rf-app/src/ops.rs
 +++ b/crates/rf-app/src/ops.rs
 @@ -103,7 +103,7 @@ pub(crate) async fn settle_in_use(paths: Vec<PathBuf>, why: &'static str, skip:
@@ -111029,9 +111216,18 @@ index 268395e1..7c742a4f 100644
              labels.len() - 1
          });
          // A delete or a move has done everything else before it asks: leaving these is a skip, not a cancel (a Discord report). A
-@@ -134,8 +134,10 @@ pub(crate) async fn settle_in_use(paths: Vec<PathBuf>, why: &'static str, skip:
+@@ -132,10 +132,18 @@ pub(crate) async fn settle_in_use(paths: Vec<PathBuf>, why: &'static str, skip:
+             return true;
+         }
          log::info!("in use: asking {closable:?} to close for {paths:?}");
-         let left = cx
+-        let left = cx
++        // Something is on the screen while the programs close: the window went away for up to five seconds with no word, as if nothing
++        // had been pressed. It comes before they are asked, so a program's own "save?" question is not covered by it.
++        let waiting = vec![(if skip { t!("Atla") } else { t!("İptal") }.into(), Kind::Normal)];
++        let words = rf_core::qamra::tr("لو البرنامج سألك تحفظ شغلك، رد عليه الأول.", "If the program asks to save your work, answer it first.");
++        let title = rf_core::qamra::tr("بنستنى البرنامج يقفل", "Waiting for the program to close");
++        let Ok(stop) = handle.update(cx, |_, window, cx| crate::prompt::pick_rich(title, words.to_string(), None, waiting, window, cx)) else { return false };
++        let closing = cx
              .background_spawn(async move {
 -                for &pid in &closable {
 -                    lockers::ask_to_close(pid);
@@ -111042,6 +111238,27 @@ index 268395e1..7c742a4f 100644
                  }
                  // up to 5 s for them to go (one may ask to save first: then the user answers it and presses Retry)
                  for _ in 0..50 {
+@@ -145,8 +153,18 @@ pub(crate) async fn settle_in_use(paths: Vec<PathBuf>, why: &'static str, skip:
+                     std::thread::sleep(std::time::Duration::from_millis(100));
+                 }
+                 closable.iter().any(|&p| lockers::running(p))
+-            })
+-            .await;
++            });
++        let left = match futures::future::select(Box::pin(closing), stop).await {
++            futures::future::Either::Left((left, mut stop)) => {
++                // (only while it is ours that is open: pressed or put away in the same moment, there is nothing to close)
++                if matches!(stop.try_recv(), Ok(None)) {
++                    let _ = handle.update(cx, |_, window, cx| crate::prompt::close(window, cx));
++                }
++                left
++            }
++            // Skip or Cancel pressed, or Escape
++            futures::future::Either::Right(_) => return false,
++        };
+         if !left {
+             return true;
+         }
 diff --git a/crates/rf-app/src/picker.rs b/crates/rf-app/src/picker.rs
 index 2ddedf77..d9a748e3 100644
 --- a/crates/rf-app/src/picker.rs
@@ -126762,7 +126979,7 @@ index d24c724b..f9db5581 100644
          // RUSTYFILES_INDEX_ROOTS="E:\;F:\" picks the roots (testing)
          let roots = match std::env::var("RUSTYFILES_INDEX_ROOTS") {
 diff --git a/crates/rf-app/src/settings_view.rs b/crates/rf-app/src/settings_view.rs
-index 113fff81..6a1d85f8 100644
+index 113fff81..38b3a0be 100644
 --- a/crates/rf-app/src/settings_view.rs
 +++ b/crates/rf-app/src/settings_view.rs
 @@ -245,6 +245,10 @@ fn selectable(id: String, text: &str) -> AnyElement {
@@ -126857,7 +127074,76 @@ index 113fff81..6a1d85f8 100644
          None => {
              let e = cx.new(|cx| InputState::new(window, cx).placeholder(t!("Ayarlarda ara")));
              // typing redraws the page (the box is not part of a view of its own)
-@@ -6838,9 +6878,9 @@ fn advanced(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
+@@ -2082,9 +2122,9 @@ fn run_mode_card(p: &Palette, s: &Settings) -> AnyElement {
+                             .gap_2()
+                             .items_start()
+                             .child(Icon::new(icon).size(px(15.)).mt(px(2.)).flex_shrink_0().text_color(if selected { pp.accent } else { pp.text }))
+-                            .child(div().flex_1().min_w_0().text_sm().child(name)),
++                            .child(div().flex_1().min_w_0().text_sm().child(crate::qamra::text::prose(name))),
+                     )
+-                    .child(div().text_xs().text_color(pp.text_secondary).child(line)),
++                    .child(div().text_xs().text_color(pp.text_secondary).child(crate::qamra::text::prose(line))),
+             )
+     };
+     let mut tiles: Vec<AnyElement> = Vec::new();
+@@ -3253,6 +3293,11 @@ fn slider_position_at(x: f32, left: f32, width: f32, thumb: f32, max: u8) -> u8
+     (((x - left - thumb / 2.0) / run).clamp(0.0, 1.0) * f32::from(max)).round() as u8
+ }
+ 
++/// The position the pointer is on, counted from the end the track is filled from (the right one in a right-to-left layout).
++fn pointed(from_left: u8, max: u8) -> u8 {
++    if layout_rtl() { max.saturating_sub(from_left) } else { from_left }
++}
++
+ /// The slider being dragged right now (its id), `usize::MAX` for none. Together with `cx.has_active_drag()` it says whether to draw
+ /// the thumb as the held glass lens: the press state of the element is cleared by GPUI when a drag starts.
+ static HG_DRAG: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(usize::MAX);
+@@ -3388,7 +3433,7 @@ pub(crate) fn slider_for(spec: SliderSpec, p: &Palette, value: u8, focus: FocusH
+                 div()
+                     .absolute()
+                     .top_0()
+-                    .left(relative(frac))
++                    .left(relative(crate::liquid::from_left(frac)))
+                     .size(px(THUMB))
+                     .rounded_full()
+                     .bg(p.card_bg)
+@@ -3403,7 +3448,7 @@ pub(crate) fn slider_for(spec: SliderSpec, p: &Palette, value: u8, focus: FocusH
+             window.focus(&f_down, cx);
+             SLIDER_HELD.store(id, std::sync::atomic::Ordering::Relaxed);
+             let b = b_down.get();
+-            apply_down(slider_position_at(f32::from(e.position.x), f32::from(b.left()), f32::from(b.size.width), thumb_w, max), cx);
++            apply_down(pointed(slider_position_at(f32::from(e.position.x), f32::from(b.left()), f32::from(b.size.width), thumb_w, max), max), cx);
+             cx.stop_propagation();
+         })
+         .on_drag(SliderDrag(id), |_, _, _, cx| cx.new(|_| SliderGhost))
+@@ -3415,7 +3460,7 @@ pub(crate) fn slider_for(spec: SliderSpec, p: &Palette, value: u8, focus: FocusH
+                 }
+                 // the same box as a click uses (the probe's), so a click and a drag agree on the value under the pointer
+                 let b = b_drag.get();
+-                apply_drag(slider_position_at(f32::from(e.event.position.x), f32::from(b.left()), f32::from(b.size.width), thumb_w, max), cx);
++                apply_drag(pointed(slider_position_at(f32::from(e.event.position.x), f32::from(b.left()), f32::from(b.size.width), thumb_w, max), max), cx);
+             }
+         })
+         // (captured, so the arrows reach the slider before the file list's own shortcuts do)
+@@ -3424,7 +3469,7 @@ pub(crate) fn slider_for(spec: SliderSpec, p: &Palette, value: u8, focus: FocusH
+             let big = spec.big;
+             move |ev: &KeyDownEvent, _, cx| {
+                 let now = get(cx);
+-                if let Some(v) = slider_key_in(now, ev.keystroke.key.as_str(), ev.keystroke.modifiers.shift, max, big) {
++                if let Some(v) = slider_key_in(now, crate::liquid::slider_arrow(ev.keystroke.key.as_str()), ev.keystroke.modifiers.shift, max, big) {
+                     apply_key(v, cx);
+                     // (no release here: a held key is a run of key presses, and a slider whose end does costly work (the dock's band
+                     // and icons) would do it for each one. Whoever listens settles by itself once the steps stop.)
+@@ -3485,7 +3530,7 @@ pub(crate) fn slider_frozen(p: &Palette, value: u8, max: u8) -> AnyElement {
+                 div()
+                     .absolute()
+                     .top_0()
+-                    .left(relative(frac))
++                    .left(relative(crate::liquid::from_left(frac)))
+                     .size(px(THUMB))
+                     .rounded_full()
+                     .bg(p.card_bg)
+@@ -6838,9 +6883,9 @@ fn advanced(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
      ]);
      // The one switch for the jobs that need administrator rights (off by default; crate::admin_helper): Windows asks once when it is
      // turned on, and again when it is turned off (the helper and its task are removed then). Shown once a feature uses it
@@ -126869,7 +127155,7 @@ index 113fff81..6a1d85f8 100644
          let on = crate::admin_helper::ON.load(std::sync::atomic::Ordering::Relaxed);
          let busy = crate::admin_helper::busy();
          let mut row = div().child(card(
-@@ -7097,370 +7137,48 @@ fn open_url(url: &'static str) {
+@@ -7097,370 +7142,48 @@ fn open_url(url: &'static str) {
      });
  }
  
@@ -127267,7 +127553,7 @@ index 113fff81..6a1d85f8 100644
      v
  }
  
-@@ -7535,7 +7253,7 @@ fn pick_into(window: &mut Window, cx: &mut App, title: &str, target: PickTarget)
+@@ -7535,7 +7258,7 @@ fn pick_into(window: &mut Window, cx: &mut App, title: &str, target: PickTarget)
              0 => pick(owner, &title, Pick::File { filters: &f(&images) }),
              1 | 4 | 5 | 6 => pick(owner, &title, Pick::File { filters: &f(&exe) }),
              7 => pick(owner, &title, Pick::File { filters: &[("QuickLook", "QuickLook.exe")] }),
@@ -127276,7 +127562,7 @@ index 113fff81..6a1d85f8 100644
              _ => pick(owner, &title, Pick::File { filters: &f(&toml) }),
          };
          let _ = tx.send(r);
-@@ -7769,7 +7487,7 @@ fn index_drives_card(p: &Palette, s: &Settings, cx: &mut App) -> AnyElement {
+@@ -7769,7 +7492,7 @@ fn index_drives_card(p: &Palette, s: &Settings, cx: &mut App) -> AnyElement {
                              .flex_1()
                              .min_w_0()
                              .child(div().text_sm().child(t!("Bulut klasörleri")))
@@ -127285,7 +127571,7 @@ index 113fff81..6a1d85f8 100644
                      ),
              );
          for r in clouds {
-@@ -8581,17 +8299,3 @@ mod placement_tests {
+@@ -8581,17 +8304,3 @@ mod placement_tests {
          assert!(without_rt.contains("ShellAppRuntime.exe"));
      }
  }

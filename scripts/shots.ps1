@@ -192,6 +192,17 @@ Start-Sleep 9; [U]::SetCursorPos(690, 243) | Out-Null
 if (-not $holder.HasExited) { [U]::Click(458, 485); Start-Sleep 5 }; Shot 'held-3'
 "held file: holder ended $($holder.HasExited), file deleted $(-not (Test-Path "$held\locked.txt"))"
 if (-not $holder.HasExited) { Stop-Process -Id $holder.Id -Force }; if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
+# a program with a window that refuses to close: Qomra says that it is waiting, then offers to force it
+'x' | Set-Content "$held\open.txt"
+$form = "Add-Type -AssemblyName System.Windows.Forms; `$h = [IO.File]::Open('$held\open.txt', 'Open', 'Read', 'None'); `$w = New-Object System.Windows.Forms.Form; `$w.Text = 'Holder'; `$w.StartPosition = 'Manual'; `$w.Location = '0,560'; `$w.Size = '260,120'; `$w.Add_FormClosing({ `$_.Cancel = `$true }); [System.Windows.Forms.Application]::Run(`$w)"
+$holder = Start-Process pwsh -ArgumentList '-NoProfile', '-WindowStyle', 'Hidden', '-EncodedCommand', ([Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($form))) -PassThru
+Start-Sleep 5
+$p = Start-Process "$here\rustyfiles.exe" -ArgumentList "`"$held`"" -PassThru -RedirectStandardError "$Shots\waiting.log"
+Start-Sleep 9; [U]::SetCursorPos(690, 243) | Out-Null
+[System.Windows.Forms.SendKeys]::SendWait('^a'); Start-Sleep 1; [System.Windows.Forms.SendKeys]::SendWait('{DEL}'); Start-Sleep 8; Shot 'waiting-1'
+[U]::Click(458, 485); Start-Sleep 2; Shot 'waiting-2'; Start-Sleep 7; Shot 'waiting-3'
+"waiting: holder still open $(-not $holder.HasExited)"
+if (-not $holder.HasExited) { Stop-Process -Id $holder.Id -Force }; if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
 # the Dock's settings, in English and in Arabic
 foreach ($l in 'en', 'ar') {
   $keep -replace '(?m)^language = .*$', "language = `"$l`"" | Set-Content $set
