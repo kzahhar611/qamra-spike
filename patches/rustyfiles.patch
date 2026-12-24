@@ -127142,10 +127142,10 @@ index 1de4ea96..b6bdb797 100644
              })
              .children(self.settings.clone())
 diff --git a/crates/rf-app/src/rtl.rs b/crates/rf-app/src/rtl.rs
-index 444ed392..37e8edfc 100644
+index 444ed392..2f0c0c5a 100644
 --- a/crates/rf-app/src/rtl.rs
 +++ b/crates/rf-app/src/rtl.rs
-@@ -9,7 +9,82 @@ use gpui_kit::{
+@@ -9,7 +9,74 @@ use gpui_kit::{
  use unicode_bidi::{BidiClass, BidiInfo, Level, bidi_class};
  use unicode_segmentation::UnicodeSegmentation;
  
@@ -127180,14 +127180,6 @@ index 444ed392..37e8edfc 100644
 +        if self.0 {
 +            gpui_kit::set_layout_rtl(true);
 +        }
-+    }
-+}
-+
-+impl IntoElement for LeftToRight {
-+    type Element = Self;
-+
-+    fn into_element(self) -> Self {
-+        self
 +    }
 +}
 +
@@ -127228,7 +127220,7 @@ index 444ed392..37e8edfc 100644
      if text.starts_with('\u{2067}') && text.ends_with('\u{2069}') {
          return text.to_owned();
      }
-@@ -112,7 +187,10 @@ pub fn keep_edit_isolate<M: InputModeKind>(state: &Entity<InputBaseState<M>>, wi
+@@ -112,7 +179,10 @@ pub fn keep_edit_isolate<M: InputModeKind>(state: &Entity<InputBaseState<M>>, wi
  
  /// The drive card capacity line with its free word between the two sizes. The line opens with the free size and its Latin unit is the first strong character. A plain line is then laid out left to right and the Arabic free word pulls the number and unit pairs apart. Each pair keeps its own left to right isolate here. The whole line takes a right to left isolate when the free word needs one so it reads in Arabic order. (issue 2588)
  pub fn capacity_line(free: &str, free_word: &str, total: &str) -> String {
