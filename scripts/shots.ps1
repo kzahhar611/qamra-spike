@@ -150,3 +150,24 @@ Start-Sleep 12; Shot 'update-notice'
 [U]::Click(720, 636); Start-Sleep 3; Shot 'about'
 if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
 $env:RUSTYFILES_FAKE_UPDATE = $null
+# the Dock on, and then its program killed the hard way: Windows' taskbar must come back by itself
+Add-Type @"
+using System; using System.Runtime.InteropServices;
+public static class T {
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr FindWindowEx(IntPtr p, IntPtr a, string c, string n);
+  [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+  [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint p);
+  public static string Bars() { string s = ""; IntPtr h = IntPtr.Zero;
+    while ((h = FindWindowEx(IntPtr.Zero, h, "Shell_TrayWnd", null)) != IntPtr.Zero) { uint p; GetWindowThreadProcessId(h, out p);
+      s += System.Diagnostics.Process.GetProcessById((int)p).ProcessName + (IsWindowVisible(h) ? ":visible " : ":hidden "); }
+    return s; }
+}
+"@
+Set-Mode 'light'
+"dock, before: $([T]::Bars())"
+$f = "$env:RUSTYFILES_CONFIG_DIR\settings.toml"
+"dock_enabled = true`ndock_one_switch = true`n" + ((Get-Content $f -Raw) -replace '(?m)^dock_(enabled|one_switch) = .*\r?\n', '') | Set-Content $f
+$p = Start-Process "$here\rustyfiles.exe" -ArgumentList "`"$files`"" -PassThru -RedirectStandardError "$Shots\dock.log"
+Start-Sleep 20; Shot 'dock'; "dock, on: $([T]::Bars()); programs: $((Get-Process rustyfiles* | ForEach-Object Name) -join ' ')"
+Get-Process rustyfiles -ErrorAction SilentlyContinue | Stop-Process -Force
+Start-Sleep 8; "dock, killed: $([T]::Bars()); programs: $((Get-Process rustyfiles* -ErrorAction SilentlyContinue | ForEach-Object Name) -join ' ')"; Shot 'dock-killed'

@@ -102276,10 +102276,10 @@ index 00000000..31786a13
 +}
 diff --git a/crates/rf-app/src/qamra/apps.rs b/crates/rf-app/src/qamra/apps.rs
 new file mode 100644
-index 00000000..3fbdf024
+index 00000000..724fa74e
 --- /dev/null
 +++ b/crates/rf-app/src/qamra/apps.rs
-@@ -0,0 +1,1294 @@
+@@ -0,0 +1,1295 @@
 +//! Installed apps (SC-75 to SC-79): the list, what belongs to an app, removing it with its leftovers, and limits on it. What may be
 +//! touched is decided in `qamra_apps`; this page only shows and asks.
 +
@@ -103157,9 +103157,10 @@ index 00000000..3fbdf024
 +        let header = h_flex().w_full().h(px(36.)).px_3().gap_3().items_center().text_xs().text_color(p.text_secondary).border_b_1().border_color(p.border)
 +            .child(div().w(px(18.)).flex_shrink_0())
 +            .child(div().flex_1().min_w_0().child(sortable(self, "apps-by-name", tr("الاسم", "Name"), Sort::Name)))
-+            .child(div().w(px(240.)).child(para(tr("الناشر والتوقيع", "Publisher"))))
-+            .child(div().w(px(100.)).child(sortable(self, "apps-by-size", tr("الحجم", "Size"), Sort::Size)))
-+            .child(div().w(px(110.)).child(sortable(self, "apps-by-date", tr("اتثبت", "Installed"), Sort::Installed)))
++            // (in a narrow tab the publisher gives way, so that the names stay readable)
++            .child(div().w(relative(0.23)).max_w(px(240.)).flex_shrink_0().child(para(tr("الناشر والتوقيع", "Publisher"))))
++            .child(div().w(px(84.)).flex_shrink_0().child(sortable(self, "apps-by-size", tr("الحجم", "Size"), Sort::Size)))
++            .child(div().w(px(92.)).flex_shrink_0().child(sortable(self, "apps-by-date", tr("اتثبت", "Installed"), Sort::Installed)))
 +            .child(div().w(px(28.)).flex_shrink_0());
 +        // every app in one list: only the rows in sight are drawn
 +        let body = uniform_list("apps-rows", total, cx.processor(move |v, range: std::ops::Range<usize>, window, cx| {
@@ -103212,9 +103213,9 @@ index 00000000..3fbdf024
 +                })
 +                .child(cell(own(r.app.name.clone())).flex_1())
 +                .when(limited, |d| d.child(super::cleaning::parts::badge(tr("عليه قيد", "Limited"), false, p))))
-+            .child(cell(publisher).w(px(240.)).text_color(p.text_secondary))
-+            .child(cell(r.app.size.map(size).unwrap_or_default()).w(px(100.)))
-+            .child(cell(r.app.installed.map(|s| rf_core::format::date(s * 1000)).unwrap_or_default()).w(px(110.)).text_color(p.text_secondary))
++            .child(cell(publisher).w(relative(0.23)).max_w(px(240.)).flex_shrink_0().text_color(p.text_secondary))
++            .child(cell(r.app.size.map(size).unwrap_or_default()).w(px(84.)).flex_shrink_0())
++            .child(cell(r.app.installed.map(|s| rf_core::format::date(s * 1000)).unwrap_or_default()).w(px(92.)).flex_shrink_0().text_color(p.text_secondary))
 +            .child(self.icon_button(("apps-more", i), L::Ellipsis, tr("المزيد", "More"), p).on_click(cx.listener(move |v, _, w, cx| {
 +                cx.stop_propagation();
 +                v.row_menu(menu.clone(), w, cx);
@@ -112006,10 +112007,10 @@ index 00000000..74452a83
 +}
 diff --git a/crates/rf-app/src/qamra/setup.rs b/crates/rf-app/src/qamra/setup.rs
 new file mode 100644
-index 00000000..11a01e8b
+index 00000000..ee928e57
 --- /dev/null
 +++ b/crates/rf-app/src/qamra/setup.rs
-@@ -0,0 +1,734 @@
+@@ -0,0 +1,744 @@
 +//! The welcome and setup (SC-01 to SC-07), in a window of its own, once on the first start and again from Settings. Every step can be
 +//! skipped, and going through without choosing anything changes nothing. The icons and the company theme are the look page's own
 +//! ([`super::look`]), linking an account is the assistant's ([`super::assistant`]).
@@ -112151,6 +112152,15 @@ index 00000000..11a01e8b
 +        first(cx);
 +        let _ = me.update(cx, |_, window, _| window.remove_window());
 +    });
++}
++
++#[cfg(windows)]
++fn dock_can_run() -> bool {
++    rf_win::taskbar_hide::guard_next_to_exe().is_file()
++}
++#[cfg(not(windows))]
++fn dock_can_run() -> bool {
++    false
 +}
 +
 +impl SetupView {
@@ -112402,7 +112412,8 @@ index 00000000..11a01e8b
 +                .child(v_flex().gap_4().child(title(tr("الألوان", "Mode"), p)).child(modes))
 +            })
 +            .child(look)
-+            .when(gallery && cfg!(windows), |d| d.child(self.dock_choice(p, cx)))
++            // (the Dock needs the small program that brings Windows' taskbar back if the Dock ever stops: without it, no such choice)
++            .when(gallery && dock_can_run(), |d| d.child(self.dock_choice(p, cx)))
 +    }
 +
 +    /// The Dock, off unless it is chosen: it takes the place of Windows' own taskbar, so the card says so before the choice.
@@ -117174,6 +117185,20 @@ index 113fff81..79fb6cea 100644
          assert!(url.contains("&windows=Windows%2011%2C%20build%2026300%2C%20x86_64%2C%20150%20%25%2C%20shell%20mode"), "{url}");
          assert!(!url.contains(' ') && !url.contains('·'), "everything is encoded: {url}");
          assert_eq!(super::query_value("a-b_c.d~e"), "a-b_c.d~e");
+diff --git a/crates/rf-app/src/shell/taskbar_hide.rs b/crates/rf-app/src/shell/taskbar_hide.rs
+index 398a2605..197aa816 100644
+--- a/crates/rf-app/src/shell/taskbar_hide.rs
++++ b/crates/rf-app/src/shell/taskbar_hide.rs
+@@ -214,7 +214,8 @@ fn start(cx: &mut App) {
+     // With `shell_taskbar_fully_hidden` the auto-hide is left alone (the taskbar then never slides up at the screen's edge); the
+     // dock's band is then the work area the host sets itself, as before 1.0.7, and if the user's own auto-hide is on it stays on.
+     let fully_hidden = cx.try_global::<Settings>().is_some_and(|s| s.shell_taskbar_fully_hidden);
+-    if !fully_hidden {
++    // (Qamra: without the guard the taskbar is never hidden, so Windows' own setting is left alone too)
++    if !fully_hidden && taskbar_hide::guard_next_to_exe().is_file() {
+         let dir = state_dir.clone();
+         let _ = std::thread::Builder::new().name("taskbar-autohide".into()).spawn(move || rf_win::taskbar_autohide::engage(&dir));
+     }
 diff --git a/crates/rf-app/src/sidebar_tree.rs b/crates/rf-app/src/sidebar_tree.rs
 index 53ea6697..5d35adf3 100644
 --- a/crates/rf-app/src/sidebar_tree.rs
