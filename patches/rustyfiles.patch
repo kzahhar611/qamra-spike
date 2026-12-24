@@ -35664,6 +35664,252 @@ IYB<FHAJBr{M*si-
 literal 0
 HcmV?d00001
 
+diff --git a/crates/rf-app/assets/qomra-folder.ico b/crates/rf-app/assets/qomra-folder.ico
+new file mode 100644
+index 0000000000000000000000000000000000000000..f033597732176425fcd0633b92167be2f901b3c0
+GIT binary patch
+literal 381038
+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
+
+literal 0
+HcmV?d00001
+
 diff --git a/crates/rf-app/assets/rustyfiles-small.svg b/crates/rf-app/assets/rustyfiles-small.svg
 index 836c2ea8..10569493 100644
 --- a/crates/rf-app/assets/rustyfiles-small.svg
@@ -38108,6 +38354,26 @@ index 06bae3f7..216d59de 100644
 -  <path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" transform="translate(201.0 227.5) scale(26)" fill="url(#boltzd1200)"/>
 -</svg>
 +<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" fill="none"><rect width="256" height="256" rx="56.32" fill="#0B151B"/><path d="M148.89 176.96C136.525 182.725 122.526 183.949 109.348 180.418C96.1714 176.887 84.6598 168.826 76.8354 157.651C69.0109 146.476 65.3739 132.901 66.563 119.311C67.7521 105.721 73.6914 92.9843 83.3377 83.338C92.9841 73.6916 105.721 67.7524 119.311 66.5632C132.901 65.3741 146.475 69.0111 157.65 76.8356C168.825 84.6601 176.886 96.1717 180.418 109.349C183.949 122.526 182.725 136.526 176.96 148.89" stroke="#F6F3EC" stroke-width="21.76"/><path d="M124.373 124.373L189.653 189.653" stroke="#F2A33A" stroke-width="21.76" stroke-linecap="round"/></svg>
+diff --git a/crates/rf-app/build.rs b/crates/rf-app/build.rs
+index 1e3d4da9..6f479a09 100644
+--- a/crates/rf-app/build.rs
++++ b/crates/rf-app/build.rs
+@@ -86,6 +86,7 @@ fn main() {
+     println!("cargo:rerun-if-changed=directlook.rc");
+     println!("cargo:rerun-if-changed=assets/rustyfiles.ico");
+     println!("cargo:rerun-if-changed=assets/directlook.ico");
++    println!("cargo:rerun-if-changed=assets/qomra-folder.ico");
+     // each exe gets its own name (Windows shows FileDescription in Open with / Task Manager)
+     // The .rc files say 0.1.0 as a placeholder: the version resource (Task Manager, Properties →
+     // Details, Apps & features) gets the crate's real version, written into a copy in OUT_DIR.
+@@ -100,6 +101,7 @@ fn main() {
+         let _ = std::fs::create_dir_all(&out_assets);
+         let _ = std::fs::copy(dir.join("assets/rustyfiles.ico"), out_assets.join("rustyfiles.ico"));
+         let _ = std::fs::copy(dir.join("assets/directlook.ico"), out_assets.join("directlook.ico"));
++        let _ = std::fs::copy(dir.join("assets/qomra-folder.ico"), out_assets.join("qomra-folder.ico"));
+         // (DirectLook has no program of its own any more: it runs in rustyfiles.exe; directlook.exe is rf-launcher's small stub)
+         for (rc, bin) in [("rustyfiles.rc", "rustyfiles")] {
+             let text = std::fs::read_to_string(dir.join(rc)).expect("read .rc")
 diff --git a/crates/rf-app/licenses/AGPL-3.0.txt b/crates/rf-app/licenses/AGPL-3.0.txt
 new file mode 100644
 index 00000000..be3f7b28
@@ -70525,9 +70791,41 @@ index 0bdabbff..5889a108 100644
  }
 \ No newline at end of file
 diff --git a/crates/rf-app/locales/ar.json b/crates/rf-app/locales/ar.json
-index cd111fe3..d882c91a 100644
+index cd111fe3..920049b7 100644
 --- a/crates/rf-app/locales/ar.json
 +++ b/crates/rf-app/locales/ar.json
+@@ -45,7 +45,7 @@
+  "c02ab6a5": "مستوى لأعلى",
+  "6a0092e7": "الصفحة الرئيسية",
+  "9ffa56bf": "إعدادات",
+- "8ae3ab5f": "سلة المهملات",
++ "8ae3ab5f": "سلة المحذوفات",
+  "120ba667": "التركيز على شريط العنوان",
+  "9efb58a1": "بحث",
+  "8c3ee7bd": "إظهار/إخفاء العناصر المخفية",
+@@ -63,7 +63,7 @@
+  "6bf8cf20": "نسخ",
+  "d71ad8ca": "قص",
+  "91b236f9": "لصق",
+- "8f2de26a": "نقل إلى سلة المهملات",
++ "8f2de26a": "نقل إلى سلة المحذوفات",
+  "7f183f26": "حذف بشكل نهائي",
+  "cfc8f206": "إعادة تسمية",
+  "1f769a35": "تراجع",
+@@ -156,10 +156,10 @@
+  "1f197f74": "العنوان",
+  "3a016489": "الصفحات",
+  "3ff68bc8": "المؤلف",
+- "6e9fc29f": "سلة المهملات",
++ "6e9fc29f": "سلة المحذوفات",
+  "4c05d412": "استعادة",
+- "3fc5c1ae": "إفراغ سلة المهملات",
+- "97c5b062": "سلة المهملات فارغة",
++ "3fc5c1ae": "إفراغ سلة المحذوفات",
++ "97c5b062": "سلة المحذوفات فارغة",
+  "08d5e24a": "الآن:",
+  "9bb3431d": "حمل GPU",
+  "094f9b59": "حمل CPU",
 @@ -189,8 +189,8 @@
   "d2b97614": "يبدأ بالمجلدات التي كانت مفتوحة عند إغلاقه",
   "9e33dad0": "التكامل مع Windows",
@@ -70539,7 +70837,7 @@ index cd111fe3..d882c91a 100644
   "e733698e": "مفعّل · إزالة",
   "348cba50": "تفعيل",
   "0b2d3472": "الأداء",
-@@ -208,8 +208,8 @@
+@@ -208,12 +208,12 @@
   "bc0d03fe": "غير موجود في الأرشيف",
   "70acfcf1": "جارٍ الفتح من الأرشيف:",
   "67308178": "جارٍ النسخ من الأرشيف:",
@@ -70550,6 +70848,42 @@ index cd111fe3..d882c91a 100644
   "819bdc03": "التطبيقات الافتراضية",
   "b20b6200": "جارٍ الضغط:",
   "edff5370": "جارٍ الحذف نهائيًا:",
+- "04f25ea3": "جارٍ النقل إلى سلة المهملات:",
++ "04f25ea3": "جارٍ النقل إلى سلة المحذوفات:",
+  "0963139e": "عمليات",
+  "7c69cd7a": "فشلت العملية",
+  "d2b37afa": "اكتملت العمليات",
+@@ -223,8 +223,8 @@
+  "b2a5e139": "خطأ:",
+  "497ebafc": "العمليات",
+  "c6afdc2e": "جارٍ التراجع عن إعادة التسمية →",
+- "1862adbe": "جارٍ الاستعادة من سلة المهملات:",
+- "336f7990": "لم يتم العثور على العناصر في سلة المهملات",
++ "1862adbe": "جارٍ الاستعادة من سلة المحذوفات:",
++ "336f7990": "لم يتم العثور على العناصر في سلة المحذوفات",
+  "32c1c366": "أدخل مسارًا",
+  "0d6d61fe": "علامة تبويب جديدة\tCtrl+T",
+  "04290fd3": "‏‏تكرار علامة تبويب",
+@@ -291,7 +291,7 @@
+  "6ea87529": "تعذر فتح الحافظة",
+  "f4bacd82": "لم يتم العثور على Git (غير مثبت أو ليس في PATH)",
+  "b74cb5f7": "تعذر تشغيل git",
+- "23a4d2a5": "لم يتم العثور على العناصر في سلة المهملات",
++ "23a4d2a5": "لم يتم العثور على العناصر في سلة المحذوفات",
+  "b589c22e": "رف",
+  "c569998c": "اجمع العناصر هنا بالنقر بزر الماوس الأيمن ← \"إضافة إلى الرف\" (Ctrl+Shift+S)، ثم انسخها أو انقلها كلها إلى أي مجلد.",
+  "ca9e0388": "نسخ هنا",
+@@ -401,8 +401,8 @@
+  "6c546d93": "مجلد مسطح",
+  "8ca04592": "حذف نهائي؟",
+  "aa9adcb5": "سيتم حذفها ولا يمكن استردادها.",
+- "a4ff34d5": "النقل إلى سلة المهملات؟",
+- "5470e87e": "سيتم نقلها إلى سلة المهملات.",
++ "a4ff34d5": "النقل إلى سلة المحذوفات؟",
++ "5470e87e": "سيتم نقلها إلى سلة المحذوفات.",
+  "40bc51c7": "حذف",
+  "dfbaf37e": "تسطيح المجلد؟",
+  "996ef101": "جميع الملفات في المجلدات الفرعية",
 @@ -411,8 +411,8 @@
   "5cae8270": "جارٍ التسطيح:",
   "3c9ad0a5": "وقت المعالج",
@@ -70614,6 +70948,15 @@ index cd111fe3..d882c91a 100644
   "95e66d77": "اسم الملف:",
   "aacdae2b": "مجلد:",
   "cb5788fe": "حفظ باسم",
+@@ -631,7 +631,7 @@
+  "897bad9d": "تعذر نقل الملفات",
+  "34691c46": "اللغة",
+  "0d16ceea": "استخدم إعدادات النظام",
+- "80c8b505": "تنسيق التاريخ.",
++ "80c8b505": "تنسيق التاريخ",
+  "7db983fe": "التطبيق: \"منذ 5 دقائق\"؛ النظام: 05.11.2026 13:45؛ عام: 2026-11-05 13:45",
+  "1e347849": "عام",
+  "9e6a1779": "تابع اين توقفت",
 @@ -725,7 +725,7 @@
   "5b2c141f": "استيراد الإعدادات",
   "e7fa9786": "تحرير ملف الإعدادات",
@@ -70634,6 +70977,15 @@ index cd111fe3..d882c91a 100644
   "26a92876": "خروج",
   "5c3c3617": "انتهت العملية",
   "92c8f83a": "فشلت العملية",
+@@ -852,7 +852,7 @@
+  "5d3b5c88": "فرز الملفات والمجلدات معا",
+  "2a67555c": "جعله الافتراضي لكل المجلدات",
+  "9237dd38": "عرض نوع الملفات",
+- "f32d6df6": "Automatically choose the best layout",
++ "f32d6df6": "اختيار التخطيط الأنسب تلقائيًا",
+  "303d07ee": "تصفية",
+  "f91d5339": "تصفية حسب",
+  "4f1be337": "اسم الملف",
 @@ -896,7 +896,7 @@
   "66ab7c54": "معلومات EXIF",
   "b23f1de8": "الخلفية: داكنة/فاتحة",
@@ -71336,7 +71688,7 @@ index cd111fe3..d882c91a 100644
   "2c2609ce": "ليس الآن",
   "6bc5ae9f": "إخفاء أسهم الاختصارات",
   "b0aaa508": "لا يُرسم السهم الصغير في زاوية أيقونة الاختصار، في المجلدات وعلى سطح المكتب",
-@@ -3547,26 +3547,26 @@
+@@ -3547,26 +3547,101 @@
   "6b268bb7": "أدخل قرصًا أو بطاقة ذاكرة",
   "628f8dae": "التقاط لقطة",
   "4085750d": "تلتقط hypersnip لقطات الشاشة",
@@ -71368,9 +71720,86 @@ index cd111fe3..d882c91a 100644
 - "ee713f98": "سيصبح rustyfiles واجهة Windows عند تسجيل الخروج ثم الدخول مجددًا. احفظ عملك المفتوح أولًا.",
 + "ee713f98": "سيصبح قمرة واجهة Windows عند تسجيل الخروج ثم الدخول مجددًا. احفظ عملك المفتوح أولًا.",
   "bbecf93b": "إعادة تسمية العنصر الجديد فورًا",
-  "11bab896": "بعد إنشاء ملف أو مجلد جديد، يُفتح اسمه للتحرير فورًا مع تحديده. عند الإيقاف: يُحدَّد العنصر الجديد فقط."
- }
+- "11bab896": "بعد إنشاء ملف أو مجلد جديد، يُفتح اسمه للتحرير فورًا مع تحديده. عند الإيقاف: يُحدَّد العنصر الجديد فقط."
+-}
 \ No newline at end of file
++ "11bab896": "بعد إنشاء ملف أو مجلد جديد، يُفتح اسمه للتحرير فورًا مع تحديده. عند الإيقاف: يُحدَّد العنصر الجديد فقط.",
++ "272d1d82": "الفتح في inalterm كمسؤول",
++ "beb36d6d": "مجلد جديد\tCtrl+Shift+N",
++ "2c970d75": "تحديث\tCtrl+R",
++ "d4e9f395": "لصق\tCtrl+V",
++ "65797fe1": "نسخ المسار\tCtrl+Shift+C",
++ "52e4e8b6": "إعادة تسمية جماعية…\tF2",
++ "9d923437": "علامة تبويب جديدة\tCtrl+T",
++ "b134b130": "إغلاق علامة التبويب\tCtrl+W",
++ "7676e35b": "إعادة فتح علامة تبويب مغلقة\tCtrl+Shift+T",
++ "2be5e726": "اكتمل خلال {t}",
++ "dfd2a5bd": "حذف الملف",
++ "c8fa8392": "تساقط الثلج على سطح المكتب",
++ "47ebc032": "طوال الموسم يتساقط الثلج فوق الخلفية ووراء الأيقونات. يتوقف مؤقتًا عندما يغطي برنامج بملء الشاشة سطح المكتب، ويتبع إعداد الحركات.",
++ "787c5375": "عدد الندف",
++ "13c20e31": "عدد الندف على سطح مكتب بدقة 1920x1080. تحصل الشاشات الأكبر على عدد أكبر حسب مساحتها، بحد أقصى 320.",
++ "bcbf6fed": "حجم الندف",
++ "49e8ecf7": "حجم الندف كنسبة مئوية من الثلج المعتاد.",
++ "e328bee2": "سرعة التساقط",
++ "67d84340": "سرعة تساقط الثلج كنسبة مئوية من الثلج المعتاد.",
++ "2bbe8c9d": "التمايل الجانبي",
++ "cca09ae5": "مدى انحراف الندف يمينًا ويسارًا أثناء تساقطها. عند الصفر تسقط مستقيمة.",
++ "d744f987": "تنفيذ عمليات النسخ والنقل بالدور، واحدة تلو الأخرى",
++ "0ab2b6cb": "تنتظر عمليات النسخ والنقل الجديدة حتى تنتهي العملية السابقة.",
++ "d221b91c": "في الانتظار…",
++ "7c567d25": "الإبلاغ عن مشكلة",
++ "e7ddcb7d": "تُضاف تفاصيل الإصدار والنظام إلى النموذج، ويمكنك رؤيتها وتعديلها قبل الإرسال.",
++ "60b812b3": "تقديم اقتراح",
++ "eab15b7a": "مفاتيح الأسهم تزيل التحديد (مفاتيح Total Commander)",
++ "2699f7fa": "عرض Google One للتخزين السحابي",
++ "4d161e82": "‏Ctrl مع النقر المزدوج على مجلد يفتحه في علامة تبويب جديدة",
++ "27649454": "النقر المزدوج على مجلد مع Ctrl يفتحه في علامة تبويب جديدة، وتُفتح الملفات كالمعتاد. عند الإيقاف يعمل كما في Explorer.",
++ "8090ea94": "يظهر في نهاية الشريط عندما تكون القائمة في مجموعات",
++ "aa67d57e": "شكل الشريط",
++ "3c226ecc": "موضع الشريط",
++ "186c1fd3": "اسحب الشريط من أيقونته، والنقر المزدوج على الأيقونة يعيده إلى مكانه",
++ "ac0c1e1e": "يصبح HyperSearch شريطًا ضيقًا بزوايا مستديرة يُفتح في الجزء العلوي من الشاشة",
++ "fea24561": "تعذر تشغيل الزجاج: {reason}. يُستخدم Acrylic بدلًا منه.",
++ "ceffc79a": "بطاقة الرسومات فقط",
++ "b8c350be": "تُرسم HyperGlass ببطاقة الرسومات فقط. عندما يرسم المعالج الواجهة (متقدم › الأداء › وضع العرض) يُستخدم Acrylic بدلًا منها.",
++ "d6768c55": "لا تستطيع بطاقة الرسومات في هذا الجهاز رسم HyperGlass (تحتاج إلى Direct3D 11)، لذلك يُستخدم Acrylic بدلًا منها. اختيار HyperGlass من جديد يعيد المحاولة مرة أخرى.",
++ "2f747f2e": "يلزم اتخاذ إجراء",
++ "e39af096": "البطارية على شكل كتلة ممتلئة",
++ "78b8c6d9": "زر البطارية كتلة مستديرة تمتلئ حسب مستوى الشحن وبداخلها الرقم، مع صاعقة أثناء الشحن، وعلامة تعجب عندما تقترب من النفاد، وورقة شجر مع توفير البطارية. يظهر فقط على الأجهزة التي بها بطارية.",
++ "312c5789": "وضع الطاقة: توفير الطاقة قيد التشغيل",
++ "6c728eae": "ملفات قيد الاستخدام",
++ "a3aea32e": "ملفات وبرامج قيد الاستخدام",
++ "2f218e56": "يذكر Windows أن المجلد قيد الاستخدام فقط، وتعذر تحديد العنصر نفسه.",
++ "7bb34e8e": "يذكر Windows المجلد فقط لبعض البرامج، وتعذر تحديد الملف الذي تستخدمه.",
++ "a3cb1625": "كان فحص المجلد محدودًا، وقد تكون النتائج غير كاملة.",
++ "bfd01738": "المسافة عن حافة الشاشة",
++ "93755643": "المسافة بين Dock والحافة التي يقف عندها. عند 0 يلتصق بالحافة، فيصل إليه المؤشر عند دفعه إلى آخر الشاشة. وتتبعه المساحة المحجوزة للنوافذ المكبّرة.",
++ "58b1033d": "ملتصق",
++ "0ad1c352": "ترك Alt+` للبرامج الأخرى",
++ "1ecef20b": "عند التشغيل، لا يفتح Alt+` (المفتاح فوق Tab) المبدّل بنوافذ البرنامج الأمامي فقط، بل يصل المفتاح إلى البرنامج الأمامي والاختصارات الأخرى. لا يتغير Alt+Tab.",
++ "9a9fafaa": "مفاتيح القفل في HyperIsland",
++ "047bcc05": "عند الضغط على Caps Lock أو Num Lock أو Scroll Lock، تعرض HyperIsland لفترة قصيرة ما إذا كان القفل مفعّلًا أم لا.",
++ "80c4cc60": "‏HyperIsland متوقفة: لا يعمل هذا الإعداد إلا أثناء تشغيلها.",
++ "827c0317": "ارتداد أيقونة البرنامج الذي يطلب الانتباه",
++ "6be92ca8": "عندما تومض نافذة، بسبب رسالة جديدة مثلًا، ترتد أيقونة برنامجها في Dock حتى تنتقل إليها، لمدة عشر ثوانٍ على الأكثر. يحتاج إلى الحركات.",
++ "7f2df6be": "يمكن إزالته بأمان",
++ "786a8bfe": "قناة التحديث",
++ "da0518b7": "عرض الجديد بعد التحديث",
++ "3c758c5b": "تفتح أول نافذة بعد التحديث علامة تبويب بما يقدمه الإصدار الجديد، مرة واحدة.",
++ "cd6c60b1": "الجديد",
++ "6e0efc39": "الجديد في هذا الإصدار، في علامة تبويب.",
++ "df2c5b13": "فتح هذا الإعداد",
++ "6410fd83": "وفي الإصدارات السابقة أيضًا",
++ "517fc7b7": "قراءة ملاحظات الإصدار كاملة على GitHub",
++ "732c8aad": "مستقرة",
++ "f3ec68ba": "هذه نسخة تجريبية: حتى مع اختيار القناة المستقرة، تأخذ النسخ التالية من قناتها، ثم الإصدار المستقر عند صدوره.",
++ "ffe56b46": "تأخذ القناة المستقرة الإصدارات المنشورة فقط. وتأخذ Canary أيضًا النسخ التجريبية قبل الإصدار. وتأخذ Nightly أيضًا النسخ اليومية من main، وقد تتعطل.",
++ "fb18a18f": "الجزيرة الوسطى بارتفاع الجزيرتين الجانبيتين",
++ "30775cda": "تُرسم الجزيرة الوسطى دائمًا بارتفاع الجزيرتين اليمنى واليسرى ولا تكبر عند مرور المؤشر فوقها، وتقل كذلك المساحة التي يحجزها Dock. لا يتأثر إعداد تكبير الأيقونات.",
++ "84c8576e": "التخطيط من اليمين إلى اليسار جديد: قد تظل بعض الأماكن تُقرأ من اليسار إلى اليمين.",
++ "b9e1a6e1": "بدون Ctrl، تزيل الأسهم وHome/End وPage Up/Down كل العلامات والتحديد أثناء تحريك المؤشر. مع Ctrl يتحرك المؤشر وتبقى العلامات، ويوسّع Shift التحديد، ويظل Insert والمسافة و* للتعليم. يعمل أثناء تشغيل مفاتيح Total Commander."
++}
 diff --git a/crates/rf-app/locales/be-BY.json b/crates/rf-app/locales/be-BY.json
 index b97b4f87..7f2d13db 100644
 --- a/crates/rf-app/locales/be-BY.json
@@ -107180,10 +107609,21 @@ index 0c88aac6..2080b2b1 100644
  }
 \ No newline at end of file
 diff --git a/crates/rf-app/rustyfiles.rc b/crates/rf-app/rustyfiles.rc
-index 68056313..84618d98 100644
+index 68056313..afeec461 100644
 --- a/crates/rf-app/rustyfiles.rc
 +++ b/crates/rf-app/rustyfiles.rc
-@@ -15,9 +15,9 @@ BEGIN
+@@ -1,5 +1,8 @@
+-// App icon: id 1 is what GPUI loads for its windows (platform.rs load_icon).
+-1 ICON "assets/rustyfiles.ico"
++// The file manager's icon, a folder: id 1 is what GPUI loads for its windows (platform.rs load_icon). With an icon pack in use the
++// windows and shortcuts get that pack's folder instead (src/app_icon.rs).
++1 ICON "assets/qomra-folder.ico"
++// Qomra's own mark: the tools' windows and the entry in Windows' list of installed apps.
++3 ICON "assets/rustyfiles.ico"
+ // DirectLook's icon (a magnifier with the bolt): DirectLook runs in this program (`--directlook`) and its tray icon must tell apart
+ // from rustyfiles' at a glance (Discord, 2026-11-23), so it loads this one (rf_win::tray::set_icon_resource).
+ 2 ICON "assets/directlook.ico"
+@@ -15,9 +18,9 @@ BEGIN
    BEGIN
      BLOCK "041F04B0"
      BEGIN
@@ -107255,6 +107695,200 @@ index e7d39b87..df1e9ebd 100644
  
  /// Whether the helper's task is there for this user.
  pub static ON: AtomicBool = AtomicBool::new(false);
+diff --git a/crates/rf-app/src/app_icon.rs b/crates/rf-app/src/app_icon.rs
+index 48185286..a43f1796 100644
+--- a/crates/rf-app/src/app_icon.rs
++++ b/crates/rf-app/src/app_icon.rs
+@@ -1,7 +1,12 @@
+-//! Settings > Appearance > "App icon": the user's icon on rustyfiles' own shortcuts (the work is `rf_win::app_icon`).
++//! Settings > Appearance > "App icon": the file manager's icon on its windows, its shortcuts and in the notification area (the work
++//! is `rf_win::app_icon`). The user's own file, or else the folder of the icon pack in use, or else the program's own folder.
++
++use std::sync::atomic::{AtomicU64, Ordering};
+ 
+ use gpui_kit::*;
++use parking_lot::Mutex;
+ 
++use crate::settings::{IconThemePref, Settings};
+ use crate::t;
+ 
+ /// The Choose… button: a file dialog for an icon, then [`set`].
+@@ -20,29 +25,163 @@ pub fn pick(window: &mut Window, cx: &mut App) {
+     .detach();
+ }
+ 
+-/// Keeps `icon` (`None`: the program's own) and writes it into the shortcuts.
++/// Keeps `icon` (`None`: the folder of the icon pack in use, or the program's own).
+ pub fn set(icon: Option<String>, cx: &mut App) {
+-    let wanted = icon.clone();
+-    crate::settings::update(cx, move |s| s.app_icon = wanted);
+-    write(icon);
++    // (the settings' change puts it in place: see [`sync`])
++    crate::settings::update(cx, move |s| s.app_icon = icon);
++}
++
++/// What the icon is made from: the user's own file, or the icon pack ("": none, so the program's own folder).
++#[derive(Clone, PartialEq, Default)]
++struct From {
++    file: Option<String>,
++    pack: String,
++    dark: bool,
++}
++
++fn from(s: &Settings) -> From {
++    let pack = if s.icon_theme == IconThemePref::Freedesktop { s.icon_theme_pack.clone() } else { String::new() };
++    From { file: s.app_icon.clone().filter(|f| !f.trim().is_empty()), pack, dark: crate::settings::effective_dark() }
+ }
+ 
+-/// At start: the chosen icon goes back on shortcuts that an update wrote again (nothing when none is chosen).
+-pub fn reapply(icon: Option<String>) {
+-    if icon.is_some() {
+-        write(icon);
++static LAST: Mutex<Option<From>> = Mutex::new(None);
++static ASKED: AtomicU64 = AtomicU64::new(0);
++
++/// The icon follows the settings: called with every change of them and at start, and does something only when the icon changes.
++pub fn sync(s: &Settings) {
++    let now = from(s);
++    let before = LAST.lock().replace(now.clone());
++    // (the program's own at the start is what the windows and the shortcuts already have)
++    if before.as_ref() != Some(&now) && (before.is_some() || now.file.is_some() || !now.pack.is_empty()) {
++        put(now);
+     }
+ }
+ 
+-fn write(icon: Option<String>) {
++/// [`sync`] for a pack whose pictures changed under the same name.
++pub fn refresh(s: &Settings) {
++    let now = from(s);
++    *LAST.lock() = Some(now.clone());
++    put(now);
++}
++
++fn put(from: From) {
++    if cfg!(test) {
++        return;
++    }
++    // (the tray's icon is added right after this at the start: a chosen file is there in time, issue 1721)
++    if from.file.is_some() {
++        rf_win::tray::set_icon_file(from.file.as_deref());
++    }
++    let mine = ASKED.fetch_add(1, Ordering::SeqCst) + 1;
+     std::thread::spawn(move || {
++        static WRITING: Mutex<()> = Mutex::new(());
++        let _one = WRITING.lock();
++        // of several asked for at once the last one stays
++        if ASKED.load(Ordering::SeqCst) != mine {
++            return;
++        }
+         rf_win::shell::ensure_com();
+-        let n = rf_win::app_icon::apply(icon.as_deref());
+-        if n > 0 {
+-            log::info!("app icon: {n} shortcut(s) changed");
++        // (DirectLook has a sign of its own in the notification area)
++        let look = crate::background::DIRECTLOOK_PROCESS.load(Ordering::Relaxed);
++        let icon = from.file.or_else(|| if look { None } else { folder_of(&from.pack) });
++        rf_win::tray::set_icon_file(icon.as_deref());
++        // (the shortcuts are the main program's to write; an update writes them anew, so also at every start,
++        // and not of a copy with settings of its own: they belong to the user's Qomra)
++        if !crate::background::side_process() && std::env::var_os("RUSTYFILES_CONFIG_DIR").is_none() {
++            let n = rf_win::app_icon::apply(icon.as_deref());
++            if n > 0 {
++                log::info!("app icon: {n} shortcut(s) changed");
++            }
+         }
+         // the running windows too (#2386: a taskbar button that is not combined shows the window's own icon)
+         let w = rf_win::app_icon::apply_to_windows(icon.as_deref());
+         log::info!("app icon: {w} window(s) got it");
+     });
+ }
++
++/// The pack's folder as an icon file in the settings' folder. Its name comes from its picture, so Windows never shows an old one from
++/// its cache, and the same pack makes it once.
++fn folder_of(pack: &str) -> Option<String> {
++    if pack.is_empty() {
++        return None;
++    }
++    let pictures = crate::icon_theme::folder_pictures(pack, &[16, 20, 24, 32, 40, 48, 64, 256]);
++    if pictures.is_empty() {
++        return None;
++    }
++    let bytes = ico(&pictures);
++    let dir = crate::settings::app_dir()?.join("app-icon");
++    let file = dir.join(format!("folder-{:016x}.ico", bytes.iter().fold(0xcbf2_9ce4_8422_2325u64, |h, b| (h ^ *b as u64).wrapping_mul(0x100_0000_01b3))));
++    if !file.is_file() {
++        let part = dir.join(format!("folder-{}.part", std::process::id()));
++        if let Err(e) = std::fs::create_dir_all(&dir).and_then(|()| std::fs::write(&part, &bytes)).and_then(|()| std::fs::rename(&part, &file)) {
++            log::warn!("app icon: {}: {e}", file.display());
++            return None;
++        }
++    }
++    Some(file.to_string_lossy().into_owned())
++}
++
++/// An `.ico` of square BGRA pictures, as plain bitmaps (every Windows API reads those; some do not read PNG ones).
++fn ico(pictures: &[(u32, Vec<u8>)]) -> Vec<u8> {
++    let mut out = Vec::new();
++    for v in [0u16, 1, pictures.len() as u16] {
++        out.extend(v.to_le_bytes());
++    }
++    let mut at = 6 + 16 * pictures.len() as u32;
++    let mask = |px: u32| px.div_ceil(32) * 4 * px;
++    for (px, _) in pictures {
++        let size = 40 + px * px * 4 + mask(*px);
++        // (256 is written as 0)
++        out.extend([*px as u8, *px as u8, 0, 0, 1, 0, 32, 0]);
++        out.extend(size.to_le_bytes());
++        out.extend(at.to_le_bytes());
++        at += size;
++    }
++    for (px, bgra) in pictures {
++        out.extend(40u32.to_le_bytes());
++        out.extend(px.to_le_bytes());
++        out.extend((px * 2).to_le_bytes());
++        out.extend([1, 0, 32, 0, 0, 0, 0, 0]);
++        out.extend((px * px * 4 + mask(*px)).to_le_bytes());
++        out.extend([0u8; 16]);
++        for row in bgra.chunks_exact(*px as usize * 4).rev() {
++            out.extend(row);
++        }
++        // (the picture's own alpha counts, the mask stays empty)
++        out.resize(out.len() + mask(*px) as usize, 0);
++    }
++    out
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn the_icon_file_holds_every_size_where_it_says() {
++        let made: Vec<(u32, Vec<u8>)> = [16u32, 20, 256].iter().map(|&px| (px, vec![px as u8; (px * px * 4) as usize])).collect();
++        let f = ico(&made);
++        let n = |at: usize| u32::from_le_bytes(f[at..at + 4].try_into().unwrap());
++        assert_eq!(&f[..6], &[0, 0, 1, 0, 3, 0]);
++        let mut end = 6 + 16 * 3;
++        for (i, (px, _)) in made.iter().enumerate() {
++            let e = 6 + 16 * i;
++            assert_eq!(f[e] as u32, px % 256);
++            assert_eq!(n(e + 12) as usize, end);
++            assert_eq!((n(end), n(end + 4), n(end + 8)), (40, *px, px * 2));
++            end += n(e + 8) as usize;
++        }
++        assert_eq!(end, f.len());
++    }
++
++    #[test]
++    fn a_chosen_file_comes_before_the_pack_and_no_pack_is_the_programs_own() {
++        let mut s = Settings { icon_theme_pack: "Qomra Kids".into(), ..Default::default() };
++        assert!(from(&s).pack.is_empty() && folder_of("").is_none(), "the pack is not in use");
++        s.icon_theme = IconThemePref::Freedesktop;
++        assert_eq!(from(&s).pack, "Qomra Kids");
++        s.app_icon = Some("C:\\x.ico".into());
++        assert!(from(&s).file.is_some());
++    }
++}
 diff --git a/crates/rf-app/src/background.rs b/crates/rf-app/src/background.rs
 index cfd88037..222f6736 100644
 --- a/crates/rf-app/src/background.rs
@@ -107815,6 +108449,19 @@ index 693b7147..7e2a09ab 100644
      }
  
      #[test]
+diff --git a/crates/rf-app/src/bookmarks_bar.rs b/crates/rf-app/src/bookmarks_bar.rs
+index d0632c2b..af80da59 100644
+--- a/crates/rf-app/src/bookmarks_bar.rs
++++ b/crates/rf-app/src/bookmarks_bar.rs
+@@ -665,7 +665,7 @@ impl Workspace {
+             let picked = rf_win::dialogs::pick(
+                 owner,
+                 t!("Yer imlerini dışa aktar"),
+-                rf_win::dialogs::Pick::Save { filters: &filters, default_name: "rustyfiles-bookmarks.html" },
++                rf_win::dialogs::Pick::Save { filters: &filters, default_name: "qomra-bookmarks.html" },
+             );
+             if let Some(path) = picked
+                 && let Err(e) = std::fs::write(&path, html)
 diff --git a/crates/rf-app/src/ctx_menu.rs b/crates/rf-app/src/ctx_menu.rs
 index 78f2a733..4fd74b3a 100644
 --- a/crates/rf-app/src/ctx_menu.rs
@@ -107895,10 +108542,18 @@ index 78f2a733..4fd74b3a 100644
      let is_hidden = |it: &ShellItem| !it.verb.is_empty() && HIDDEN_VERBS.contains(&it.verb.to_ascii_lowercase().as_str());
      let has_child_verb = |it: &ShellItem, verb: &str| it.children.iter().any(|c| c.verb.eq_ignore_ascii_case(verb));
 diff --git a/crates/rf-app/src/disk_usage.rs b/crates/rf-app/src/disk_usage.rs
-index 0f14370e..5c9a8f42 100644
+index 0f14370e..7df16133 100644
 --- a/crates/rf-app/src/disk_usage.rs
 +++ b/crates/rf-app/src/disk_usage.rs
-@@ -448,7 +448,7 @@ impl Render for DiskUsageView {
+@@ -11,6 +11,7 @@ use gpui_kit::assets::IconName as L;
+ use gpui_kit::component::{Icon, h_flex, v_flex};
+ use gpui_kit::prelude::FluentBuilder as _;
+ use gpui_kit::*;
++use rf_core::qamra::text::ordered;
+ use rf_core::format;
+ use rf_core::treemap::{Rect, squarify};
+ use rf_win::diskusage::{DiskScan, DiskTree, Metric};
+@@ -448,7 +449,7 @@ impl Render for DiskUsageView {
              let label = if i == 0 { root_name.clone() } else { t.name(c).to_string() };
              let last = i + 1 == crumbs.len();
              if i > 0 {
@@ -107907,6 +108562,41 @@ index 0f14370e..5c9a8f42 100644
              }
              path_row = path_row.child(
                  div()
+@@ -514,6 +515,7 @@ impl Render for DiskUsageView {
+             format::size(t.weight(cur, metric)),
+             format!("{} {}", count(t.files(cur) as u64), t!("dosya"))
+         );
++        let summary = ordered(&summary).into_owned();
+         let header = h_flex()
+             .px_3()
+             .py_2()
+@@ -593,7 +595,7 @@ impl Render for DiskUsageView {
+                             .child(div().h(px(4.)).flex_1().rounded_full().bg(p.pressed).child(div().h_full().rounded_full().bg(p.accent).w(relative(frac.clamp(0.0, 1.0)))))
+                             .child(div().w(px(34.)).text_xs().text_right().text_color(p.text_tertiary).child(crate::i18n::pct(frac * 100.))),
+                     )
+-                    .child(div().w(px(54.)).flex_shrink_0().text_xs().text_right().text_color(p.text_tertiary).when(is_dir, |d| d.child(count(t.files(id) as u64)))),
++                    .child(div().w(px(64.)).flex_shrink_0().text_xs().whitespace_nowrap().text_right().text_color(p.text_tertiary).when(is_dir, |d| d.child(count(t.files(id) as u64)))),
+             );
+         }
+         let hidden = self.kids.len().saturating_sub(LIST_MAX);
+@@ -741,7 +743,7 @@ impl Render for DiskUsageView {
+             if t.skipped() > 0 && focus == 0 {
+                 s.push_str(&format!("  ·  {} {}", t.skipped(), t!("klasör okunamadı")));
+             }
+-            s
++            ordered(&s).into_owned()
+         };
+ 
+         v_flex()
+@@ -784,7 +786,7 @@ impl DiskUsageView {
+             .gap_2()
+             .child(Icon::new(L::ChartPie).size(px(40.)).text_color(p.accent))
+             .child(div().text_color(p.text).child(t!("Disk kullanımı hesaplanıyor…")))
+-            .child(div().text_sm().text_color(p.text_secondary).child(format!("{} {} · {} · {} s", count(entries), t!("öğe"), format::size(bytes), secs)))
++            .child(div().text_sm().text_color(p.text_secondary).child(ordered(&format!("{} {} · {} · {} s", count(entries), t!("öğe"), format::size(bytes), secs)).into_owned()))
+             .child(div().text_xs().text_color(p.text_tertiary).child(t!("Sekmeyi kapatmak taramayı durdurur")))
+     }
+ }
 diff --git a/crates/rf-app/src/dock/icons.rs b/crates/rf-app/src/dock/icons.rs
 index 61a5247f..b6fbaa51 100644
 --- a/crates/rf-app/src/dock/icons.rs
@@ -107981,10 +108671,87 @@ index 5b213df4..7579e857 100644
          crate::glass::keep_out_of_capture(crate::look::window::hwnd_of(window));
          let view = cx.new(|cx| DownloadsView::new(true, cx));
 diff --git a/crates/rf-app/src/fluent_menu.rs b/crates/rf-app/src/fluent_menu.rs
-index ef3880e3..f14cb8a7 100644
+index ef3880e3..a65dfcd3 100644
 --- a/crates/rf-app/src/fluent_menu.rs
 +++ b/crates/rf-app/src/fluent_menu.rs
-@@ -1906,7 +1906,7 @@ fn row_content(
+@@ -322,6 +322,8 @@ pub struct MenuView {
+     original_icons: bool,
+     /// The menu is at least this wide (see [`show_wide`]); 0 for the usual width.
+     min_w: f32,
++    /// Opened at the pointer in a right-to-left interface: to its left, and its submenus too.
++    leftwards: bool,
+     /// The highlight capsule of each level (keyed by the path of open submenus that leads to it), drawn at every paint of that level.
+     glides: RefCell<BTreeMap<Vec<usize>, Glide>>,
+     /// The scroll of each level's list (a level taller than the screen scrolls): a submenu opens beside its row where the row is now.
+@@ -383,43 +385,43 @@ fn host(cx: &App) -> Option<HostState> {
+ 
+ /// Opens `menu` at `pos` (window coordinates), replacing any open menu.
+ pub fn show(menu: Menu, pos: Point<Pixels>, window: &mut Window, cx: &mut App) -> Entity<MenuView> {
+-    show_ex(menu, pos, None, false, false, None, 0., false, window, cx)
++    show_ex(menu, pos, None, false, false, None, 0., false, false, window, cx)
+ }
+ 
+ /// Opens a file-list context menu with Explorer-style icons when its theme is enabled.
+ pub fn show_context(menu: Menu, pos: Point<Pixels>, window: &mut Window, cx: &mut App) -> Entity<MenuView> {
+     let explorer_context = cx.global::<crate::settings::Settings>().windows_file_explorer_theme;
+-    show_ex(menu, pos, None, explorer_context, false, None, 0., false, window, cx)
++    show_ex(menu, pos, None, explorer_context, false, None, 0., false, true, window, cx)
+ }
+ 
+ /// [`show_context`] with the lazy submenu `hold` held back from the start (see [`MenuView::hold_back`]): taken out before the menu's
+ /// window is made, so the window does not open with the row's height and then shrink (issue 368).
+ pub fn show_context_holding(menu: Menu, pos: Point<Pixels>, hold: &'static str, window: &mut Window, cx: &mut App) -> Entity<MenuView> {
+     let explorer_context = cx.global::<crate::settings::Settings>().windows_file_explorer_theme;
+-    show_ex(menu, pos, None, explorer_context, false, Some(hold), 0., false, window, cx)
++    show_ex(menu, pos, None, explorer_context, false, Some(hold), 0., false, true, window, cx)
+ }
+ 
+ /// Opens a file-list context menu with the original app icons.
+ pub fn show_context_original_icons(menu: Menu, pos: Point<Pixels>, window: &mut Window, cx: &mut App) -> Entity<MenuView> {
+     let explorer_context = cx.global::<crate::settings::Settings>().windows_file_explorer_theme;
+-    show_ex(menu, pos, None, explorer_context, true, None, 0., false, window, cx)
++    show_ex(menu, pos, None, explorer_context, true, None, 0., false, true, window, cx)
+ }
+ 
+ /// Desktop menus match the Dock's glass in Automatic mode, even when their own window has no glass.
+ pub fn show_on_glass(menu: Menu, pos: Point<Pixels>, window: &mut Window, cx: &mut App) -> Entity<MenuView> {
+-    show_ex(menu, pos, Some(crate::settings::glass_available()), false, false, None, 0., false, window, cx)
++    show_ex(menu, pos, Some(crate::settings::glass_available()), false, false, None, 0., false, false, window, cx)
+ }
+ 
+ /// [`show_on_glass`] without taking the foreground: while Alt is held, the hooked switcher
+ /// never activates, so a focused menu would steal the foreground from whatever is behind it.
+ pub fn show_on_glass_passive(menu: Menu, pos: Point<Pixels>, window: &mut Window, cx: &mut App) -> Entity<MenuView> {
+-    show_ex(menu, pos, Some(crate::settings::glass_available()), false, false, None, 0., true, window, cx)
++    show_ex(menu, pos, Some(crate::settings::glass_available()), false, false, None, 0., true, false, window, cx)
+ }
+ 
+ /// [`show`] at least `width` wide: a menu of long names (Windows Terminal's profiles, "Developer Command Prompt for VS 18") that
+ /// the usual width would cut short. Its submenus are as wide.
+ pub fn show_wide(menu: Menu, pos: Point<Pixels>, width: f32, window: &mut Window, cx: &mut App) -> Entity<MenuView> {
+-    show_ex(menu, pos, None, false, false, None, width, false, window, cx)
++    show_ex(menu, pos, None, false, false, None, width, false, false, window, cx)
+ }
+ 
+ #[allow(clippy::too_many_arguments)]
+@@ -432,6 +434,8 @@ fn show_ex(
+     hold: Option<&'static str>,
+     min_w: f32,
+     passive: bool,
++    // at the pointer: in a right-to-left interface it opens to the left, as Windows' own menus do
++    at_pointer: bool,
+     window: &mut Window,
+     cx: &mut App,
+ ) -> Entity<MenuView> {
+@@ -464,6 +468,7 @@ fn show_ex(
+         background,
+         original_icons,
+         min_w,
++        leftwards: at_pointer && gpui_kit::layout_rtl(),
+         glides: RefCell::new(BTreeMap::new()),
+         scrolls: RefCell::new(Vec::new()),
+         fits: RefCell::new(Vec::new()),
+@@ -1906,7 +1911,7 @@ fn row_content(
          .child(div().flex_1().min_w_0().overflow_hidden().text_ellipsis().whitespace_nowrap().child(label))
          .children(end_side.map(|b| div().flex_shrink_0().flex().items_center().justify_center().child(b)))
          .children(hint.map(|h| div().flex_shrink_0().text_xs().text_color(p.text_secondary).child(h)))
@@ -107993,6 +108760,25 @@ index ef3880e3..f14cb8a7 100644
          .into_any_element()
  }
  
+@@ -1980,7 +1985,8 @@ impl MenuView {
+             let (x, y) = match out.last() {
+                 None => {
+                     let (px_, py_) = (f32::from(anchor.x), f32::from(anchor.y));
+-                    let mut x = if px_ + self.width() > right - EDGE { px_ - self.width() } else { px_ };
++                    let left = px_ - self.width() >= ax + EDGE;
++                    let mut x = if px_ + self.width() > right - EDGE || (self.leftwards && left) { px_ - self.width() } else { px_ };
+                     x = x.clamp(ax + EDGE, (right - EDGE - self.width()).max(ax + EDGE));
+                     let y = menu_y(ay, bottom, py_, h);
+                     (x, y)
+@@ -1994,7 +2000,7 @@ impl MenuView {
+                     let scrolled = f32::from(self.scroll_of(lv - 1).offset().y);
+                     let row_y = py0 + m.pad_y + if parent_quick { quick_h(&m) } else { 0. } + parent[..ix].iter().map(|i| i.height(&m)).sum::<f32>() + scrolled;
+                     let mut x = px0 + self.width() - 2.;
+-                    if x + self.width() > right - EDGE {
++                    if x + self.width() > right - EDGE || (self.leftwards && px0 - self.width() + 2. >= ax + EDGE) {
+                         x = px0 - self.width() + 2.;
+                     }
+                     x = x.max(ax + EDGE);
 diff --git a/crates/rf-app/src/folder_view.rs b/crates/rf-app/src/folder_view.rs
 index 21d08b8e..4c72f87b 100644
 --- a/crates/rf-app/src/folder_view.rs
@@ -108366,6 +109152,34 @@ index 43d7daa2..323b3691 100644
      // Arabic, Hebrew and Persian read from the right: every window is laid out mirrored (rf-gpui's `set_layout_rtl`), but for the
      // Dock's islands, which keep theirs (`Window::keep_left_to_right`). The windows are drawn again by the settings change.
      gpui_kit::set_layout_rtl(lang.resolve().is_rtl());
+diff --git a/crates/rf-app/src/icon_theme.rs b/crates/rf-app/src/icon_theme.rs
+index 805e5a88..8cf5871b 100644
+--- a/crates/rf-app/src/icon_theme.rs
++++ b/crates/rf-app/src/icon_theme.rs
+@@ -576,6 +576,23 @@ pub fn prewarm(pack: &str) {
+     }
+ }
+ 
++/// The pack's plain folder at each of `sizes` (straight BGRA, square), for the file manager's own icon. Empty: the pack has none.
++pub(crate) fn folder_pictures(pack: &str, sizes: &[u32]) -> Vec<(u32, Vec<u8>)> {
++    let pack = effective_pack(pack);
++    let Some((root, t)) = theme(&pack) else { return Vec::new() };
++    let one = |px: u32| {
++        let path = find_icon(&root, &t, FOLDER_NAMES, px, &mut vec![pack.clone()])?;
++        let bytes = read_asset(&path)?;
++        if path.extension().is_some_and(|e| e.eq_ignore_ascii_case("svg")) {
++            return raster_svg_bytes(&bytes, px)?.as_bytes(0).map(|b| b.to_vec());
++        }
++        let mut buf = image::load_from_memory(&bytes).ok()?.resize_exact(px, px, image::imageops::FilterType::Lanczos3).to_rgba8();
++        to_bgra(buf.as_mut());
++        Some(buf.into_raw())
++    };
++    sizes.iter().filter_map(|&px| Some((px, one(px)?))).collect()
++}
++
+ /// Look up explicit freedesktop icon names, first match wins. Used for locations (drives, WSL,
+ /// Downloads) where a file kind is too generic.
+ pub fn image_for_names(pack: &str, names: &[&str], px: u32) -> Option<Arc<RenderImage>> {
 diff --git a/crates/rf-app/src/installer.rs b/crates/rf-app/src/installer.rs
 index 64921be6..3aa6af84 100644
 --- a/crates/rf-app/src/installer.rs
@@ -109718,7 +110532,7 @@ index 41fc2591..0f38d141 100644
              std::thread::spawn(move || s.save());
              // The pages the last window's folder, pictures and image cache filled stay in the working set until Windows is short of
 diff --git a/crates/rf-app/src/lib.rs b/crates/rf-app/src/lib.rs
-index 5ea7f3a2..b1985c06 100644
+index 5ea7f3a2..717879cb 100644
 --- a/crates/rf-app/src/lib.rs
 +++ b/crates/rf-app/src/lib.rs
 @@ -69,6 +69,8 @@ mod disk_dupes;
@@ -109802,7 +110616,27 @@ index 5ea7f3a2..b1985c06 100644
      let registers = pick.is_none() && !dock && !switcher_preview && std::env::var_os("RUSTYFILES_CONFIG_DIR").is_none() && !portable_beside_installed;
      let _ = std::thread::Builder::new().name("rf-start-checks".into()).spawn(move || {
          // copies opened/copied out of archives days ago, and drops from archivers a transfer never finished with
-@@ -1834,7 +1860,6 @@ pub fn main() {
+@@ -1598,7 +1624,7 @@ pub fn main() {
+             if !background_start && !no_window {
+                 crate::i18n::set(settings::Settings::load().language);
+                 rf_win::single_instance::notice(
+-                    "rustyfiles",
++                    "Qomra",
+                     t!("rustyfiles zaten yönetici olarak çalışıyor ve normal açılan bir rustyfiles ona ulaşamıyor. O pencereyi kullanın ya da onu kapatıp rustyfiles'ı yeniden açın."),
+                 );
+             }
+@@ -1712,10 +1738,6 @@ pub fn main() {
+             s
+         });
+         start_mark("settings loaded");
+-        // (an update may have written the shortcuts again: the chosen icon goes back on them)
+-        if !dock {
+-            app_icon::reapply(cx.global::<settings::Settings>().app_icon.clone());
+-        }
+         rf_core::sort::set_turkish_collation(rf_win::encoding::user_locale_is_turkish());
+         // (names the way Explorer orders them: pinyin on a Chinese Windows, accents beside their
+         // base letter, issue 1071)
+@@ -1834,7 +1856,6 @@ pub fn main() {
              state_api::apply(on, cx);
          }
          // updates from GitHub Releases (installed copies only)
@@ -109810,7 +110644,7 @@ index 5ea7f3a2..b1985c06 100644
          installer::spawn_checks(cx, |cx| cx.refresh_windows());
          // add-on updates: looked for in the background, offered in the status bar (or installed, when the user wants that)
          if !bar_preview {
-@@ -1908,6 +1933,13 @@ pub fn main() {
+@@ -1908,6 +1929,13 @@ pub fn main() {
          last_window::start_gpu_log();
          quick_search::init(cx);
          usb_hotkey::init(cx);
@@ -109933,6 +110767,23 @@ index 2c077e04..d12e3f76 100644
      if let Some(home) = dirs::home_dir() {
          add("iCloud Drive".into(), home.join("iCloudDrive"), L::Cloud, None);
          add("Dropbox".into(), home.join("Dropbox"), L::Cloud, None);
+diff --git a/crates/rf-app/src/prompt.rs b/crates/rf-app/src/prompt.rs
+index 5f53efb1..cb459147 100644
+--- a/crates/rf-app/src/prompt.rs
++++ b/crates/rf-app/src/prompt.rs
+@@ -873,7 +873,11 @@ impl Render for DialogView {
+                             .p_6()
+                             .gap_3()
+                             .child(div().text_lg().font_weight(FontWeight::SEMIBOLD).child(self.title.clone()))
+-                            .children(self.message.clone().map(|m| div().text_sm().text_color(p.text_secondary).child(m)))
++                            .children(self.message.clone().map(|m| {
++                                let d = div().text_sm().text_color(p.text_secondary);
++                                // (Arabic wraps in reading order: `qamra::text`)
++                                if rf_core::qamra::text::has_rtl(&m) { d.child(crate::qamra::text::para(m)) } else { d.child(m) }
++                            }))
+                             .children(self.input.as_ref().map(|i| text_box(i, self.masked, None, if self.error.is_some() { p.danger } else { p.accent }, &p)))
+                             .children(self.textarea.as_ref().map(|t| textarea_box(t, if self.error.is_some() { p.danger } else { p.accent }, &p)))
+                             .children(self.body.as_ref().map(|b| b.view.clone()))
 diff --git a/crates/rf-app/src/qamra/about.rs b/crates/rf-app/src/qamra/about.rs
 new file mode 100644
 index 00000000..03a0b1cf
@@ -117852,10 +118703,10 @@ index 00000000..1b67a537
 +}
 diff --git a/crates/rf-app/src/qamra/look.rs b/crates/rf-app/src/qamra/look.rs
 new file mode 100644
-index 00000000..6928dbff
+index 00000000..222612e9
 --- /dev/null
 +++ b/crates/rf-app/src/qamra/look.rs
-@@ -0,0 +1,1227 @@
+@@ -0,0 +1,1229 @@
 +//! Icons and themes (SC-91), and a company's own theme from its logo, its colours or a document (SC-07). The original look is the
 +//! default: nothing changes until the user applies something, and one press brings the original back. The work is `qamra_look`.
 +
@@ -118084,6 +118935,8 @@ index 00000000..6928dbff
 +    crate::icon_theme::refresh_packs();
 +    crate::icon_theme::clear_caches();
 +    crate::image_cache::clear_for_pack_change(cx);
++    // (also when the pack's name is the same: it may have been saved again)
++    crate::app_icon::refresh(cx.global::<Settings>());
 +    cx.refresh_windows();
 +}
 +
@@ -124334,7 +125187,7 @@ index 00000000..77ffd2a3
 +}
 diff --git a/crates/rf-app/src/qamra/unlock.rs b/crates/rf-app/src/qamra/unlock.rs
 new file mode 100644
-index 00000000..84e08ecd
+index 00000000..71260845
 --- /dev/null
 +++ b/crates/rf-app/src/qamra/unlock.rs
 @@ -0,0 +1,694 @@
@@ -124783,7 +125636,7 @@ index 00000000..84e08ecd
 +        let (tx, rx) = futures::channel::oneshot::channel::<Option<PathBuf>>();
 +        let title = if dir { tr("اختار الفولدر", "Choose the folder") } else { tr("اختار الملف", "Choose the file") };
 +        rf_win::sta::run(move |owner| {
-+            let kind = if dir { rf_win::dialogs::Pick::Folder } else { rf_win::dialogs::Pick::File { filters: &[] } };
++            let kind = if dir { rf_win::dialogs::Pick::Folder } else { rf_win::dialogs::Pick::FileInUse };
 +            let _ = tx.send(rf_win::dialogs::pick(owner, title, kind));
 +        });
 +        cx.spawn(async move |this, cx| {
@@ -125296,10 +126149,10 @@ index 00000000..300e980c
 +}
 diff --git a/crates/rf-app/src/qamra/window.rs b/crates/rf-app/src/qamra/window.rs
 new file mode 100644
-index 00000000..1cb921ed
+index 00000000..fa99ab01
 --- /dev/null
 +++ b/crates/rf-app/src/qamra/window.rs
-@@ -0,0 +1,178 @@
+@@ -0,0 +1,179 @@
 +//! Qomra's tools in windows of their own: one window per tool, titled "قمرة - <tool>" (owner, 2026-12-23). The window stays when the
 +//! files window closes. What a tool shows in a folder opens in the files window that is there, or in a new one.
 +
@@ -125442,6 +126295,7 @@ index 00000000..1cb921ed
 +            let h = crate::look::window::hwnd_of(window);
 +            if h != 0 {
 +                rf_win::window::set_dark_mode(h, p.dark);
++                rf_win::app_icon::mark_tool_window(h);
 +            }
 +        }
 +        self.glass.sync(theme::window_glass(), p.dark, theme::cleartype_material(WindowBackgroundAppearance::MicaBackdrop), window, cx, |w: &mut ToolWindow| &mut w.glass);
@@ -125520,6 +126374,19 @@ index 00000000..cccf80bc
 +        crate::dock::actions::open_task_manager_using(false);
 +    }
 +}
+diff --git a/crates/rf-app/src/quick_search.rs b/crates/rf-app/src/quick_search.rs
+index 7a4a7914..26a2950f 100644
+--- a/crates/rf-app/src/quick_search.rs
++++ b/crates/rf-app/src/quick_search.rs
+@@ -1921,7 +1921,7 @@ fn hypersearch_logo() -> Option<AnyElement> {
+             .id("qs-brand")
+             .flex_shrink_0()
+             .opacity(0.85)
+-            .tooltip(|w, cx| gpui_kit::component::tooltip::Tooltip::new("rustyfiles HyperSearch").build(w, cx))
++            .tooltip(|w, cx| gpui_kit::component::tooltip::Tooltip::new("Qomra HyperSearch").build(w, cx))
+             .child(gpui_kit::img(img).size(px(20.)).object_fit(ObjectFit::Contain))
+             .into_any_element(),
+     )
 diff --git a/crates/rf-app/src/rtl.rs b/crates/rf-app/src/rtl.rs
 index 444ed392..40a7bd00 100644
 --- a/crates/rf-app/src/rtl.rs
@@ -125549,9 +126416,18 @@ index 444ed392..40a7bd00 100644
      } else {
          format!("{free} {free_word} / {total}")
 diff --git a/crates/rf-app/src/settings.rs b/crates/rf-app/src/settings.rs
-index d24c724b..030120ad 100644
+index d24c724b..f9db5581 100644
 --- a/crates/rf-app/src/settings.rs
 +++ b/crates/rf-app/src/settings.rs
+@@ -40,7 +40,7 @@ impl SettingsExt for Settings {
+         // (a text that is no colour is no colour: Windows' accent)
+         rf_win::accent::set_override(rf_win::accent::parse_hex(&self.accent_color));
+         // (before the tray icon is added at the start, so it is added with the chosen app icon and not swapped a moment later: issue 1721)
+-        rf_win::tray::set_icon_file(self.app_icon.as_deref());
++        crate::app_icon::sync(self);
+         crate::background::sync_tray(self.run_in_background, self.hide_tray_icon);
+         crate::background::sync_explorer_catch(self.catch_explorer_windows);
+         crate::cursor_blur::sync(self);
 @@ -1234,7 +1234,7 @@ fn sync_name_index(on: bool, excluded: &[String], hard_drives: bool, drives: &[S
          // a copy with its own settings folder (tests, portable) keeps its index there too
          let dir = match std::env::var_os("RUSTYFILES_CONFIG_DIR").map(std::path::PathBuf::from).or_else(rf_win::portable::data_dir) {
@@ -125562,7 +126438,7 @@ index d24c724b..030120ad 100644
          // RUSTYFILES_INDEX_ROOTS="E:\;F:\" picks the roots (testing)
          let roots = match std::env::var("RUSTYFILES_INDEX_ROOTS") {
 diff --git a/crates/rf-app/src/settings_view.rs b/crates/rf-app/src/settings_view.rs
-index 113fff81..f188948a 100644
+index 113fff81..de3ab0a0 100644
 --- a/crates/rf-app/src/settings_view.rs
 +++ b/crates/rf-app/src/settings_view.rs
 @@ -245,6 +245,10 @@ fn selectable(id: String, text: &str) -> AnyElement {
@@ -125610,7 +126486,24 @@ index 113fff81..f188948a 100644
          ))
          .into_any_element()
  }
-@@ -6838,9 +6851,9 @@ fn advanced(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
+@@ -1272,7 +1285,15 @@ pub fn render(p: &Palette, window: &mut Window, cx: &mut App, lens_owner: bool,
+     }
+     let s = cx.global::<Settings>().clone();
+     let search = match ui(cx).search.clone() {
+-        Some(e) => e,
++        Some(e) => {
++            // (the interface's language may have changed since the box was made)
++            static SAID: std::sync::Mutex<&str> = std::sync::Mutex::new("");
++            let say = t!("Ayarlarda ara");
++            if std::mem::replace(&mut *SAID.lock().unwrap_or_else(|e| e.into_inner()), say) != say {
++                e.update(cx, |s, cx| s.set_placeholder(say, window, cx));
++            }
++            e
++        }
+         None => {
+             let e = cx.new(|cx| InputState::new(window, cx).placeholder(t!("Ayarlarda ara")));
+             // typing redraws the page (the box is not part of a view of its own)
+@@ -6838,9 +6859,9 @@ fn advanced(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
      ]);
      // The one switch for the jobs that need administrator rights (off by default; crate::admin_helper): Windows asks once when it is
      // turned on, and again when it is turned off (the helper and its task are removed then). Shown once a feature uses it
@@ -125622,7 +126515,7 @@ index 113fff81..f188948a 100644
          let on = crate::admin_helper::ON.load(std::sync::atomic::Ordering::Relaxed);
          let busy = crate::admin_helper::busy();
          let mut row = div().child(card(
-@@ -7097,370 +7110,48 @@ fn open_url(url: &'static str) {
+@@ -7097,370 +7118,48 @@ fn open_url(url: &'static str) {
      });
  }
  
@@ -125749,7 +126642,7 @@ index 113fff81..f188948a 100644
 -    };
 -    div().absolute().top_0().bottom_0().flex().child(half(0., alpha)).child(half(alpha, 0.))
 -}
- 
+-
 -/// "Check for updates": runs off the UI thread and redraws while it checks, and downloads what it finds only while "Download
 -/// updates automatically" is on (off: the card offers a Download button, `installer::check`).
 -/// The Store edition's page in the Microsoft Store (Store ID from Partner Center): updates are installed there.
@@ -125819,7 +126712,7 @@ index 113fff81..f188948a 100644
 -fn bug_report_url_with(version: &str, setup: &str) -> String {
 -    format!("{ISSUES_URL}?template=bug_report.yml&version={}&windows={}", query_value(version), query_value(setup))
 -}
--
+ 
 -/// Percent-encodes everything but unreserved URL characters, so spaces, "·" and "%" survive the trip. Pure.
 -fn query_value(v: &str) -> String {
 -    let mut out = String::with_capacity(v.len());
@@ -126020,7 +126913,16 @@ index 113fff81..f188948a 100644
      v
  }
  
-@@ -8581,17 +8272,3 @@ mod placement_tests {
+@@ -7535,7 +7234,7 @@ fn pick_into(window: &mut Window, cx: &mut App, title: &str, target: PickTarget)
+             0 => pick(owner, &title, Pick::File { filters: &f(&images) }),
+             1 | 4 | 5 | 6 => pick(owner, &title, Pick::File { filters: &f(&exe) }),
+             7 => pick(owner, &title, Pick::File { filters: &[("QuickLook", "QuickLook.exe")] }),
+-            2 => pick(owner, &title, Pick::Save { filters: &f(&toml), default_name: "rustyfiles-ayarlar.toml" }),
++            2 => pick(owner, &title, Pick::Save { filters: &f(&toml), default_name: "qomra-settings.toml" }),
+             _ => pick(owner, &title, Pick::File { filters: &f(&toml) }),
+         };
+         let _ = tx.send(r);
+@@ -8581,17 +8280,3 @@ mod placement_tests {
          assert!(without_rt.contains("ShellAppRuntime.exe"));
      }
  }
@@ -126432,6 +127334,33 @@ index f392da97..4821c9c2 100644
              _ => true,
          }
      }
+diff --git a/crates/rf-app/src/theme.rs b/crates/rf-app/src/theme.rs
+index 7a810035..44b1dbfa 100644
+--- a/crates/rf-app/src/theme.rs
++++ b/crates/rf-app/src/theme.rs
+@@ -595,15 +595,16 @@ pub fn selection_pill(p: &Palette) -> Div {
+ pub fn selection_pill_joined(p: &Palette, above: bool, below: bool) -> Div {
+     let (top, bottom) = pill_insets(above, below);
+     let r = px(1.5);
+-    div()
+-        .absolute()
+-        .left(px(0.))
+-        .top(px(top))
+-        .bottom(px(bottom))
++    // (an absolute child with a `left` of its own keeps its physical side; inside a box as wide as the row the bar stands at the
++    // side the row starts from, the right one in Arabic)
++    let bar = div()
++        .h_full()
+         .w(px(3.))
++        .flex_shrink_0()
+         .when(!above, |d| d.rounded_tl(r).rounded_tr(r))
+         .when(!below, |d| d.rounded_bl(r).rounded_br(r))
+-        .bg(p.accent)
++        .bg(p.accent);
++    div().absolute().left(px(0.)).right(px(0.)).top(px(top)).bottom(px(bottom)).flex().child(bar)
+ }
+ 
+ /// How far the pill stays from the row's top and bottom: 8 px on a side with no selected neighbour, 1 px towards one (a 2 px cut).
 diff --git a/crates/rf-app/src/update_splash.rs b/crates/rf-app/src/update_splash.rs
 index 671365ca..ac989786 100644
 --- a/crates/rf-app/src/update_splash.rs
@@ -127434,10 +128363,10 @@ index 00000000..06f2efff
 +}
 diff --git a/crates/rf-core/src/qamra/text.rs b/crates/rf-core/src/qamra/text.rs
 new file mode 100644
-index 00000000..a26588ed
+index 00000000..7a80c869
 --- /dev/null
 +++ b/crates/rf-core/src/qamra/text.rs
-@@ -0,0 +1,91 @@
+@@ -0,0 +1,132 @@
 +//! Which side a line of Qomra's own texts starts from.
 +//!
 +//! Windows' text layout takes a line's direction from its first letter, and ignores the isolate marks. So an Arabic sentence that
@@ -127473,6 +128402,35 @@ index 00000000..a26588ed
 +    if has_rtl(line) && line.chars().find_map(strong) == Some(false) { Cow::Owned(format!("{RLM}{line}")) } else { Cow::Borrowed(line) }
 +}
 +
++/// A text whose Latin names and measures keep their order among Arabic words: [`from_right`], and a left-to-right mark before a
++/// number that belongs to a Latin word after it. Without it "(1 KB = 1024 بايت)" read "KB = 1024 1" and a size lost its unit to
++/// the other side of the line.
++pub fn ordered(text: &str) -> Cow<'_, str> {
++    if !has_rtl(text) {
++        return Cow::Borrowed(text);
++    }
++    let mut out = String::with_capacity(text.len() + 8);
++    let mut last = Some(true);
++    let mut in_number = false;
++    for (at, c) in text.char_indices() {
++        if c.is_ascii_digit() && !in_number && last == Some(true) {
++            let after = text[at..].trim_start_matches(|c: char| c.is_ascii_digit() || matches!(c, '.' | ','));
++            if after.trim_start_matches([' ', '\u{00A0}']).chars().next().is_some_and(|c| c.is_ascii_alphabetic()) {
++                out.push('\u{200E}');
++                last = Some(false);
++            }
++        }
++        in_number = c.is_ascii_digit() || (in_number && matches!(c, '.' | ','));
++        last = strong(c).or(last);
++        out.push(c);
++    }
++    // ("{n}" stands for a number, which has no direction)
++    if out.replace("{n}", "").chars().find_map(strong) == Some(false) {
++        out.insert(0, RLM);
++    }
++    if out == text { Cow::Borrowed(text) } else { Cow::Owned(out) }
++}
++
 +/// The line of `text` (between line breaks) that the byte `at` is in.
 +pub fn line_at(text: &str, at: usize) -> &str {
 +    let start = text[..at].rfind('\n').map_or(0, |i| i + 1);
@@ -127488,6 +128446,18 @@ index 00000000..a26588ed
 +#[cfg(test)]
 +mod tests {
 +    use super::*;
++
++    #[test]
++    fn a_number_stays_with_its_latin_unit() {
++        assert_eq!(ordered("ثنائي (1 KB = 1024 بايت)"), "ثنائي (\u{200E}1 KB = 1024 بايت)");
++        assert_eq!(ordered("1.2 GB · 5 ملف"), "\u{200F}\u{200E}1.2 GB · 5 ملف");
++        assert_eq!(ordered("Dock وواجهة النظام"), "\u{200F}Dock وواجهة النظام");
++        for same in ["5 ملفات", "1.2 GB", "مجلد جديد", "دقة 1920x1080 بكسل"] {
++            assert_eq!(ordered(same).replace('\u{200E}', ""), same);
++        }
++        assert_eq!(ordered("5 ملفات"), "5 ملفات");
++        assert_eq!(ordered("{n} عنصر"), "{n} عنصر");
++    }
 +
 +    #[test]
 +    fn an_arabic_sentence_that_starts_with_a_latin_name_starts_from_the_right() {
@@ -127895,7 +128865,7 @@ index 4dea4eb6..0b39720e 100644
          assert!(!x.contains("<Triggers>"), "only started by the app");
          // a path can't break out of the XML
 diff --git a/crates/rf-elevate/src/win.rs b/crates/rf-elevate/src/win.rs
-index 34aef478..ad27b31b 100644
+index 34aef478..60e1dc3c 100644
 --- a/crates/rf-elevate/src/win.rs
 +++ b/crates/rf-elevate/src/win.rs
 @@ -200,7 +200,7 @@ fn other_tasks_left() -> bool {
@@ -127907,10 +128877,255 @@ index 34aef478..ad27b31b 100644
      })
  }
  
+@@ -586,7 +586,7 @@ fn confirm_shortcut_change(path: &Path, old_target: &str, old_args: &str, target
+     let line = |t: &str, a: &str| if a.is_empty() { t.to_string() } else { format!("{t} {a}") };
+     let (title, text) = if russian {
+         (
+-            "rustyfiles — помощник администратора",
++            "Qomra — помощник администратора",
+             format!(
+                 "Программа хочет изменить общий для всех пользователей ярлык \"{name}\".\n\nСейчас он запускает:\n{}\n\nТеперь будет запускать:\n{}\nРабочая папка: {dir}\n\nЭто изменение сделали вы? Если не уверены, нажмите «Нет».",
+                 line(old_target, old_args),
+@@ -595,7 +595,7 @@ fn confirm_shortcut_change(path: &Path, old_target: &str, old_args: &str, target
+         )
+     } else if turkish {
+         (
+-            "rustyfiles yönetici yardımcısı",
++            "Qomra yönetici yardımcısı",
+             format!(
+                 "Tüm kullanıcıların kısayolu \"{name}\" değiştirilmek isteniyor.\n\nŞimdi başlattığı:\n{}\n\nBundan sonra başlatacağı:\n{}\nÇalışma klasörü: {dir}\n\nBu değişikliği siz mi yaptınız? Emin değilseniz Hayır'a basın.",
+                 line(old_target, old_args),
+@@ -604,7 +604,7 @@ fn confirm_shortcut_change(path: &Path, old_target: &str, old_args: &str, target
+         )
+     } else {
+         (
+-            "rustyfiles administrator helper",
++            "Qomra administrator helper",
+             format!(
+                 "A program wants to change the shortcut \"{name}\", which all users share.\n\nIt starts now:\n{}\n\nIt would start from now on:\n{}\nStart in: {dir}\n\nDid you make this change? If you are not sure, choose No.",
+                 line(old_target, old_args),
+@@ -650,17 +650,17 @@ fn confirm_shared_delete(names: &[String]) -> bool {
+     }
+     let (title, text) = if russian {
+         (
+-            "rustyfiles — помощник администратора",
++            "Qomra — помощник администратора",
+             format!("Эти объекты с общего рабочего стола всех учётных записей будут удалены у всех и навсегда:\n{list}\n\nВы это запрашивали? Если не уверены, нажмите «Нет»."),
+         )
+     } else if turkish {
+         (
+-            "rustyfiles yönetici yardımcısı",
++            "Qomra yönetici yardımcısı",
+             format!("Bütün hesapların masaüstündeki şu öğeler herkes için kalıcı olarak silinecek:\n{list}\n\nBunu siz mi istediniz? Emin değilseniz Hayır'a basın."),
+         )
+     } else {
+         (
+-            "rustyfiles administrator helper",
++            "Qomra administrator helper",
+             format!("These items of the desktop every account shares will be deleted for everyone, for good:\n{list}\n\nDid you ask for this? If you are not sure, choose No."),
+         )
+     };
+@@ -824,12 +824,12 @@ fn confirm_usb(stop: Option<char>, what: &str) -> bool {
+     };
+     let lang = unsafe { GetUserDefaultUILanguage() } & 0x3FF;
+     let (title, text) = match (lang, stop) {
+-        (0x19, Some(l)) => ("rustyfiles — помощник администратора", format!("Принудительно остановить USB-диск {l}:?\n\nФайлы, которые сейчас записываются на него, могут быть потеряны. Если вы этого не просили, нажмите «Нет».")),
+-        (0x19, None) => ("rustyfiles — помощник администратора", format!("Снова включить это USB-устройство?\n\n  {what}\n\nЕсли вы этого не просили, нажмите «Нет».")),
+-        (0x1F, Some(l)) => ("rustyfiles yönetici yardımcısı", format!("{l}: USB sürücüsü zorla durdurulsun mu?\n\nŞu anda ona yazılan dosyalar kaybolabilir. Bunu siz istemediyseniz Hayır'ı seçin.")),
+-        (0x1F, None) => ("rustyfiles yönetici yardımcısı", format!("Bu USB aygıtı yeniden açılsın mı?\n\n  {what}\n\nBunu siz istemediyseniz Hayır'ı seçin.")),
+-        (_, Some(l)) => ("rustyfiles administrator helper", format!("Force-stop the USB drive {l}:?\n\nFiles being written to it now can be lost. If you did not ask for this, choose No.")),
+-        (_, None) => ("rustyfiles administrator helper", format!("Turn this USB device back on?\n\n  {what}\n\nIf you did not ask for this, choose No.")),
++        (0x19, Some(l)) => ("Qomra — помощник администратора", format!("Принудительно остановить USB-диск {l}:?\n\nФайлы, которые сейчас записываются на него, могут быть потеряны. Если вы этого не просили, нажмите «Нет».")),
++        (0x19, None) => ("Qomra — помощник администратора", format!("Снова включить это USB-устройство?\n\n  {what}\n\nЕсли вы этого не просили, нажмите «Нет».")),
++        (0x1F, Some(l)) => ("Qomra yönetici yardımcısı", format!("{l}: USB sürücüsü zorla durdurulsun mu?\n\nŞu anda ona yazılan dosyalar kaybolabilir. Bunu siz istemediyseniz Hayır'ı seçin.")),
++        (0x1F, None) => ("Qomra yönetici yardımcısı", format!("Bu USB aygıtı yeniden açılsın mı?\n\n  {what}\n\nBunu siz istemediyseniz Hayır'ı seçin.")),
++        (_, Some(l)) => ("Qomra administrator helper", format!("Force-stop the USB drive {l}:?\n\nFiles being written to it now can be lost. If you did not ask for this, choose No.")),
++        (_, None) => ("Qomra administrator helper", format!("Turn this USB device back on?\n\n  {what}\n\nIf you did not ask for this, choose No.")),
+     };
+     let answer = unsafe {
+         MessageBoxW(None, &HSTRING::from(text), &HSTRING::from(title), MB_YESNO | MB_ICONWARNING | MB_DEFBUTTON2 | MB_TOPMOST | MB_SETFOREGROUND | MB_SYSTEMMODAL)
+diff --git a/crates/rf-i18n/src/lib.rs b/crates/rf-i18n/src/lib.rs
+index f491c567..cdd8865d 100644
+--- a/crates/rf-i18n/src/lib.rs
++++ b/crates/rf-i18n/src/lib.rs
+@@ -321,7 +321,69 @@ pub fn is_tr() -> bool {
+ }
+ 
+ static EN: LazyLock<HashMap<&'static str, &'static str>> =
+-    LazyLock::new(|| crate::i18n_en::EN.iter().copied().collect());
++    LazyLock::new(|| crate::i18n_en::EN.iter().map(|&(tr, en)| (tr, shown(en, "Qomra"))).collect());
++
++/// The Turkish texts that name the program, with its own name in them (the key itself stays: the tables are found by it).
++static TR: LazyLock<HashMap<&'static str, &'static str>> =
++    LazyLock::new(|| crate::i18n_en::EN.iter().filter_map(|&(tr, _)| named(tr, "Qomra").map(|s| (tr, &*Box::leak(s.into_boxed_str())))).collect());
++
++fn turkish(tr: &'static str) -> &'static str {
++    TR.get(tr).copied().unwrap_or(tr)
++}
++
++/// `text` with this program's name where the texts it came with say "rustyfiles" (`None`: it does not say it). One place for every
++/// language, so a text that arrives with an update has the right name too. What is typed or looked for on the disk keeps its real
++/// name: "rustyfiles.exe", "rustyfiles.log", "rustyfiles-shellguard.exe", "rustyfiles --snip", an address.
++fn named(text: &str, name: &str) -> Option<String> {
++    const OLD: &str = "rustyfiles";
++    // (ASCII only, so every place in it is the same place in `text`)
++    let lower = text.to_ascii_lowercase();
++    let mut out = String::new();
++    let mut done = 0;
++    let mut changed = false;
++    for (at, _) in lower.match_indices(OLD) {
++        let end = at + OLD.len();
++        let mut after = text[end..].chars();
++        let real = match (after.next(), after.next()) {
++            (Some('.' | '-'), Some(c)) => c.is_ascii_alphanumeric(),
++            (Some('_'), _) => true,
++            (Some(' '), Some('-')) => after.next() == Some('-'),
++            _ => false,
++        };
++        if real || text[..at].ends_with(['/', '\\', '_', '@']) {
++            continue;
++        }
++        out.push_str(&text[done..at]);
++        out.push_str(name);
++        done = end;
++        // the ending that goes with the old name goes with the new one: "rustyfiles' menu", Turkish "rustyfiles'ta"
++        if let Some(rest) = text[end..].strip_prefix('\'') {
++            let ending: &str = &rest[..rest.find(|c: char| !c.is_alphabetic()).unwrap_or(rest.len())];
++            let new = match ending {
++                "" if !text[..at].ends_with('\'') => "s",
++                "ı" => "yı",
++                "ın" => "nın",
++                "ta" => "da",
++                "tan" => "dan",
++                "taki" => "daki",
++                "a" => "ya",
++                other => other,
++            };
++            if new != ending {
++                out.push('\'');
++                out.push_str(new);
++                done = end + 1 + ending.len();
++            }
++        }
++        changed = true;
++    }
++    out.push_str(&text[done..]);
++    changed.then_some(out)
++}
++
++fn shown(text: &'static str, name: &str) -> &'static str {
++    named(text, name).map_or(text, |s| Box::leak(s.into_boxed_str()))
++}
+ 
+ /// Parsed locale files, each on first use. Texts are leaked once (a few hundred per language).
+ static TABLES: LazyLock<Vec<OnceLock<HashMap<u32, &'static str>>>> = LazyLock::new(|| LOCALES.iter().map(|_| OnceLock::new()).collect());
+@@ -344,7 +406,12 @@ fn table(i: u16) -> Option<&'static HashMap<u32, &'static str>> {
+             log::warn!("i18n: {} unreadable: {e}", LOCALES[i as usize].0);
+             HashMap::new()
+         });
++        let rtl = RTL.contains(&LOCALES[i as usize].0);
++        let name = if LOCALES[i as usize].0 == "ar" { "قمرة" } else { "Qomra" };
+         raw.into_iter()
++            .map(|(k, v)| (k, named(&v, name).unwrap_or(v)))
++            // (Latin names and measures among right-to-left words keep their order)
++            .map(|(k, v)| if rtl { (k, rf_core::qamra::text::ordered(&v).into_owned()) } else { (k, v) })
+             .filter_map(|(k, v)| Some((u32::from_str_radix(&k, 16).ok()?, &*Box::leak(v.into_boxed_str()))))
+             .collect()
+     }))
+@@ -365,7 +432,7 @@ pub fn english_of(shown: &str) -> Option<&'static str> {
+         let mut m: HashMap<&'static str, &'static str> = HashMap::with_capacity(EN.len());
+         for (&tr, &en) in EN.iter() {
+             let local = match i {
+-                None => tr,
++                None => turkish(tr),
+                 Some(i) => table(i).and_then(|t| t.get(&key_id(tr)).copied()).unwrap_or(en),
+             };
+             m.entry(local).or_insert(en);
+@@ -392,7 +459,7 @@ fn lookup(key: &str) -> Option<&'static str> {
+ /// Translates a Turkish literal. Missing entries fall back to English, then to the Turkish text.
+ pub fn t(tr: &'static str) -> &'static str {
+     if is_tr() {
+-        return tr;
++        return turkish(tr);
+     }
+     match lookup(tr) {
+         Some(s) => s,
+@@ -408,7 +475,7 @@ pub fn t(tr: &'static str) -> &'static str {
+ /// "Geri al" in Polish).
+ pub fn t_tip(tr: &'static str) -> String {
+     if is_tr() {
+-        return tr.to_string();
++        return turkish(tr).to_string();
+     }
+     if let Some(s) = lookup(tr) {
+         return s.to_string();
+@@ -440,7 +507,7 @@ fn coded(s: &str) -> Option<(&str, &str)> {
+ 
+ pub fn td(s: &str) -> String {
+     if is_tr() {
+-        return s.to_string();
++        return TR.get(s).map_or(s, |t| *t).to_string();
+     }
+     if let Some(t) = lookup(s) {
+         return t.to_string();
+@@ -520,6 +587,26 @@ macro_rules! t {
+ mod tests {
+     use super::*;
+ 
++    #[test]
++    fn the_program_is_called_by_its_own_name_in_every_language() {
++        assert_eq!(named("Use the rustyfiles Dock", "Qomra").as_deref(), Some("Use the Qomra Dock"));
++        assert_eq!(named("RustyFiles' theme. Restart rustyfiles.", "Qomra").as_deref(), Some("Qomra's theme. Restart Qomra."));
++        assert_eq!(named("rustyfiles'ta aç, rustyfiles'ın menüsü", "Qomra").as_deref(), Some("Qomra'da aç, Qomra'nın menüsü"));
++        assert_eq!(named("the 'rustyfiles' folder", "Qomra").as_deref(), Some("the 'Qomra' folder"));
++        assert_eq!(named("rustyfiles closes; rustyfiles.log and rustyfiles-shellguard.exe stay", "Qomra").as_deref(), Some("Qomra closes; rustyfiles.log and rustyfiles-shellguard.exe stay"));
++        for real in ["rustyfiles --snip", "rustyfiles.exe --snip", "RUSTYFILES_DESKTOP_DIR", "rustyfiles_dialog.dll", "github.com/gelenmedya/rustyfiles", "Files"] {
++            assert_eq!(named(real, "Qomra"), None, "{real}");
++        }
++        let left = |t: &str| named(t, "Qomra").is_some();
++        for (tr, en) in crate::i18n_en::EN {
++            assert!(!left(EN[tr]), "{en}");
++            assert!(!left(turkish(tr)), "{tr}");
++        }
++        for (i, (code, _)) in LOCALES.iter().enumerate() {
++            assert!(table(i as u16).unwrap().values().all(|t| !left(t)), "{code}");
++        }
++    }
++
+     /// Every locale is stored deflated (build.rs) and comes back as a table of its texts: one that failed would fall back to
+     /// English silently.
+     #[test]
+@@ -602,7 +689,7 @@ mod tests {
+         // One test mutates the global language; keep everything in it.
+         set(Lang::Tr);
+         for (tr, _) in crate::i18n_en::EN {
+-            assert_eq!(t(tr), *tr);
++            assert_eq!(t(tr), turkish(tr));
+         }
+         assert_eq!(items(1), "1 öğe");
+         assert_eq!(pct(53.), "%53");
 diff --git a/crates/rf-launcher/src/open.rs b/crates/rf-launcher/src/open.rs
-index 41eb7882..f78af68c 100644
+index 41eb7882..7ce1a57c 100644
 --- a/crates/rf-launcher/src/open.rs
 +++ b/crates/rf-launcher/src/open.rs
+@@ -117,7 +117,7 @@ fn undo_everything(local: &Path) {
+     undo_dialogs(dialog_reg::CLASSES, &me);
+     // Start with Windows: the app's Run values and its sign-in task when they name us, and the check that started this
+     undo_run(RUN_KEY, &me);
+-    let task = format!("rustyfiles start ({})", std::env::var("USERNAME").unwrap_or_default());
++    let task = format!("Qomra start ({})", std::env::var("USERNAME").unwrap_or_default());
+     let schtasks = windows_dir().join(r"System32\schtasks.exe");
+     let named_us = Command::new(&schtasks)
+         .args(["/Query", "/TN", &task, "/XML"])
+@@ -184,7 +184,7 @@ fn undo_dialogs(classes: &str, me: &Path) {
+ /// The Run values that name us, and the uninstall check.
+ fn undo_run(run_key: &str, me: &Path) {
+     let Ok(run) = windows_registry::CURRENT_USER.options().read().write().open(run_key) else { return };
+-    for name in ["rustyfiles", "DirectLook"] {
++    for name in ["Qomra", "rustyfiles", "DirectLook"] {
+         if run.get_string(name).is_ok_and(|v| ours(&v, me)) {
+             let _ = run.remove_value(name);
+         }
 @@ -250,7 +250,7 @@ fn addons_away(local: &Path) {
  
  fn helper_away() {
@@ -127920,6 +129135,17 @@ index 41eb7882..f78af68c 100644
      let Some(sid) = user_sid().filter(|_| helper.exists()) else { return };
      use windows::Win32::UI::Shell::ShellExecuteW;
      use windows::Win32::UI::WindowsAndMessaging::SW_HIDE;
+@@ -275,8 +275,8 @@ fn tell_the_user() {
+     unsafe {
+         MessageBoxW(
+             None,
+-            w!("rustyfiles was uninstalled, so the Windows settings it changed have been put back. Folders open in File Explorer again."),
+-            w!("rustyfiles"),
++            w!("Qomra was uninstalled, so the Windows settings it changed have been put back. Folders open in File Explorer again."),
++            w!("Qomra"),
+             MB_OK | MB_ICONINFORMATION,
+         )
+     };
 diff --git a/crates/rf-settings/src/lib.rs b/crates/rf-settings/src/lib.rs
 index 0e8d0056..9ce29fde 100644
 --- a/crates/rf-settings/src/lib.rs
@@ -128145,6 +129371,29 @@ index 91d450bc..ddd7bdca 100644
  }
  
  fn run_shell(args: &cli::Args, dir: &std::path::Path, log: &mut dyn FnMut(&str)) -> i32 {
+diff --git a/crates/rf-shellguard/src/messages.rs b/crates/rf-shellguard/src/messages.rs
+index 6097020b..58d277fa 100644
+--- a/crates/rf-shellguard/src/messages.rs
++++ b/crates/rf-shellguard/src/messages.rs
+@@ -13,15 +13,15 @@ pub enum Lang {
+     En,
+ }
+ 
+-pub const TITLE: &str = "rustyfiles";
++pub const TITLE: &str = "Qomra";
+ 
+ pub fn body(m: Message, lang: Lang) -> String {
+     let value = match lang {
+         Lang::En => format!(
+-            "rustyfiles could not remove its Shell setting, so the next sign-in would start it again. To switch it off, open a command prompt and run:\n\n{REPAIR_LINE}\n\nthen sign out."
++            "Qomra could not remove its Shell setting, so the next sign-in would start it again. To switch it off, open a command prompt and run:\n\n{REPAIR_LINE}\n\nthen sign out."
+         ),
+         Lang::Tr => format!(
+-            "rustyfiles Kabuk ayarını kaldıramadı; bir sonraki oturum açışta yeniden başlatılır. Kapatmak için bir komut istemi açıp şunu çalıştırın:\n\n{REPAIR_LINE}\n\nSonra oturumu kapatın."
++            "Qomra Kabuk ayarını kaldıramadı; bir sonraki oturum açışta yeniden başlatılır. Kapatmak için bir komut istemi açıp şunu çalıştırın:\n\n{REPAIR_LINE}\n\nSonra oturumu kapatın."
+         ),
+     };
+     let explorer = match lang {
 diff --git a/crates/rf-shellguard/src/paths.rs b/crates/rf-shellguard/src/paths.rs
 index 1d160980..516f1402 100644
 --- a/crates/rf-shellguard/src/paths.rs
@@ -128281,7 +129530,7 @@ index d57325d6..58aeafe2 100644
          // The work area is only ever set without the "update the profile" flag.
          if code.contains("SPI_SETWORKAREA") {
 diff --git a/crates/rf-win/src/app_icon.rs b/crates/rf-win/src/app_icon.rs
-index 75a977e6..7590a422 100644
+index 75a977e6..0a98b53c 100644
 --- a/crates/rf-win/src/app_icon.rs
 +++ b/crates/rf-win/src/app_icon.rs
 @@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
@@ -128302,7 +129551,45 @@ index 75a977e6..7590a422 100644
  }
  
  /// The icon (`path`, index) a shortcut should have for the choice `wanted` (`None`: the program's own, an empty location).
-@@ -161,7 +161,7 @@ mod tests {
+@@ -100,6 +100,28 @@ pub(crate) fn load_window_icon(wanted: Option<&str>, size: i32) -> Option<window
+     }
+ }
+ 
++/// The windows that keep Qomra's own mark: its tools, which are not the file manager.
++static MARKED: parking_lot::Mutex<Vec<isize>> = parking_lot::Mutex::new(Vec::new());
++
++/// Gives a tool's window Qomra's mark (resource 3 of the program) and keeps [`apply_to_windows`] off it.
++pub fn mark_tool_window(hwnd: isize) {
++    use windows::Win32::Foundation::{HWND, LPARAM, WPARAM};
++    use windows::Win32::System::LibraryLoader::GetModuleHandleW;
++    use windows::Win32::UI::WindowsAndMessaging::{ICON_BIG, ICON_SMALL, IMAGE_ICON, IsWindow, LR_DEFAULTCOLOR, LR_SHARED, LoadImageW, PostMessageW, WM_SETICON};
++    use windows::core::PCWSTR;
++    let mut marked = MARKED.lock();
++    unsafe {
++        marked.retain(|h| *h != hwnd && IsWindow(Some(HWND(*h as _))).as_bool());
++        marked.push(hwnd);
++        let Ok(module) = GetModuleHandleW(None) else { return };
++        for (kind, size) in [(ICON_BIG, 32), (ICON_SMALL, 16)] {
++            if let Ok(icon) = LoadImageW(Some(module.into()), PCWSTR(3 as *const u16), IMAGE_ICON, size, size, LR_DEFAULTCOLOR | LR_SHARED) {
++                let _ = PostMessageW(Some(HWND(hwnd as _)), WM_SETICON, WPARAM(kind as usize), LPARAM(icon.0 as isize));
++            }
++        }
++    }
++}
++
+ /// Puts the chosen icon on rustyfiles' own windows: the window class (so every window opened later has it) and each window now open
+ /// (so the taskbar button changes at once). The shortcuts alone are not enough: with "Combine taskbar buttons" on "When the taskbar
+ /// is full" or "Never" the running window's button shows the window's own icon, the program's default, not the pinned shortcut's
+@@ -122,7 +144,7 @@ pub fn apply_to_windows(wanted: Option<&str>) -> usize {
+         // "GPUI::Window"; the old fork's "Zed::Window" stayed here, so no window was found and the setting changed only the shortcuts
+         // (Discord, 2026-12-20: "App icon fails to change")
+         let class = String::from_utf16_lossy(&name[..n.max(0) as usize]);
+-        if pid == unsafe { GetCurrentProcessId() } && (class == "GPUI::Window" || class == "Zed::Window") {
++        if pid == unsafe { GetCurrentProcessId() } && (class == "GPUI::Window" || class == "Zed::Window") && !MARKED.lock().contains(&(h.0 as isize)) {
+             out.push(h.0 as isize);
+         }
+         BOOL(1)
+@@ -161,7 +183,7 @@ mod tests {
      #[test]
      fn only_our_own_shortcuts_get_the_icon_and_the_default_clears_it() {
          crate::shell::ensure_com();
@@ -128651,10 +129938,87 @@ index ff06058b..4a3f6138 100644
          let dll = dir.join(DLL_NAME);
          std::fs::write(&dll, b"x").unwrap();
 diff --git a/crates/rf-win/src/dialogs.rs b/crates/rf-win/src/dialogs.rs
-index 97bea3ae..7fb22115 100644
+index 97bea3ae..1a699a0e 100644
 --- a/crates/rf-win/src/dialogs.rs
 +++ b/crates/rf-win/src/dialogs.rs
-@@ -70,7 +70,7 @@ pub fn pick(owner: HWND, title: &str, kind: Pick<'_>) -> Option<PathBuf> {
+@@ -7,22 +7,53 @@ use windows::Win32::Foundation::HWND;
+ use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, CoCreateInstance, CoTaskMemFree};
+ use windows::Win32::UI::Shell::Common::COMDLG_FILTERSPEC;
+ use windows::Win32::UI::Shell::{
+-    FOS_FORCEFILESYSTEM, FOS_OVERWRITEPROMPT, FOS_PICKFOLDERS, FileOpenDialog, FileSaveDialog, IFileDialog, IFileOpenDialog,
+-    IFileSaveDialog, SIGDN_FILESYSPATH,
++    FDE_OVERWRITE_RESPONSE, FDE_SHAREVIOLATION_RESPONSE, FDEOR_DEFAULT, FDESVR_ACCEPT, FOS_FORCEFILESYSTEM, FOS_OVERWRITEPROMPT, FOS_PICKFOLDERS,
++    FOS_SHAREAWARE, FileOpenDialog, FileSaveDialog, IFileDialog, IFileDialogEvents, IFileDialogEvents_Impl, IFileOpenDialog, IFileSaveDialog, IShellItem,
++    SIGDN_FILESYSPATH,
+ };
+-use windows::core::{Interface, PCWSTR};
++use windows::core::{Interface, PCWSTR, Ref, implement};
+ 
+ use crate::wide::wide;
+ 
+ pub enum Pick<'a> {
+     /// Open an existing file; filters are (label, pattern) pairs like ("Ayar dosyası", "*.toml").
+     File { filters: &'a [(&'a str, &'a str)] },
++    /// Open an existing file, also one another program holds (to free it): Windows' own dialog refuses such a file.
++    FileInUse,
+     /// Choose a folder.
+     Folder,
+     /// Save as `default_name`.
+     Save { filters: &'a [(&'a str, &'a str)], default_name: &'a str },
+ }
+ 
++/// Says yes when the dialog finds the chosen file open in another program (it asks because of `FOS_SHAREAWARE`).
++#[implement(IFileDialogEvents)]
++struct TakeInUse;
++
++impl IFileDialogEvents_Impl for TakeInUse_Impl {
++    fn OnFileOk(&self, _: Ref<IFileDialog>) -> windows::core::Result<()> {
++        Ok(())
++    }
++    fn OnFolderChanging(&self, _: Ref<IFileDialog>, _: Ref<IShellItem>) -> windows::core::Result<()> {
++        Ok(())
++    }
++    fn OnFolderChange(&self, _: Ref<IFileDialog>) -> windows::core::Result<()> {
++        Ok(())
++    }
++    fn OnSelectionChange(&self, _: Ref<IFileDialog>) -> windows::core::Result<()> {
++        Ok(())
++    }
++    fn OnShareViolation(&self, _: Ref<IFileDialog>, _: Ref<IShellItem>) -> windows::core::Result<FDE_SHAREVIOLATION_RESPONSE> {
++        Ok(FDESVR_ACCEPT)
++    }
++    fn OnTypeChange(&self, _: Ref<IFileDialog>) -> windows::core::Result<()> {
++        Ok(())
++    }
++    fn OnOverwrite(&self, _: Ref<IFileDialog>, _: Ref<IShellItem>) -> windows::core::Result<FDE_OVERWRITE_RESPONSE> {
++        Ok(FDEOR_DEFAULT)
++    }
++}
++
+ /// Shows the dialog; `None` when cancelled.
+ pub fn pick(owner: HWND, title: &str, kind: Pick<'_>) -> Option<PathBuf> {
+     unsafe {
+@@ -36,7 +67,7 @@ pub fn pick(owner: HWND, title: &str, kind: Pick<'_>) -> Option<PathBuf> {
+         let mut specs: Vec<COMDLG_FILTERSPEC> = Vec::new();
+         let filters: &[(&str, &str)] = match &kind {
+             Pick::File { filters } | Pick::Save { filters, .. } => filters,
+-            Pick::Folder => &[],
++            Pick::Folder | Pick::FileInUse => &[],
+         };
+         for (label, pattern) in filters {
+             keep.push(wide(label));
+@@ -56,6 +87,10 @@ pub fn pick(owner: HWND, title: &str, kind: Pick<'_>) -> Option<PathBuf> {
+                 let _ = dialog.SetFileName(PCWSTR(n.as_ptr()));
+             }
+             Pick::File { .. } => {}
++            Pick::FileInUse => {
++                opts |= FOS_SHAREAWARE;
++                let _ = dialog.Advise(&IFileDialogEvents::from(TakeInUse));
++            }
+         }
+         let _ = dialog.SetOptions(opts);
+         let t = wide(title);
+@@ -70,7 +105,7 @@ pub fn pick(owner: HWND, title: &str, kind: Pick<'_>) -> Option<PathBuf> {
  }
  
  const RUN_KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
@@ -128663,7 +130027,7 @@ index 97bea3ae..7fb22115 100644
  
  /// Whether the app starts with Windows (HKCU Run entry, no admin rights needed).
  pub fn starts_with_windows() -> bool {
-@@ -102,7 +102,7 @@ pub fn set_start_with_windows(exe: &Path, on: bool) -> windows::core::Result<()>
+@@ -102,7 +137,7 @@ pub fn set_start_with_windows(exe: &Path, on: bool) -> windows::core::Result<()>
  
  /// The sign-in task's name: one per user (the root folder of the Task Scheduler is shared by every account of the PC).
  fn sign_in_task_name() -> String {
@@ -128672,7 +130036,7 @@ index 97bea3ae..7fb22115 100644
  }
  
  fn xml_escape(s: &str) -> String {
-@@ -116,7 +116,7 @@ fn sign_in_task_xml(exe: &Path, user: &str) -> String {
+@@ -116,7 +151,7 @@ fn sign_in_task_xml(exe: &Path, user: &str) -> String {
      format!(
          r#"<?xml version="1.0" encoding="UTF-16"?>
  <Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
@@ -128806,7 +130170,7 @@ index 00000000..c03aa768
 +    }
 +}
 diff --git a/crates/rf-win/src/portable.rs b/crates/rf-win/src/portable.rs
-index ebadcec5..1d49ee27 100644
+index ebadcec5..9535fb68 100644
 --- a/crates/rf-win/src/portable.rs
 +++ b/crates/rf-win/src/portable.rs
 @@ -72,7 +72,7 @@ fn fill_new(root: &Path, dir: &Path) {
@@ -128818,6 +130182,15 @@ index ebadcec5..1d49ee27 100644
          first_fill(&old, dir);
          // (AppData's settings are the installed copy's: its tabs and window place are not this copy's)
          strip_inherited(&dir.join("settings.toml"));
+@@ -146,7 +146,7 @@ pub fn mark_window(hwnd: isize, app_id: &str) {
+         unsafe {
+             store.SetValue(&PKEY_AppUserModel_ID, &PROPVARIANT::from(app_id))?;
+             store.SetValue(&PKEY_AppUserModel_RelaunchCommand, &PROPVARIANT::from(command.as_str()))?;
+-            store.SetValue(&PKEY_AppUserModel_RelaunchDisplayNameResource, &PROPVARIANT::from("rustyfiles"))?;
++            store.SetValue(&PKEY_AppUserModel_RelaunchDisplayNameResource, &PROPVARIANT::from("Qomra"))?;
+             store.SetValue(&PKEY_AppUserModel_RelaunchIconResource, &PROPVARIANT::from(icon.as_str()))?;
+             store.Commit()
+         }
 diff --git a/crates/rf-win/src/search.rs b/crates/rf-win/src/search.rs
 index bd885f3d..ef57efc3 100644
 --- a/crates/rf-win/src/search.rs
@@ -129035,6 +130408,19 @@ index be53177e..b53e2c1c 100644
          let query = || std::process::Command::new("schtasks").args(["/Query", "/TN", &name]).output().map(|o| o.status.success()).unwrap_or(false);
          crate::dialogs::set_sign_in_task(&exe, true).expect("made without administrator rights");
          assert!(query(), "the task is there");
+diff --git a/crates/rf-win/src/tray.rs b/crates/rf-win/src/tray.rs
+index 11ab322a..04bc8886 100644
+--- a/crates/rf-win/src/tray.rs
++++ b/crates/rf-win/src/tray.rs
+@@ -240,7 +240,7 @@ fn run_commands(hwnd: HWND) {
+                 }
+             }
+             Cmd::Notify { title, body } => {
+-                let temporary = ensure_icon(hwnd, "rustyfiles") && STATE.with(|s| s.borrow().0.is_none());
++                let temporary = ensure_icon(hwnd, "Qomra") && STATE.with(|s| s.borrow().0.is_none());
+                 let mut nid = base(hwnd);
+                 nid.uFlags = NIF_INFO;
+                 nid.dwInfoFlags = NIIF_INFO | NIIF_RESPECT_QUIET_TIME;
 diff --git a/scripts/qamra_notices.py b/scripts/qamra_notices.py
 new file mode 100644
 index 00000000..b9e9bd27
