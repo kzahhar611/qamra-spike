@@ -70807,7 +70807,7 @@ index 0bdabbff..7f6d2d94 100644
 + "36eb814a": "Dwing sluit"
 +}
 diff --git a/crates/rf-app/locales/ar.json b/crates/rf-app/locales/ar.json
-index cd111fe3..2a47cf0b 100644
+index cd111fe3..12f4a8d3 100644
 --- a/crates/rf-app/locales/ar.json
 +++ b/crates/rf-app/locales/ar.json
 @@ -45,7 +45,7 @@
@@ -71040,9 +71040,20 @@ index cd111fe3..2a47cf0b 100644
   "3fdc09d4": "منع النوافذ من الدخول تحت Dock",
   "cb992407": "تتوقف النوافذ المكبّرة فوق Dock. عند الإيقاف، يطفو Dock فوق النوافذ فقط.",
   "857a1cdb": "مدينة الطقس",
-@@ -1077,10 +1077,10 @@
+@@ -1068,19 +1068,19 @@
+  "d154b901": "انكسار الحواف",
+  "0524f598": "تشبّع اللون",
+  "9ae2ea7f": "طبقة السطح",
+- "0c7a0e57": "درجة تمويه الصورة خلف الزجاج. عند أقصى اليسار يكون الزجاج شفافًا.",
++ "0c7a0e57": "درجة تمويه الصورة خلف الزجاج. عند أقصى اليمين يكون الزجاج شفافًا.",
+  "3154a02f": "مقدار لون السمة الذي يغطي الصورة. في السمة الداكنة يعتّم الصورة أيضًا.",
+  "243608f8": "مقدار انحناء حواف الزجاج للصورة الموجودة خلفها.",
+  "76298339": "مدى حيوية الألوان المرئية عبر الزجاج.",
+  "d7c96bc0": "إعدادات HyperGlass",
+  "af04a10d": "اضبط مظهر الزجاج. تظهر التغييرات فورًا في كل نافذة مفتوحة.",
   "eb3e4c29": "إعادة التعيين إلى الافتراضي",
-  "8a95eecb": "مدى تغطية أسطح التطبيق نفسه للزجاج. عند أقصى اليسار لا توجد تغطية وقد يصعب قراءة النص.",
+- "8a95eecb": "مدى تغطية أسطح التطبيق نفسه للزجاج. عند أقصى اليسار لا توجد تغطية وقد يصعب قراءة النص.",
++ "8a95eecb": "مدى تغطية أسطح التطبيق نفسه للزجاج. عند أقصى اليمين لا توجد تغطية وقد يصعب قراءة النص.",
   "0709f168": "يحني ويصقّع ما خلف النافذة كالزجاج الحقيقي. يراقب الشاشة مباشرة ويعيد الرسم عند كل تغيير، لذا يستهلك من وحدة معالجة الرسومات والبطارية أكثر من Mica.",
 - "dc8493b0": "في هذا الإصدار من Windows، أو عندما يكون إذن حدود لقطة الشاشة متوقفًا، لا تظهر نوافذ rustyfiles في لقطات الشاشة أو التسجيلات أو مشاركة الشاشة.",
 + "dc8493b0": "في هذا الإصدار من Windows، أو عندما يكون إذن حدود لقطة الشاشة متوقفًا، لا تظهر نوافذ قمرة في لقطات الشاشة أو التسجيلات أو مشاركة الشاشة.",
@@ -107841,6 +107852,63 @@ index 68056313..afeec461 100644
        VALUE "FileVersion", "0.1.0"
        VALUE "ProductVersion", "0.1.0"
        VALUE "OriginalFilename", "rustyfiles.exe"
+diff --git a/crates/rf-app/src/actions.rs b/crates/rf-app/src/actions.rs
+index c8348ed4..8deada23 100644
+--- a/crates/rf-app/src/actions.rs
++++ b/crates/rf-app/src/actions.rs
+@@ -152,6 +152,8 @@ gpui_kit::actions!(
+ );
+ 
+ pub const FOLDER_CTX: &str = "FolderView";
++/// A slider with the keyboard focus, inside whatever page it is on.
++pub const SLIDER_CTX: &str = "Slider";
+ /// The folder tree's key context. Tab is bound in it (to [`LeaveTree`]) because the component library binds Tab at the window's
+ /// root to "focus the next tab stop": a binding is matched before any key listener is asked, so the tree's own key handler never
+ /// saw Tab, and the keyboard stayed in the tree (issue 38: "TAB seems to be buggy, mine is not going anywhere"). A binding in a
+@@ -242,6 +244,12 @@ pub(crate) fn types_text(keys: &str) -> bool {
+ /// replaces the built-in one, as the shortcut editor shows it, so the old keys are free for another command. (With both bound,
+ /// the built-in one kept working, and in a nearer context such as the file list's it won over a custom one on the same keys.)
+ /// A shortcut set or reset in Settings binds everything anew ([`rebind`]), so this holds at once.
++fn slider_keys() -> Vec<KeyBinding> {
++    ["left", "right", "up", "down", "home", "end", "pageup", "pagedown", "shift-left", "shift-right", "shift-up", "shift-down"]
++        .map(|key| KeyBinding::new(key, NoAction {}, Some(SLIDER_CTX)))
++        .into()
++}
++
+ fn bind_defaults(cx: &mut App, bindings: impl IntoIterator<Item = KeyBinding>) {
+     let custom: std::collections::HashSet<String> =
+         cx.global::<crate::settings::Settings>().keybindings.values().map(|a| short_name(a).to_string()).collect();
+@@ -346,6 +354,9 @@ fn bind(cx: &mut App) {
+         KeyBinding::new("shift-insert", gpui_kit::base::input::Paste, Some("Input")),
+     ]);
+     bind_defaults(cx, nav_bindings());
++    // The keys a slider moves by are its own while it has the focus. A page of Settings is a tab, so the file list's shortcuts for the
++    // same keys (Left, Home, Page Up...) took them first and the slider never heard one: a key bound to nothing here goes on to it.
++    bind_defaults(cx, slider_keys());
+     bind_defaults(cx, [
+         KeyBinding::new("alt-up", GoUp, None),
+         KeyBinding::new("alt-home", GoHome, None),
+@@ -539,6 +550,20 @@ mod tests {
+         assert_eq!(state.press(&backspace, true, true), BackspaceDecision::Navigate);
+     }
+ 
++    /// A focused slider hears its own keys, inside a page that has shortcuts on them; the page keeps them everywhere else.
++    #[test]
++    fn a_focused_slider_takes_its_keys_from_the_file_list() {
++        use gpui_kit::{KeyContext, Keymap};
++        let mut bindings = vec![KeyBinding::new("left", super::SelectLeft, Some(super::FOLDER_CTX)), KeyBinding::new("shift-right", super::ExtendRight, Some(super::FOLDER_CTX))];
++        bindings.extend(super::slider_keys());
++        let map = Keymap::new(bindings);
++        let (page, slider) = (KeyContext::parse(super::FOLDER_CTX).unwrap(), KeyContext::parse(super::SLIDER_CTX).unwrap());
++        for k in ["left", "shift-right"] {
++            assert_eq!(map.bindings_for_input(&[key(k)], &[page.clone()]).0.len(), 1, "{k} in the list");
++            assert!(map.bindings_for_input(&[key(k)], &[page.clone(), slider.clone()]).0.is_empty(), "{k} on a slider");
++        }
++    }
++
+     #[test]
+     fn clearing_the_filter_does_not_navigate_until_a_new_press() {
+         let mut state = ParentBackspace::default();
 diff --git a/crates/rf-app/src/addons.rs b/crates/rf-app/src/addons.rs
 index 53c1ada0..2019ec70 100644
 --- a/crates/rf-app/src/addons.rs
@@ -108851,10 +108919,22 @@ index 0f14370e..2f69215c 100644
      }
  }
 diff --git a/crates/rf-app/src/dock/control_centre.rs b/crates/rf-app/src/dock/control_centre.rs
-index 0b80b604..7ac064b5 100644
+index 0b80b604..85e722bd 100644
 --- a/crates/rf-app/src/dock/control_centre.rs
 +++ b/crates/rf-app/src/dock/control_centre.rs
-@@ -1640,7 +1640,7 @@ impl CcView {
+@@ -1610,9 +1610,11 @@ impl CcView {
+         let (b_down, b_drag) = (bounds.clone(), bounds);
+         let (track, lane) = crate::liquid::slider_parts(which + 40, group.clone(), &look.theme, width - 2.0 * crate::liquid::SL_BORDER, frac, dragging);
+         let focus = self.stop("cc-slider", which, cx);
++        let f_down = focus.clone();
+         let ring = look.accent;
+         div()
+             .id(("cc-slider", which))
++            .key_context(crate::actions::SLIDER_CTX)
+             .group(group)
+             .relative()
+             .w(px(width))
+@@ -1640,7 +1642,7 @@ impl CcView {
              })
              .on_key_down(cx.listener(move |this, ev: &KeyDownEvent, _, cx| {
                  let Some((frac, parts)) = this.slider_state(which, cx) else { return };
@@ -108863,8 +108943,14 @@ index 0b80b604..7ac064b5 100644
                      if this.drag_to(which, f, cx) && which == SL_VOLUME {
                          this.play_volume_chime_step(cx);
                      }
-@@ -1656,7 +1656,7 @@ impl CcView {
-                 cx.listener(move |this, e: &MouseDownEvent, _, cx| {
+@@ -1653,10 +1655,12 @@ impl CcView {
+             .child(lane)
+             .on_mouse_down(
+                 MouseButton::Left,
+-                cx.listener(move |this, e: &MouseDownEvent, _, cx| {
++                cx.listener(move |this, e: &MouseDownEvent, window, cx| {
++                    // (the arrows go on from where the pointer put it, as in Settings)
++                    window.focus(&f_down, cx);
                      let b = b_down.get();
                      this.drag = Some(which);
 -                    let f = cc_model::slider_fraction_at(f32::from(e.position.x), f32::from(b.left()), f32::from(b.size.width));
@@ -108872,7 +108958,7 @@ index 0b80b604..7ac064b5 100644
                      this.drag_to(which, f, cx);
                      cx.stop_propagation();
                  }),
-@@ -1666,7 +1666,7 @@ impl CcView {
+@@ -1666,7 +1670,7 @@ impl CcView {
                  if e.drag(cx).0 == which {
                      this.drag = Some(which);
                      let b = b_drag.get();
@@ -111189,10 +111275,29 @@ index a13347cf..7ca032e9 100644
      fn the_slider_track_is_a_wash_that_follows_the_theme() {
          assert_eq!(slider_track_fill(true), white(0.16));
 diff --git a/crates/rf-app/src/look/viewers/video.rs b/crates/rf-app/src/look/viewers/video.rs
-index 0ec141b8..508d5a6a 100644
+index 0ec141b8..1ab6f064 100644
 --- a/crates/rf-app/src/look/viewers/video.rs
 +++ b/crates/rf-app/src/look/viewers/video.rs
-@@ -925,7 +925,9 @@ impl MediaView {
+@@ -856,7 +856,7 @@ impl MediaView {
+         cx.notify();
+     }
+ 
+-    fn render_controls(&self, light_text: bool, cx: &mut Context<Self>) -> AnyElement {
++    fn render_controls(&self, light_text: bool, window: &Window, cx: &mut Context<Self>) -> AnyElement {
+         let (playing, pos, dur) = if self.rd_mode {
+             self.rd_state.as_ref().map_or((false, 0.0, 0.0), |s| (s.playing, s.position, s.duration))
+         } else if self.mf {
+@@ -875,7 +875,8 @@ impl MediaView {
+         let playing = playing || self.scrub_resume;
+         let fg: Hsla = if light_text { white().into() } else { rgb(0x1a1a1a).into() };
+         let track: Hsla = if light_text { hsla(0., 0., 1., 0.3) } else { hsla(0., 0., 0., 0.2) };
+-        let accent = cx.global::<gpui_kit::component::Theme>().primary;
++        // (the app's accent, as in the music view: DirectLook's own theme colour is a neutral grey, near black on this strip)
++        let accent = crate::theme::Palette::for_window(window).accent;
+         let bar = self.bar.clone();
+         let btn = |id: &'static str, icon: L, active: bool| {
+             div()
+@@ -925,7 +926,9 @@ impl MediaView {
                              .h(px(4.))
                              .rounded(px(2.))
                              .bg(track)
@@ -111203,6 +111308,15 @@ index 0ec141b8..508d5a6a 100644
                              // the handle: there while the pointer is on the timeline or drags it
                              .child(
                                  div()
+@@ -1139,7 +1142,7 @@ impl Render for MediaView {
+                     .bottom_0()
+                     .bg(linear_gradient(0., linear_color_stop(hsla(0., 0., 0., 0.7), 0.), linear_color_stop(hsla(0., 0., 0., 0.0), 1.)))
+                     .pt_6()
+-                    .child(self.render_controls(true, cx)),
++                    .child(self.render_controls(true, window, cx)),
+             );
+         }
+         root.into_any_element()
 diff --git a/crates/rf-app/src/ops.rs b/crates/rf-app/src/ops.rs
 index 268395e1..fdb9516b 100644
 --- a/crates/rf-app/src/ops.rs
@@ -126979,7 +127093,7 @@ index d24c724b..f9db5581 100644
          // RUSTYFILES_INDEX_ROOTS="E:\;F:\" picks the roots (testing)
          let roots = match std::env::var("RUSTYFILES_INDEX_ROOTS") {
 diff --git a/crates/rf-app/src/settings_view.rs b/crates/rf-app/src/settings_view.rs
-index 113fff81..38b3a0be 100644
+index 113fff81..f1d57249 100644
 --- a/crates/rf-app/src/settings_view.rs
 +++ b/crates/rf-app/src/settings_view.rs
 @@ -245,6 +245,10 @@ fn selectable(id: String, text: &str) -> AnyElement {
@@ -127098,7 +127212,15 @@ index 113fff81..38b3a0be 100644
  /// The slider being dragged right now (its id), `usize::MAX` for none. Together with `cx.has_active_drag()` it says whether to draw
  /// the thumb as the held glass lens: the press state of the element is cleared by GPUI when a drag starts.
  static HG_DRAG: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(usize::MAX);
-@@ -3388,7 +3433,7 @@ pub(crate) fn slider_for(spec: SliderSpec, p: &Palette, value: u8, focus: FocusH
+@@ -3350,6 +3395,7 @@ pub(crate) fn slider_for(spec: SliderSpec, p: &Palette, value: u8, focus: FocusH
+     let (b_drag, b_probe) = (bounds.clone(), bounds.clone());
+     let root = div()
+         .id(("hg-slider", id))
++        .key_context(crate::actions::SLIDER_CTX)
+         .when_some(group.clone(), |d, g| d.group(g))
+         .relative()
+         .w(px(SLIDER_W))
+@@ -3388,7 +3434,7 @@ pub(crate) fn slider_for(spec: SliderSpec, p: &Palette, value: u8, focus: FocusH
                  div()
                      .absolute()
                      .top_0()
@@ -127107,7 +127229,7 @@ index 113fff81..38b3a0be 100644
                      .size(px(THUMB))
                      .rounded_full()
                      .bg(p.card_bg)
-@@ -3403,7 +3448,7 @@ pub(crate) fn slider_for(spec: SliderSpec, p: &Palette, value: u8, focus: FocusH
+@@ -3403,7 +3449,7 @@ pub(crate) fn slider_for(spec: SliderSpec, p: &Palette, value: u8, focus: FocusH
              window.focus(&f_down, cx);
              SLIDER_HELD.store(id, std::sync::atomic::Ordering::Relaxed);
              let b = b_down.get();
@@ -127116,7 +127238,7 @@ index 113fff81..38b3a0be 100644
              cx.stop_propagation();
          })
          .on_drag(SliderDrag(id), |_, _, _, cx| cx.new(|_| SliderGhost))
-@@ -3415,7 +3460,7 @@ pub(crate) fn slider_for(spec: SliderSpec, p: &Palette, value: u8, focus: FocusH
+@@ -3415,7 +3461,7 @@ pub(crate) fn slider_for(spec: SliderSpec, p: &Palette, value: u8, focus: FocusH
                  }
                  // the same box as a click uses (the probe's), so a click and a drag agree on the value under the pointer
                  let b = b_drag.get();
@@ -127125,7 +127247,7 @@ index 113fff81..38b3a0be 100644
              }
          })
          // (captured, so the arrows reach the slider before the file list's own shortcuts do)
-@@ -3424,7 +3469,7 @@ pub(crate) fn slider_for(spec: SliderSpec, p: &Palette, value: u8, focus: FocusH
+@@ -3424,7 +3470,7 @@ pub(crate) fn slider_for(spec: SliderSpec, p: &Palette, value: u8, focus: FocusH
              let big = spec.big;
              move |ev: &KeyDownEvent, _, cx| {
                  let now = get(cx);
@@ -127134,7 +127256,7 @@ index 113fff81..38b3a0be 100644
                      apply_key(v, cx);
                      // (no release here: a held key is a run of key presses, and a slider whose end does costly work (the dock's band
                      // and icons) would do it for each one. Whoever listens settles by itself once the steps stop.)
-@@ -3485,7 +3530,7 @@ pub(crate) fn slider_frozen(p: &Palette, value: u8, max: u8) -> AnyElement {
+@@ -3485,7 +3531,7 @@ pub(crate) fn slider_frozen(p: &Palette, value: u8, max: u8) -> AnyElement {
                  div()
                      .absolute()
                      .top_0()
@@ -127143,7 +127265,7 @@ index 113fff81..38b3a0be 100644
                      .size(px(THUMB))
                      .rounded_full()
                      .bg(p.card_bg)
-@@ -6838,9 +6883,9 @@ fn advanced(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
+@@ -6838,9 +6884,9 @@ fn advanced(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
      ]);
      // The one switch for the jobs that need administrator rights (off by default; crate::admin_helper): Windows asks once when it is
      // turned on, and again when it is turned off (the helper and its task are removed then). Shown once a feature uses it
@@ -127155,7 +127277,7 @@ index 113fff81..38b3a0be 100644
          let on = crate::admin_helper::ON.load(std::sync::atomic::Ordering::Relaxed);
          let busy = crate::admin_helper::busy();
          let mut row = div().child(card(
-@@ -7097,370 +7142,48 @@ fn open_url(url: &'static str) {
+@@ -7097,370 +7143,48 @@ fn open_url(url: &'static str) {
      });
  }
  
@@ -127553,7 +127675,7 @@ index 113fff81..38b3a0be 100644
      v
  }
  
-@@ -7535,7 +7258,7 @@ fn pick_into(window: &mut Window, cx: &mut App, title: &str, target: PickTarget)
+@@ -7535,7 +7259,7 @@ fn pick_into(window: &mut Window, cx: &mut App, title: &str, target: PickTarget)
              0 => pick(owner, &title, Pick::File { filters: &f(&images) }),
              1 | 4 | 5 | 6 => pick(owner, &title, Pick::File { filters: &f(&exe) }),
              7 => pick(owner, &title, Pick::File { filters: &[("QuickLook", "QuickLook.exe")] }),
@@ -127562,7 +127684,7 @@ index 113fff81..38b3a0be 100644
              _ => pick(owner, &title, Pick::File { filters: &f(&toml) }),
          };
          let _ = tx.send(r);
-@@ -7769,7 +7492,7 @@ fn index_drives_card(p: &Palette, s: &Settings, cx: &mut App) -> AnyElement {
+@@ -7769,7 +7493,7 @@ fn index_drives_card(p: &Palette, s: &Settings, cx: &mut App) -> AnyElement {
                              .flex_1()
                              .min_w_0()
                              .child(div().text_sm().child(t!("Bulut klasörleri")))
@@ -127571,7 +127693,7 @@ index 113fff81..38b3a0be 100644
                      ),
              );
          for r in clouds {
-@@ -8581,17 +8304,3 @@ mod placement_tests {
+@@ -8581,17 +8305,3 @@ mod placement_tests {
          assert!(without_rt.contains("ShellAppRuntime.exe"));
      }
  }
